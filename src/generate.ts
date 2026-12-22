@@ -2,6 +2,7 @@ import { unreadable } from './core/contrast.ts';
 import type { Mode, Theme } from './core/design.ts';
 import { complete, normalizeSeed } from './core/options.ts';
 import { override, readThemeFile, type ThemeFile } from './core/theme-file.ts';
+import { tweakValues } from './core/tweaks.ts';
 import { styles } from './styles/index.ts';
 import { colourName } from './styles/wheel.ts';
 import type { Files } from './targets/images.ts';
@@ -104,7 +105,7 @@ export function answer(line: string): string {
     const { choice, mode } = JSON.parse(line) as { choice: unknown; mode: unknown };
     if (mode !== 'dark' && mode !== 'light') throw new Error('mode must be dark or light');
     const made = make(readThemeFile(JSON.stringify(choice)), mode);
-    return JSON.stringify({ ...preview(made.theme), warnings: made.warnings });
+    return JSON.stringify({ ...preview(made.theme), tweaks: tweakValues(made.theme), warnings: made.warnings });
   } catch (error) {
     return JSON.stringify({ error: error instanceof Error ? error.message : String(error) });
   }

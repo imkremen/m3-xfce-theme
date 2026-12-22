@@ -125,9 +125,9 @@ Without it the panel is not changed.
 
 ### The Onecoat window
 
-After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has the styles, a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, the options of the chosen style, the icon set, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
+After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has the styles, a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, the options of the chosen style, the icon set, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once, exactly as the theme will look; nothing in the system changes until you press Apply. Under Individual parts you can change the corners of buttons, fields, menus and windows of any style; they are saved as `overrides` in the theme file, and Default takes them away. The window only runs `apply.sh` and `picom.sh`.
 
-It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour and the `overrides` of your theme file until you choose another colour or style.
+It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour until you choose another one, and the `overrides` of your theme file until you choose another style.
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 

@@ -84,7 +84,12 @@
   "Colours, icons and window corners of the M3 themes": "የM3 ገጽታዎች ቀለሞች፣ ምልክቶች እና የመስኮት ማዕዘኖች",
   "M3 icons for new programs": "ለአዲስ ፕሮግራሞች የM3 ምልክቶች",
   "M3 light and dark theme by time": "በሰዓት የሚቀየር ብሩህ እና ጨለማ የM3 ገጽታ",
-  "Icon set": "የምልክቶች ስብስብ"
+  "Icon set": "የምልክቶች ስብስብ",
+  "Individual parts": "ነጠላ ክፍሎች",
+  "Buttons": "አዝራሮች",
+  "Fields": "መስኮች",
+  "Menus": "ምናሌዎች",
+  "Default": "ነባሪ"
  },
  "ar": {
   "Style": "النمط",
@@ -171,7 +176,12 @@
   "Colours, icons and window corners of the M3 themes": "ألوان سمات M3 وأيقوناتها وزوايا نوافذها",
   "M3 icons for new programs": "أيقونات M3 للبرامج الجديدة",
   "M3 light and dark theme by time": "سمة M3 فاتحة وداكنة حسب الوقت",
-  "Icon set": "مجموعة الأيقونات"
+  "Icon set": "مجموعة الأيقونات",
+  "Individual parts": "أجزاء منفردة",
+  "Buttons": "الأزرار",
+  "Fields": "الحقول",
+  "Menus": "القوائم",
+  "Default": "الافتراضي"
  },
  "bg": {
   "Style": "Стил",
@@ -258,7 +268,12 @@
   "Colours, icons and window corners of the M3 themes": "Цветове, икони и ъгли на прозорците на темите M3",
   "M3 icons for new programs": "Икони M3 за нови програми",
   "M3 light and dark theme by time": "Светла и тъмна тема M3 според часа",
-  "Icon set": "Набор икони"
+  "Icon set": "Набор икони",
+  "Individual parts": "Отделни елементи",
+  "Buttons": "Бутони",
+  "Fields": "Полета",
+  "Menus": "Менюта",
+  "Default": "По подразбиране"
  },
  "ca": {
   "Style": "Estil",
@@ -345,7 +360,12 @@
   "Colours, icons and window corners of the M3 themes": "Colors, icones i cantonades de finestra dels temes M3",
   "M3 icons for new programs": "Icones M3 per a programes nous",
   "M3 light and dark theme by time": "Tema M3 clar i fosc segons l'hora",
-  "Icon set": "Joc d'icones"
+  "Icon set": "Joc d'icones",
+  "Individual parts": "Elements individuals",
+  "Buttons": "Botons",
+  "Fields": "Camps",
+  "Menus": "Menús",
+  "Default": "Per defecte"
  },
  "cs": {
   "Style": "Styl",
@@ -432,7 +452,12 @@
   "Colours, icons and window corners of the M3 themes": "Barvy, ikony a rohy oken motivů M3",
   "M3 icons for new programs": "Ikony M3 pro nové programy",
   "M3 light and dark theme by time": "Světlý a tmavý motiv M3 podle času",
-  "Icon set": "Sada ikon"
+  "Icon set": "Sada ikon",
+  "Individual parts": "Jednotlivé prvky",
+  "Buttons": "Tlačítka",
+  "Fields": "Pole",
+  "Menus": "Nabídky",
+  "Default": "Výchozí"
  },
  "da": {
   "Style": "Stil",
@@ -519,7 +544,12 @@
   "Colours, icons and window corners of the M3 themes": "Farver, ikoner og vindueshjørner for M3-temaer",
   "M3 icons for new programs": "M3-ikoner til nye programmer",
   "M3 light and dark theme by time": "Lyst og mørkt M3-tema efter tid",
-  "Icon set": "Ikonsæt"
+  "Icon set": "Ikonsæt",
+  "Individual parts": "Enkelte elementer",
+  "Buttons": "Knapper",
+  "Fields": "Felter",
+  "Menus": "Menuer",
+  "Default": "Standard"
  },
  "de": {
   "Style": "Stil",
@@ -606,7 +636,12 @@
   "Colours, icons and window corners of the M3 themes": "Farben, Symbole und Fensterecken der M3-Designs",
   "M3 icons for new programs": "M3-Symbole für neue Programme",
   "M3 light and dark theme by time": "Helles und dunkles M3-Design nach Uhrzeit",
-  "Icon set": "Symbolsatz"
+  "Icon set": "Symbolsatz",
+  "Individual parts": "Einzelne Elemente",
+  "Buttons": "Schaltflächen",
+  "Fields": "Felder",
+  "Menus": "Menüs",
+  "Default": "Standard"
  },
  "el": {
   "Style": "Στυλ",
@@ -693,7 +728,12 @@
   "Colours, icons and window corners of the M3 themes": "Χρώματα, εικονίδια και γωνίες παραθύρων των θεμάτων M3",
   "M3 icons for new programs": "Εικονίδια M3 για νέα προγράμματα",
   "M3 light and dark theme by time": "Φωτεινό και σκούρο θέμα M3 ανάλογα με την ώρα",
-  "Icon set": "Σετ εικονιδίων"
+  "Icon set": "Σετ εικονιδίων",
+  "Individual parts": "Μεμονωμένα στοιχεία",
+  "Buttons": "Κουμπιά",
+  "Fields": "Πεδία",
+  "Menus": "Μενού",
+  "Default": "Προεπιλογή"
  },
  "es": {
   "Style": "Estilo",
@@ -780,7 +820,12 @@
   "Colours, icons and window corners of the M3 themes": "Colores, iconos y esquinas de ventanas de los temas M3",
   "M3 icons for new programs": "Iconos M3 para programas nuevos",
   "M3 light and dark theme by time": "Tema M3 claro y oscuro según la hora",
-  "Icon set": "Conjunto de iconos"
+  "Icon set": "Conjunto de iconos",
+  "Individual parts": "Elementos individuales",
+  "Buttons": "Botones",
+  "Fields": "Campos",
+  "Menus": "Menús",
+  "Default": "Predeterminado"
  },
  "et": {
   "Style": "Stiil",
@@ -867,7 +912,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 teemade värvid, ikoonid ja aknanurgad",
   "M3 icons for new programs": "M3 ikoonid uutele programmidele",
   "M3 light and dark theme by time": "Hele ja tume M3 teema aja järgi",
-  "Icon set": "Ikoonikomplekt"
+  "Icon set": "Ikoonikomplekt",
+  "Individual parts": "Üksikud osad",
+  "Buttons": "Nupud",
+  "Fields": "Väljad",
+  "Menus": "Menüüd",
+  "Default": "Vaikimisi"
  },
  "eu": {
   "Style": "Estiloa",
@@ -954,7 +1004,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 gaien koloreak, ikonoak eta leiho-ertzak",
   "M3 icons for new programs": "M3 ikonoak programa berrientzat",
   "M3 light and dark theme by time": "M3 gai argia eta iluna orduaren arabera",
-  "Icon set": "Ikono multzoa"
+  "Icon set": "Ikono multzoa",
+  "Individual parts": "Elementu bakanak",
+  "Buttons": "Botoiak",
+  "Fields": "Eremuak",
+  "Menus": "Menuak",
+  "Default": "Lehenetsia"
  },
  "fa": {
   "Style": "سبک",
@@ -1041,7 +1096,12 @@
   "Colours, icons and window corners of the M3 themes": "رنگ‌ها، نمادها و گوشه‌های پنجره پوسته‌های M3",
   "M3 icons for new programs": "نمادهای M3 برای برنامه‌های تازه",
   "M3 light and dark theme by time": "پوسته روشن و تیره M3 بر پایه زمان",
-  "Icon set": "مجموعهٔ نمادها"
+  "Icon set": "مجموعهٔ نمادها",
+  "Individual parts": "اجزای جداگانه",
+  "Buttons": "دکمه‌ها",
+  "Fields": "فیلدها",
+  "Menus": "منوها",
+  "Default": "پیش‌فرض"
  },
  "fi": {
   "Style": "Tyyli",
@@ -1128,7 +1188,12 @@
   "Colours, icons and window corners of the M3 themes": "M3-teemojen värit, kuvakkeet ja ikkunoiden kulmat",
   "M3 icons for new programs": "M3-kuvakkeet uusille ohjelmille",
   "M3 light and dark theme by time": "Vaalea ja tumma M3-teema ajan mukaan",
-  "Icon set": "Kuvakesarja"
+  "Icon set": "Kuvakesarja",
+  "Individual parts": "Yksittäiset osat",
+  "Buttons": "Painikkeet",
+  "Fields": "Kentät",
+  "Menus": "Valikot",
+  "Default": "Oletus"
  },
  "fil": {
   "Style": "Estilo",
@@ -1215,7 +1280,12 @@
   "Colours, icons and window corners of the M3 themes": "Mga kulay, icon at sulok ng window ng mga temang M3",
   "M3 icons for new programs": "Mga M3 icon para sa mga bagong program",
   "M3 light and dark theme by time": "Maliwanag at madilim na temang M3 ayon sa oras",
-  "Icon set": "Hanay ng icon"
+  "Icon set": "Hanay ng icon",
+  "Individual parts": "Mga hiwalay na bahagi",
+  "Buttons": "Mga button",
+  "Fields": "Mga field",
+  "Menus": "Mga menu",
+  "Default": "Default"
  },
  "fr": {
   "Style": "Style",
@@ -1302,7 +1372,12 @@
   "Colours, icons and window corners of the M3 themes": "Couleurs, icônes et coins de fenêtres des thèmes M3",
   "M3 icons for new programs": "Icônes M3 pour les nouveaux programmes",
   "M3 light and dark theme by time": "Thème M3 clair et sombre selon l'heure",
-  "Icon set": "Jeu d'icônes"
+  "Icon set": "Jeu d'icônes",
+  "Individual parts": "Éléments individuels",
+  "Buttons": "Boutons",
+  "Fields": "Champs",
+  "Menus": "Menus",
+  "Default": "Par défaut"
  },
  "gl": {
   "Style": "Estilo",
@@ -1389,7 +1464,12 @@
   "Colours, icons and window corners of the M3 themes": "Cores, iconas e esquinas das xanelas dos temas M3",
   "M3 icons for new programs": "Iconas M3 para programas novos",
   "M3 light and dark theme by time": "Tema M3 claro e escuro segundo a hora",
-  "Icon set": "Conxunto de iconas"
+  "Icon set": "Conxunto de iconas",
+  "Individual parts": "Elementos individuais",
+  "Buttons": "Botóns",
+  "Fields": "Campos",
+  "Menus": "Menús",
+  "Default": "Predeterminado"
  },
  "he": {
   "Style": "סגנון",
@@ -1476,7 +1556,12 @@
   "Colours, icons and window corners of the M3 themes": "צבעים, סמלים ופינות חלונות של ערכות הנושא M3",
   "M3 icons for new programs": "סמלי M3 לתוכניות חדשות",
   "M3 light and dark theme by time": "ערכת נושא M3 בהירה וכהה לפי הזמן",
-  "Icon set": "ערכת סמלים"
+  "Icon set": "ערכת סמלים",
+  "Individual parts": "רכיבים בודדים",
+  "Buttons": "כפתורים",
+  "Fields": "שדות",
+  "Menus": "תפריטים",
+  "Default": "ברירת מחדל"
  },
  "hi": {
   "Style": "शैली",
@@ -1563,7 +1648,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 थीम के रंग, आइकन और विंडो के कोने",
   "M3 icons for new programs": "नए प्रोग्राम के लिए M3 आइकन",
   "M3 light and dark theme by time": "समय के अनुसार हल्की और गहरी M3 थीम",
-  "Icon set": "आइकन सेट"
+  "Icon set": "आइकन सेट",
+  "Individual parts": "अलग-अलग हिस्से",
+  "Buttons": "बटन",
+  "Fields": "फ़ील्ड",
+  "Menus": "मेनू",
+  "Default": "डिफ़ॉल्ट"
  },
  "hr": {
   "Style": "Stil",
@@ -1650,7 +1740,12 @@
   "Colours, icons and window corners of the M3 themes": "Boje, ikone i kutovi prozora tema M3",
   "M3 icons for new programs": "Ikone M3 za nove programe",
   "M3 light and dark theme by time": "Svijetla i tamna tema M3 prema vremenu",
-  "Icon set": "Skup ikona"
+  "Icon set": "Skup ikona",
+  "Individual parts": "Pojedini elementi",
+  "Buttons": "Gumbi",
+  "Fields": "Polja",
+  "Menus": "Izbornici",
+  "Default": "Zadano"
  },
  "hu": {
   "Style": "Stílus",
@@ -1737,7 +1832,12 @@
   "Colours, icons and window corners of the M3 themes": "Az M3 témák színei, ikonjai és ablaksarkai",
   "M3 icons for new programs": "M3 ikonok az új programokhoz",
   "M3 light and dark theme by time": "Világos és sötét M3 téma idő szerint",
-  "Icon set": "Ikonkészlet"
+  "Icon set": "Ikonkészlet",
+  "Individual parts": "Egyes elemek",
+  "Buttons": "Gombok",
+  "Fields": "Mezők",
+  "Menus": "Menük",
+  "Default": "Alapértelmezett"
  },
  "id": {
   "Style": "Gaya",
@@ -1824,7 +1924,12 @@
   "Colours, icons and window corners of the M3 themes": "Warna, ikon, dan sudut jendela tema M3",
   "M3 icons for new programs": "Ikon M3 untuk program baru",
   "M3 light and dark theme by time": "Tema M3 terang dan gelap menurut waktu",
-  "Icon set": "Set ikon"
+  "Icon set": "Set ikon",
+  "Individual parts": "Bagian tersendiri",
+  "Buttons": "Tombol",
+  "Fields": "Kolom",
+  "Menus": "Menu",
+  "Default": "Bawaan"
  },
  "is": {
   "Style": "Stíll",
@@ -1911,7 +2016,12 @@
   "Colours, icons and window corners of the M3 themes": "Litir, táknmyndir og gluggahorn M3-þema",
   "M3 icons for new programs": "M3-táknmyndir fyrir ný forrit",
   "M3 light and dark theme by time": "Ljóst og dökkt M3-þema eftir tíma",
-  "Icon set": "Táknmyndasett"
+  "Icon set": "Táknmyndasett",
+  "Individual parts": "Einstakir hlutar",
+  "Buttons": "Hnappar",
+  "Fields": "Reitir",
+  "Menus": "Valmyndir",
+  "Default": "Sjálfgefið"
  },
  "it": {
   "Style": "Stile",
@@ -1998,7 +2108,12 @@
   "Colours, icons and window corners of the M3 themes": "Colori, icone e angoli delle finestre dei temi M3",
   "M3 icons for new programs": "Icone M3 per i nuovi programmi",
   "M3 light and dark theme by time": "Tema M3 chiaro e scuro secondo l'ora",
-  "Icon set": "Set di icone"
+  "Icon set": "Set di icone",
+  "Individual parts": "Singoli elementi",
+  "Buttons": "Pulsanti",
+  "Fields": "Campi",
+  "Menus": "Menu",
+  "Default": "Predefinito"
  },
  "ja": {
   "Style": "スタイル",
@@ -2085,7 +2200,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 テーマの色、アイコン、ウィンドウの角",
   "M3 icons for new programs": "新しいプログラム用の M3 アイコン",
   "M3 light and dark theme by time": "時刻で切り替わる M3 ライト/ダークテーマ",
-  "Icon set": "アイコンセット"
+  "Icon set": "アイコンセット",
+  "Individual parts": "個別の部品",
+  "Buttons": "ボタン",
+  "Fields": "入力欄",
+  "Menus": "メニュー",
+  "Default": "デフォルト"
  },
  "ka": {
   "Style": "სტილი",
@@ -2172,7 +2292,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 თემების ფერები, ხატულები და ფანჯრის კუთხეები",
   "M3 icons for new programs": "M3 ხატულები ახალი პროგრამებისთვის",
   "M3 light and dark theme by time": "ღია და მუქი M3 თემა დროის მიხედვით",
-  "Icon set": "ხატულების ნაკრები"
+  "Icon set": "ხატულების ნაკრები",
+  "Individual parts": "ცალკეული ელემენტები",
+  "Buttons": "ღილაკები",
+  "Fields": "ველები",
+  "Menus": "მენიუები",
+  "Default": "ნაგულისხმევი"
  },
  "kk": {
   "Style": "Стиль",
@@ -2259,7 +2384,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 тақырыптарының түстері, таңбашалары және терезе бұрыштары",
   "M3 icons for new programs": "Жаңа бағдарламаларға арналған M3 таңбашалары",
   "M3 light and dark theme by time": "Уақыт бойынша ашық және күңгірт M3 тақырыбы",
-  "Icon set": "Таңбашалар жинағы"
+  "Icon set": "Таңбашалар жинағы",
+  "Individual parts": "Жеке элементтер",
+  "Buttons": "Батырмалар",
+  "Fields": "Өрістер",
+  "Menus": "Мәзірлер",
+  "Default": "Әдепкі"
  },
  "ko": {
   "Style": "스타일",
@@ -2346,7 +2476,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 테마의 색상, 아이콘, 창 모서리",
   "M3 icons for new programs": "새 프로그램용 M3 아이콘",
   "M3 light and dark theme by time": "시간에 따른 M3 밝은/어두운 테마",
-  "Icon set": "아이콘 세트"
+  "Icon set": "아이콘 세트",
+  "Individual parts": "개별 요소",
+  "Buttons": "버튼",
+  "Fields": "입력란",
+  "Menus": "메뉴",
+  "Default": "기본값"
  },
  "lt": {
   "Style": "Stilius",
@@ -2433,7 +2568,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 temų spalvos, piktogramos ir langų kampai",
   "M3 icons for new programs": "M3 piktogramos naujoms programoms",
   "M3 light and dark theme by time": "Šviesi ir tamsi M3 tema pagal laiką",
-  "Icon set": "Piktogramų rinkinys"
+  "Icon set": "Piktogramų rinkinys",
+  "Individual parts": "Atskiri elementai",
+  "Buttons": "Mygtukai",
+  "Fields": "Laukai",
+  "Menus": "Meniu",
+  "Default": "Numatytieji"
  },
  "mk": {
   "Style": "Стил",
@@ -2520,7 +2660,12 @@
   "Colours, icons and window corners of the M3 themes": "Бои, икони и агли на прозорците на темите M3",
   "M3 icons for new programs": "Икони M3 за нови програми",
   "M3 light and dark theme by time": "Светла и темна тема M3 според времето",
-  "Icon set": "Збирка икони"
+  "Icon set": "Збирка икони",
+  "Individual parts": "Поединечни елементи",
+  "Buttons": "Копчиња",
+  "Fields": "Полиња",
+  "Menus": "Менија",
+  "Default": "Стандардно"
  },
  "mr": {
   "Style": "शैली",
@@ -2607,7 +2752,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 थीमचे रंग, चिन्हे आणि विंडोचे कोपरे",
   "M3 icons for new programs": "नवीन प्रोग्रामसाठी M3 चिन्हे",
   "M3 light and dark theme by time": "वेळेनुसार फिकट आणि गडद M3 थीम",
-  "Icon set": "चिन्ह संच"
+  "Icon set": "चिन्ह संच",
+  "Individual parts": "स्वतंत्र भाग",
+  "Buttons": "बटणे",
+  "Fields": "फील्ड",
+  "Menus": "मेनू",
+  "Default": "पूर्वनिर्धारित"
  },
  "nb": {
   "Style": "Stil",
@@ -2694,7 +2844,12 @@
   "Colours, icons and window corners of the M3 themes": "Farger, ikoner og vindushjørner for M3-temaer",
   "M3 icons for new programs": "M3-ikoner for nye programmer",
   "M3 light and dark theme by time": "Lyst og mørkt M3-tema etter tid",
-  "Icon set": "Ikonsett"
+  "Icon set": "Ikonsett",
+  "Individual parts": "Enkeltelementer",
+  "Buttons": "Knapper",
+  "Fields": "Felt",
+  "Menus": "Menyer",
+  "Default": "Standard"
  },
  "nl": {
   "Style": "Stijl",
@@ -2781,7 +2936,12 @@
   "Colours, icons and window corners of the M3 themes": "Kleuren, pictogrammen en vensterhoeken van de M3-thema's",
   "M3 icons for new programs": "M3-pictogrammen voor nieuwe programma's",
   "M3 light and dark theme by time": "Licht en donker M3-thema op tijd",
-  "Icon set": "Pictogrammenset"
+  "Icon set": "Pictogrammenset",
+  "Individual parts": "Afzonderlijke onderdelen",
+  "Buttons": "Knoppen",
+  "Fields": "Velden",
+  "Menus": "Menu's",
+  "Default": "Standaard"
  },
  "pl": {
   "Style": "Styl",
@@ -2868,7 +3028,12 @@
   "Colours, icons and window corners of the M3 themes": "Kolory, ikony i rogi okien motywów M3",
   "M3 icons for new programs": "Ikony M3 dla nowych programów",
   "M3 light and dark theme by time": "Jasny i ciemny motyw M3 według czasu",
-  "Icon set": "Zestaw ikon"
+  "Icon set": "Zestaw ikon",
+  "Individual parts": "Poszczególne elementy",
+  "Buttons": "Przyciski",
+  "Fields": "Pola",
+  "Menus": "Menu",
+  "Default": "Domyślne"
  },
  "pt": {
   "Style": "Estilo",
@@ -2955,7 +3120,12 @@
   "Colours, icons and window corners of the M3 themes": "Cores, ícones e cantos das janelas dos temas M3",
   "M3 icons for new programs": "Ícones M3 para novos programas",
   "M3 light and dark theme by time": "Tema M3 claro e escuro conforme a hora",
-  "Icon set": "Conjunto de ícones"
+  "Icon set": "Conjunto de ícones",
+  "Individual parts": "Elementos individuais",
+  "Buttons": "Botões",
+  "Fields": "Campos",
+  "Menus": "Menus",
+  "Default": "Predefinição"
  },
  "pt_BR": {
   "Style": "Estilo",
@@ -3042,7 +3212,12 @@
   "Colours, icons and window corners of the M3 themes": "Cores, ícones e cantos das janelas dos temas M3",
   "M3 icons for new programs": "Ícones M3 para novos programas",
   "M3 light and dark theme by time": "Tema M3 claro e escuro conforme a hora",
-  "Icon set": "Conjunto de ícones"
+  "Icon set": "Conjunto de ícones",
+  "Individual parts": "Elementos individuais",
+  "Buttons": "Botões",
+  "Fields": "Campos",
+  "Menus": "Menus",
+  "Default": "Padrão"
  },
  "ro": {
   "Style": "Stil",
@@ -3129,7 +3304,12 @@
   "Colours, icons and window corners of the M3 themes": "Culorile, pictogramele și colțurile ferestrelor pentru temele M3",
   "M3 icons for new programs": "Pictograme M3 pentru programe noi",
   "M3 light and dark theme by time": "Tema M3 luminoasă și întunecată după oră",
-  "Icon set": "Set de pictograme"
+  "Icon set": "Set de pictograme",
+  "Individual parts": "Elemente individuale",
+  "Buttons": "Butoane",
+  "Fields": "Câmpuri",
+  "Menus": "Meniuri",
+  "Default": "Implicit"
  },
  "ru": {
   "Style": "Стиль",
@@ -3216,7 +3396,12 @@
   "Colours, icons and window corners of the M3 themes": "Цвета, значки и углы окон тем M3",
   "M3 icons for new programs": "Значки M3 для новых программ",
   "M3 light and dark theme by time": "Светлая и тёмная тема M3 по времени",
-  "Icon set": "Набор значков"
+  "Icon set": "Набор значков",
+  "Individual parts": "Отдельные элементы",
+  "Buttons": "Кнопки",
+  "Fields": "Поля",
+  "Menus": "Меню",
+  "Default": "По умолчанию"
  },
  "sk": {
   "Style": "Štýl",
@@ -3303,7 +3488,12 @@
   "Colours, icons and window corners of the M3 themes": "Farby, ikony a rohy okien motívov M3",
   "M3 icons for new programs": "Ikony M3 pre nové programy",
   "M3 light and dark theme by time": "Svetlý a tmavý motív M3 podľa času",
-  "Icon set": "Sada ikon"
+  "Icon set": "Sada ikon",
+  "Individual parts": "Jednotlivé prvky",
+  "Buttons": "Tlačidlá",
+  "Fields": "Polia",
+  "Menus": "Ponuky",
+  "Default": "Predvolené"
  },
  "sl": {
   "Style": "Slog",
@@ -3390,7 +3580,12 @@
   "Colours, icons and window corners of the M3 themes": "Barve, ikone in vogali oken tem M3",
   "M3 icons for new programs": "Ikone M3 za nove programe",
   "M3 light and dark theme by time": "Svetla in temna tema M3 po času",
-  "Icon set": "Nabor ikon"
+  "Icon set": "Nabor ikon",
+  "Individual parts": "Posamezni elementi",
+  "Buttons": "Gumbi",
+  "Fields": "Polja",
+  "Menus": "Meniji",
+  "Default": "Privzeto"
  },
  "sq": {
   "Style": "Stili",
@@ -3477,7 +3672,12 @@
   "Colours, icons and window corners of the M3 themes": "Ngjyra, ikona dhe cepa dritaresh të temave M3",
   "M3 icons for new programs": "Ikona M3 për programe të reja",
   "M3 light and dark theme by time": "Tema M3 e çelët dhe e errët sipas kohës",
-  "Icon set": "Seti i ikonave"
+  "Icon set": "Seti i ikonave",
+  "Individual parts": "Elemente të veçanta",
+  "Buttons": "Butonat",
+  "Fields": "Fushat",
+  "Menus": "Menytë",
+  "Default": "Parazgjedhje"
  },
  "sr": {
   "Style": "Стил",
@@ -3564,7 +3764,12 @@
   "Colours, icons and window corners of the M3 themes": "Боје, иконе и углови прозора тема M3",
   "M3 icons for new programs": "Иконе M3 за нове програме",
   "M3 light and dark theme by time": "Светла и тамна тема M3 према времену",
-  "Icon set": "Скуп икона"
+  "Icon set": "Скуп икона",
+  "Individual parts": "Појединачни елементи",
+  "Buttons": "Дугмад",
+  "Fields": "Поља",
+  "Menus": "Менији",
+  "Default": "Подразумевано"
  },
  "sv": {
   "Style": "Stil",
@@ -3651,7 +3856,12 @@
   "Colours, icons and window corners of the M3 themes": "Färger, ikoner och fönsterhörn för M3-teman",
   "M3 icons for new programs": "M3-ikoner för nya program",
   "M3 light and dark theme by time": "Ljust och mörkt M3-tema efter tid",
-  "Icon set": "Ikonuppsättning"
+  "Icon set": "Ikonuppsättning",
+  "Individual parts": "Enskilda delar",
+  "Buttons": "Knappar",
+  "Fields": "Fält",
+  "Menus": "Menyer",
+  "Default": "Standard"
  },
  "th": {
   "Style": "สไตล์",
@@ -3738,7 +3948,12 @@
   "Colours, icons and window corners of the M3 themes": "สี ไอคอน และมุมหน้าต่างของธีม M3",
   "M3 icons for new programs": "ไอคอน M3 สำหรับโปรแกรมใหม่",
   "M3 light and dark theme by time": "ธีม M3 สว่างและมืดตามเวลา",
-  "Icon set": "ชุดไอคอน"
+  "Icon set": "ชุดไอคอน",
+  "Individual parts": "แต่ละส่วน",
+  "Buttons": "ปุ่ม",
+  "Fields": "ช่องป้อน",
+  "Menus": "เมนู",
+  "Default": "ค่าเริ่มต้น"
  },
  "tr": {
   "Style": "Stil",
@@ -3825,7 +4040,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 temalarının renkleri, simgeleri ve pencere köşeleri",
   "M3 icons for new programs": "Yeni programlar için M3 simgeleri",
   "M3 light and dark theme by time": "Zamana göre açık ve koyu M3 teması",
-  "Icon set": "Simge seti"
+  "Icon set": "Simge seti",
+  "Individual parts": "Tek tek öğeler",
+  "Buttons": "Düğmeler",
+  "Fields": "Alanlar",
+  "Menus": "Menüler",
+  "Default": "Varsayılan"
  },
  "uk": {
   "Style": "Стиль",
@@ -3912,7 +4132,12 @@
   "Colours, icons and window corners of the M3 themes": "Кольори, значки й кути вікон тем M3",
   "M3 icons for new programs": "Значки M3 для нових програм",
   "M3 light and dark theme by time": "Світла й темна тема M3 за часом",
-  "Icon set": "Набір значків"
+  "Icon set": "Набір значків",
+  "Individual parts": "Окремі елементи",
+  "Buttons": "Кнопки",
+  "Fields": "Поля",
+  "Menus": "Меню",
+  "Default": "Типово"
  },
  "vi": {
   "Style": "Kiểu",
@@ -3999,7 +4224,12 @@
   "Colours, icons and window corners of the M3 themes": "Màu sắc, biểu tượng và góc cửa sổ của chủ đề M3",
   "M3 icons for new programs": "Biểu tượng M3 cho chương trình mới",
   "M3 light and dark theme by time": "Chủ đề M3 sáng và tối theo giờ",
-  "Icon set": "Bộ biểu tượng"
+  "Icon set": "Bộ biểu tượng",
+  "Individual parts": "Từng thành phần",
+  "Buttons": "Nút",
+  "Fields": "Ô nhập",
+  "Menus": "Menu",
+  "Default": "Mặc định"
  },
  "zh_CN": {
   "Style": "样式",
@@ -4086,7 +4316,12 @@
   "Colours, icons and window corners of the M3 themes": "M3 主题的颜色、图标和窗口边角",
   "M3 icons for new programs": "新程序的 M3 图标",
   "M3 light and dark theme by time": "按时间切换的 M3 浅色和深色主题",
-  "Icon set": "图标集"
+  "Icon set": "图标集",
+  "Individual parts": "单独部件",
+  "Buttons": "按钮",
+  "Fields": "输入框",
+  "Menus": "菜单",
+  "Default": "默认"
  },
  "zh_TW": {
   "Style": "樣式",
@@ -4173,6 +4408,11 @@
   "Colours, icons and window corners of the M3 themes": "M3 佈景主題的顏色、圖示和視窗邊角",
   "M3 icons for new programs": "新程式的 M3 圖示",
   "M3 light and dark theme by time": "依時間切換的 M3 淺色與深色佈景主題",
-  "Icon set": "圖示集"
+  "Icon set": "圖示集",
+  "Individual parts": "個別元件",
+  "Buttons": "按鈕",
+  "Fields": "輸入欄",
+  "Menus": "選單",
+  "Default": "預設"
  }
 }

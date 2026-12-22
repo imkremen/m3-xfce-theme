@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
 import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
-import { answer, folders as foldersOf, themeOf } from '../src/generate.ts';
+import { answer, folders as foldersOf, make, themeOf } from '../src/generate.ts';
 import { bundle } from '../src/hosts/bundle.ts';
 import { targetNames, targetsFor } from '../src/targets/index.ts';
 import { previewColours, previewFlags, previewWords, scene, signs, type Step } from '../src/targets/preview.ts';
@@ -13,6 +13,7 @@ import { contrastNames, createPalette, tints, variantNames } from '../src/styles
 import { checkContrast } from '../src/styles/material/states.ts';
 import { densities, tokens } from '../src/styles/material/tokens.ts';
 import { styles } from '../src/styles/index.ts';
+import { tweakOverrides, tweaks, tweakValues } from '../src/core/tweaks.ts';
 import { wheel } from '../src/styles/wheel.ts';
 import { ownFolder } from '../src/targets/icon-folder.ts';
 import { iconFiles } from '../src/targets/icons.ts';
@@ -505,6 +506,7 @@ test('every language has every text of the program', () => {
   for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
   // The preview comes from the generator, which leaves the words to the window.
   for (const text of previewWords) texts.add(text);
+  for (const { title } of tweaks) texts.add(title);
   for (const [, text] of read('packaging/onecoat-settings.desktop').matchAll(/^Comment=(.+)$/gm)) texts.add(text!);
   assert.ok(Object.keys(table).length >= 48);
   for (const [code, words] of Object.entries(table)) {
@@ -583,4 +585,19 @@ test('the running generator shows exactly the choice, with overrides and a colou
   assert.match(ask({ format: 1, style: 'nothing', options: {} }).error!, /unknown style/);
   assert.match(ask({ format: 1, style: 'material', options: {} }, 'grey').error!, /mode/);
   assert.ok(JSON.parse(answer('not json')).error);
+});
+
+test('every tweak of the window changes its places in every style, and only them', () => {
+  for (const style of styles) {
+    const plain = themeOf({ style: style.id, mode: 'dark' });
+    for (const tweak of tweaks) {
+      const value = tweak.min + 1 === tweakValues(plain.theme)[tweak.key] ? tweak.min + 2 : tweak.min + 1;
+      const made = make({ style: style.id, options: {}, overrides: tweakOverrides(tweak, value) }, 'dark');
+      assert.deepEqual(made.warnings, [], `${style.id} ${tweak.key}`);
+      assert.equal(tweakValues(made.theme)[tweak.key], value);
+      for (const other of tweaks) if (other !== tweak) assert.equal(tweakValues(made.theme)[other.key], tweakValues(plain.theme)[other.key]);
+      const css = (one: typeof made) => String(foldersOf(one, ['gtk'])[one.theme.name]!['gtk-3.0/gtk.css']);
+      assert.notEqual(css(made).replaceAll(made.theme.name, ''), css(plain).replaceAll(plain.theme.name, ''), `${style.id} ${tweak.key}`);
+    }
+  }
 });

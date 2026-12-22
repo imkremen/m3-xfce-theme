@@ -88,7 +88,7 @@ class Styles:
     def __init__(self):
         with open(f'{HERE}/wheel.json', encoding='utf-8') as file:
             table = json.load(file)
-        self.wheel, self.parts, self.signs = table['colours'], table['preview'], table['signs']
+        self.wheel, self.parts, self.signs, self.tweaks = table['colours'], table['preview'], table['signs'], table['tweaks']
         self.all = {style['id']: style for style in table['styles']}
 
     def options(self, style):
@@ -101,9 +101,20 @@ class Styles:
         row = self.all[style]['looks'][' '.join([mode, *key])][index]
         return {part: rgb(row[i * 7:i * 7 + 7]) for i, part in enumerate(self.parts)}
 
+    def sizes(self, style, values):
+        return ' '.join(values[option['key']] for option in self.options(style) if option.get('sizes'))
+
     def scene(self, style, values):
         """The steps of the preview for the options of size."""
-        return self.all[style]['scenes'][' '.join(values[option['key']] for option in self.options(style) if option.get('sizes'))]
+        return self.all[style]['scenes'][self.sizes(style, values)]
+
+    def tweaked(self, style, values, overrides):
+        """The value of each tweak: the overrides, else the design for the options of size."""
+        found = dict(self.all[style]['tweaks'][self.sizes(style, values)])
+        for tweak in self.tweaks:
+            if tweak['paths'][0] in overrides:
+                found[tweak['key']] = overrides[tweak['paths'][0]]
+        return found
 
 
 class Generator:
@@ -595,6 +606,29 @@ class Window(Gtk.ApplicationWindow):
             self.picom.set_label(tr('Smooth corners: install the picom package first'))
         self.system = self.tick(grid, 1, tr('Also for administrator programs (asks for the password)'), False)
 
+        # Single places of the design, hidden at first: they stay in the theme file as overrides.
+        self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
+        self.quiet = False
+        more = Gtk.Expander(label=tr('Individual parts'))
+        page.add(more)
+        grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12, margin_top=8)
+        more.add(grid)
+        grid.attach(Gtk.Label(label=f'<b>{tr("Corners")}</b>', use_markup=True, xalign=0), 0, 0, 4, 1)
+        self.spins = {}
+        # Two in a row, so that the window still fits a screen 768 px high when this is open.
+        for place, tweak in enumerate(self.styles.tweaks):
+            row, column = 1 + place // 2, place % 2 * 2
+            label = Gtk.Label(label=tr(tweak['title']), xalign=0)
+            spin = Gtk.SpinButton.new_with_range(tweak['min'], tweak['max'], 1)
+            spin.get_accessible().set_name(f'{tr("Corners")} {tr(tweak["title"])}')
+            spin.connect('value-changed', lambda button, tweak=tweak: self.tweak(tweak, button.get_value_as_int()))
+            grid.attach(label, column, row, 1, 1)
+            grid.attach(spin, column + 1, row, 1, 1)
+            self.spins[tweak['key']] = spin
+        default = Gtk.Button(label=tr('Default'), halign=Gtk.Align.START)
+        default.connect('clicked', lambda _: self.untweak())
+        grid.attach(default, 0, 2 + (len(self.styles.tweaks) - 1) // 2, 2, 1)
+
         bottom = Gtk.Box(spacing=8)
         outside.pack_end(bottom, False, False, 0)
         self.spinner = Gtk.Spinner()
@@ -639,6 +673,8 @@ class Window(Gtk.ApplicationWindow):
             if key in self.forms[style]:
                 self.forms[style][key].set(value)
         self.pages.set_visible_child_name(style)
+        # Places of one style mean something else in another.
+        self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
         self.show_choice()
 
     def tick(self, grid, row, text, active):
@@ -684,10 +720,32 @@ class Window(Gtk.ApplicationWindow):
         index = self.wheel.chosen if index is None else index
         seed = self.own if index is None else self.styles.wheel[index]['seed']
         choice = {'format': 1, 'style': style, 'options': {'seed': seed or self.styles.wheel[0]['seed'], **self.values()}}
-        if style == self.before.get('style'):
-            # The window does not show these, so it must not lose them.
-            choice.update({key: self.before[key] for key in ('name', 'overrides') if key in self.before})
+        if style == self.before.get('style') and 'name' in self.before:
+            # The window does not show it, so it must not lose it.
+            choice['name'] = self.before['name']
+        if self.overrides:
+            choice['overrides'] = dict(self.overrides)
         return choice
+
+    def tweak(self, tweak, value):
+        if self.quiet:
+            return
+        self.overrides.update({path: value for path in tweak['paths']})
+        self.preview.queue_draw()
+
+    def untweak(self):
+        for tweak in self.styles.tweaks:
+            for path in tweak['paths']:
+                self.overrides.pop(path, None)
+        self.show_choice()
+
+    def show_tweaks(self):
+        answer = self.generator.preview(self.choice(), self.mode_now())
+        values = answer['tweaks'] if answer else self.styles.tweaked(self.style.get(), self.values(), self.overrides)
+        self.quiet = True
+        for key, spin in self.spins.items():
+            spin.set_value(values.get(key, 0))
+        self.quiet = False
 
     def pictured(self, mode):
         """Colours and steps of the preview: from the generator, else from the tables."""
@@ -719,6 +777,7 @@ class Window(Gtk.ApplicationWindow):
         possible = mode != 'hours' or self.light_from.get_active_id() != self.light_to.get_active_id()
         self.apply.set_sensitive(possible)
         self.status.set_text('' if possible else tr('The start and the end are the same'))
+        self.show_tweaks()
         self.wheel.queue_draw()
         self.preview.queue_draw()
 

@@ -75,6 +75,15 @@ class Settings(unittest.TestCase):
         self.assertEqual(button['radius'], 3)
         self.assertEqual(set(answer['colours']), set(settings.Styles().parts))
 
+    def test_tweaks_show_the_overrides_else_the_design(self):
+        styles = settings.Styles()
+        values = {option['key']: option.get('default', option.get('off')) for option in styles.options('material')}
+        plain = styles.tweaked('material', values, {})
+        self.assertEqual(set(plain), {tweak['key'] for tweak in styles.tweaks})
+        buttons = next(tweak for tweak in styles.tweaks if tweak['key'] == 'buttons')
+        changed = styles.tweaked('material', values, dict.fromkeys(buttons['paths'], 3))
+        self.assertEqual(changed, {**plain, 'buttons': 3})
+
     def test_choices_are_read_where_apply_writes_them(self):
         self.assertEqual(settings.CHOICES, os.path.expanduser('~/.local/share/onecoat'))
 
