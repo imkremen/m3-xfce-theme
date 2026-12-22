@@ -18,7 +18,8 @@ import shutil
 import subprocess
 import sys
 
-PAPIRUS = '/usr/share/icons/Papirus'
+ICONS = '/usr/share/icons'
+PIXMAPS = '/usr/share/pixmaps'
 SIZES = ('48x48', '64x64', '32x32', '24x24', '22x22', '16x16')
 # Where programs put their menu entries and pictures: the system, Flatpak, the user.
 SHARES = [os.path.expanduser(path) for path in (
@@ -43,6 +44,11 @@ PURPOSES = [
 TRAY = r'[-_.](tray|tray-?icon|systray|panel|indicator|appindicator)$'
 
 
+def read(path):
+    with open(path, encoding='utf-8', errors='replace') as file:
+        return file.read()
+
+
 def names(folder):
     try:
         return {f[:-4] for f in os.listdir(folder) if f.endswith('.svg')}
@@ -53,7 +59,7 @@ def names(folder):
 def inline(source):
     """An SVG or PNG picture as a drawing that fits the middle of the 48 px tile."""
     if source.endswith('.svg'):
-        text = open(source, encoding='utf-8', errors='replace').read()
+        text = read(source)
         root = re.search(r'<svg\b[^>]*>', text)
         if not root or '</svg>' not in text or '<!ENTITY' in text:
             return None
@@ -68,7 +74,8 @@ def inline(source):
             x, y, width, height = 0, 0, float(sizes[0][1]), float(sizes[1][1])
         spaces = ' '.join(re.findall(r'xmlns:\w+="[^"]*"', root[0]))
     else:
-        data = open(source, 'rb').read()
+        with open(source, 'rb') as file:
+            data = file.read()
         if data[:8] != b'\x89PNG\r\n\x1a\n':
             return None
         x, y, width, height, spaces = 0, 0, 48, 48, 'xmlns:xlink="http://www.w3.org/1999/xlink"'
@@ -82,13 +89,13 @@ def inline(source):
 
 def pictures(root):
     """The folder of this build inside the theme (see ownFolder in src/generate.ts)."""
-    first = re.search(r'^Directories=([^/,]+)/', open(f'{root}/index.theme', encoding='utf-8').read(), re.M)
+    first = re.search(r'^Directories=([^/,]+)/', read(f'{root}/index.theme'), re.M)
     return f'{root}/{first[1]}'
 
 
 def one_colour():
     try:
-        return open(f'{SETTINGS}/logos', encoding='utf-8').read().strip() != 'color'
+        return read(f'{SETTINGS}/logos').strip() != 'color'
     except FileNotFoundError:
         return True
 
@@ -96,8 +103,8 @@ def one_colour():
 class Theme:
     def __init__(self, root):
         self.root = pictures(root)
-        self.rules = json.load(open(f'{root}/fill.json', encoding='utf-8'))
-        self.parents = re.search(r'^Inherits=(.*)$', open(f'{root}/index.theme', encoding='utf-8').read(), re.M)[1].split(',')
+        self.rules = json.loads(read(f'{root}/fill.json'))
+        self.parents = re.search(r'^Inherits=(.*)$', read(f'{root}/index.theme'), re.M)[1].split(',')
         self.own = {}
         self.added = 0
         for context in ('places', 'mimetypes', 'apps'):
@@ -111,7 +118,7 @@ class Theme:
 
         # Outlines of well-known programs, see import-arcticons.py. Without the file small logos become one colour.
         try:
-            found = json.load(open(f'{os.path.dirname(os.path.abspath(__file__))}/arcticons.json', encoding='utf-8'))
+            found = json.loads(read(f'{os.path.dirname(os.path.abspath(__file__))}/arcticons.json'))
         except FileNotFoundError:
             found = {'drawings': {}, 'names': {}}
         self.outlines = {name.lower(): drawing for name, drawing in found['drawings'].items()}
@@ -191,7 +198,7 @@ class Theme:
 
 def link_copies(root):
     """Names that share a drawing with another one: the generator writes each drawing once."""
-    for path, target in json.load(open(f'{root}/links.json', encoding='utf-8')).items():
+    for path, target in json.loads(read(f'{root}/links.json')).items():
         if not os.path.lexists(f'{pictures(root)}/{path}'):
             os.symlink(target, f'{pictures(root)}/{path}')
 
@@ -207,8 +214,8 @@ def papirus_files(context):
     """Name: largest file."""
     found = {}
     for size in SIZES:
-        for name in names(f'{PAPIRUS}/{size}/{context}'):
-            found.setdefault(name, f'{PAPIRUS}/{size}/{context}/{name}.svg')
+        for name in names(f'{ICONS}/Papirus/{size}/{context}'):
+            found.setdefault(name, f'{ICONS}/Papirus/{size}/{context}/{name}.svg')
     return found
 
 
@@ -216,7 +223,7 @@ def tray_file(theme, name):
     """One-colour drawing of Papirus for the tray, in its dark or light form."""
     for base in theme.parents:
         for size in ('24x24', '22x22'):
-            path = f'/usr/share/icons/{base}/{size}/panel/{name}.svg'
+            path = f'{ICONS}/{base}/{size}/panel/{name}.svg'
             if os.path.exists(path):
                 return path
     return None
@@ -268,8 +275,8 @@ def fill(theme):
             continue
         theme.logo(name, path, tray_file(theme, name), sorted(called.get(name, [])))
 
-    for context in os.listdir(f'{PAPIRUS}/16x16/symbolic'):
-        folder = f'{PAPIRUS}/16x16/symbolic/{context}'
+    for context in os.listdir(f'{ICONS}/Papirus/16x16/symbolic'):
+        folder = f'{ICONS}/Papirus/16x16/symbolic/{context}'
         for full in names(folder):
             name = full.removesuffix('-symbolic')
             if name in theme.symbolic:
@@ -290,7 +297,7 @@ def installed():
         for folder, _, files in os.walk(f'{base}/applications'):
             for file in files:
                 if file.endswith('.desktop'):
-                    text = open(os.path.join(folder, file), encoding='utf-8', errors='replace').read()
+                    text = read(os.path.join(folder, file))
                     kinds = {kind for line in re.findall(r'^Categories=(.+)$', text, re.M) for kind in line.strip().split(';')}
                     for line in re.findall(r'^Icon=(.+)$', text, re.M):
                         found.setdefault(line.strip(), set()).update(kinds)
@@ -301,7 +308,7 @@ def fill_installed(theme):
     """Programs that Papirus does not know bring their own pictures."""
     pictures = {}
     size = lambda folder: 1000 if 'scalable' in folder else int((re.search(r'/(\d+)x\d+', folder) or [0, 0])[1])
-    for base in ['/usr/share/pixmaps', *(f'{share}/icons/hicolor' for share in SHARES)]:
+    for base in [PIXMAPS, *(f'{share}/icons/hicolor' for share in SHARES)]:
         for folder, _, files in os.walk(base):
             if 'symbolic' in folder:
                 continue
@@ -348,7 +355,7 @@ def main():
 def complete(root):
     link_copies(root)
     theme = Theme(root)
-    if os.path.isdir(PAPIRUS):
+    if os.path.isdir(f'{ICONS}/Papirus'):
         # Names that lead to one another may need a second look.
         before = -1
         while before != theme.added:
@@ -361,7 +368,7 @@ def complete(root):
     print(f'icons: {theme.added} added to the theme, {theme.outlined} programs with a small outline')
     if left:
         print('keep their own picture (a file, not an icon name, or no picture at all): ' + ', '.join(left))
-    missing = {full.removesuffix('-symbolic') for c in os.listdir(f'{PAPIRUS}/16x16/symbolic') for full in names(f'{PAPIRUS}/16x16/symbolic/{c}')} - set(theme.symbolic) if os.path.isdir(PAPIRUS) else set()
+    missing = {full.removesuffix('-symbolic') for c in os.listdir(f'{ICONS}/Papirus/16x16/symbolic') for full in names(f'{ICONS}/Papirus/16x16/symbolic/{c}')} - set(theme.symbolic) if os.path.isdir(f'{ICONS}/Papirus') else set()
     if missing:
         print('symbolic icons without our drawing: ' + ', '.join(sorted(missing)))
 
