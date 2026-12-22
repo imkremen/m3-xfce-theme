@@ -225,7 +225,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 ## Design system
 
-`design-system/` describes the colours, sizes and components of the theme; the values come from `src/`. A comparison with macOS, Windows and Ubuntu and a list of improvements are in `design-system/COMPARISON.md` (in Ukrainian).
+`design-system/` describes the colours, sizes and components of the theme; the values come from `src/`. A comparison with macOS, Windows and Ubuntu and a list of improvements are in `design-system/COMPARISON.md`.
 
 ## Limits
 

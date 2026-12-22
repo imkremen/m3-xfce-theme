@@ -1,110 +1,110 @@
-# Файли, рішення й особливості бібліотек
+# Files, decisions and quirks of the toolkits
 
-## Файли
-- `prototype/build.py`: джерело макета. Палітри в `P`, ролі в `K`, значки (SVG-контури 24x24) в `I`. Запуск: `python3 prototype/build.py`, перезаписує `*.dc.html` і `canvas.json`.
-- `prototype/Main.dc.html`: робочий стіл, темна тема.
-- `prototype/Menu.dc.html`: світла тема, відкрите меню.
-- `prototype/Widgets.dc.html`: стани віджетів, головний орієнтир для GTK CSS.
-- `.dc.html` потребують `support.js` з полотна Claude Design, тому самі в браузері не відобразяться. Читати їх як специфікацію, правити `build.py`.
+## Files
+- `prototype/build.py`: the source of the mock-up. Palettes in `P`, roles in `K`, icons (SVG outlines 24x24) in `I`. Run: `python3 prototype/build.py`, it overwrites `*.dc.html` and `canvas.json`.
+- `prototype/Main.dc.html`: the desktop, dark theme.
+- `prototype/Menu.dc.html`: light theme, open menu.
+- `prototype/Widgets.dc.html`: the states of widgets, the main reference for the GTK CSS.
+- `.dc.html` files need `support.js` from the Claude Design canvas, so they do not show in a browser by themselves. Read them as a specification, edit `build.py`.
 
-- Перевірка коду: `npm run typecheck` (TypeScript 7), `npm run lint` (oxlint, правила в `.oxlintrc.json`), `npm test`. Форматера немає навмисно: довгі рядки CSS і таблиці значків він розбив би. TypeScript 7 на Windows падає з «lib.d.ts does not exist», якщо шлях до нього має 260 і більше символів: тоді потрібна тека з коротшим шляхом.
-- До 0.3.0 проєкт звався `m3-xfce-theme`. `tools/migrate.sh` переносить теку, записи автозапуску, рядок у `~/.xsessionrc` і копії налаштувань; старий шлях лишається посиланням, бо сторож розкладу й picom поточного сеансу запущені з нього. Назви тем `M3-…` не міняються: це назва стилю, а не проєкту.
-- `packaging/`: пакет. Версія стоїть у `package.json` і в `packaging/changelog`, збірка перевіряє, що вони однакові. Скрипти лежать у `/usr/share/onecoat`; запущений звідти `apply.sh` не створює запису меню, бо його має пакет. Новий файл для `apply.sh` додавати і в список копій у ньому, і в `packaging/build_deb.py` (перевіряє тест).
-- `tools/translations.json`: усі тексти вікна, назви кольорів і записи меню 48 мовами, ключем є англійський текст. Новий текст додавати одразу всіма мовами (перевіряє тест). Мови ті, які має щонайменше третина програм MX; коротші коди (`nl` для `nl_BE`) знаходить GLib. Вікно всіма мовами відкрито у VM, найширше 1145 px (македонська). Довгі підписи в прев'ю скорочує `fit`.
-- `README.md` англійською, `README.uk.md` українською: міняти разом.
-- `docs/`: знімки для README без імені користувача в кадрі: `dark.png` і `light.png` англійською (вікна запущено з `LANGUAGE=en`), `*.uk.png` українською.
+- Checking the code: `npm run typecheck` (TypeScript 7), `npm run lint` (oxlint, rules in `.oxlintrc.json`), `npm test`. There is no formatter on purpose: it would break up the long lines of CSS and the icon tables. TypeScript 7 on Windows fails with "lib.d.ts does not exist" if the path to it has 260 characters or more: then a folder with a shorter path is needed.
+- Before 0.3.0 the project was called `m3-xfce-theme`. `tools/migrate.sh` moves the folder, the autostart entries, the line in `~/.xsessionrc` and the copies of settings; the old path stays as a link, because the watcher of the schedule and the picom of the current session were started from it. The names of themes `M3-…` do not change: that is the name of the style, not of the project.
+- `packaging/`: the package. The version stands in `package.json` and in `packaging/changelog`, the build checks that they are the same. The scripts lie in `/usr/share/onecoat`; an `apply.sh` started from there makes no menu entry, because the package has it. Add a new file for `apply.sh` both to the list of copies in it and to `packaging/build_deb.py` (a test checks it).
+- `tools/translations.json`: all texts of the window, names of colours and menu entries in 48 languages; the key is the English text. Add a new text in all languages at once (a test checks it). The languages are those that at least a third of the MX programs have; GLib finds shorter codes (`nl` for `nl_BE`). The window was opened in all languages in the VM, the widest is 1145 px (Macedonian). `fit` shortens long labels in the preview.
+- `README.md` is in English, `README.uk.md` in Ukrainian: change them together.
+- `docs/`: pictures for the README without the user's name in the frame: `dark.png` and `light.png` in English (the windows were started with `LANGUAGE=en`), `*.uk.png` in Ukrainian.
 
-## Рішення щодо дизайну
-- Кольори-джерела: 24 на колі через 15° (`src/styles/wheel.ts`), серед них точні фіолетовий #6750A4, зелений #3A6A20, синій #36618E; темний і світлий режими.
-- Клікабельна зона щонайменше 24x24 px (WCAG 2.2, 2.5.8, AA), розрахунок на мишу.
-- Панель і рядок заголовка 32 px, кнопки вікна 24x24, радіус вікна 16 px.
-- Шрифти: Roboto 13 px, підписи 12, термінал Roboto Mono 12.
-- Стани: наведення 9% поверх кольору тексту, натискання 18%, фокус 2 px primary з відступом 2 px, вимкнений 38% непрозорості.
+## Decisions on the design
+- Source colours: 24 on the wheel, 15° apart (`src/styles/wheel.ts`), among them exactly violet #6750A4, green #3A6A20, blue #36618E; dark and light modes.
+- The clickable area is at least 24x24 px (WCAG 2.2, 2.5.8, AA), made for a mouse.
+- The panel and the title bar are 32 px, window buttons 24x24, the window radius 16 px.
+- Fonts: Roboto 13 px, captions 12, the terminal Roboto Mono 12.
+- States: hover 9% over the text colour, pressed 18%, focus 2 px primary with a gap of 2 px, disabled 38% opacity.
 
-## Єдина система
-- Вигляд елемента правити лише в його стилі (`src/styles/`), числа Material у `src/styles/material/tokens.ts`. Цілі в `src/targets/` не мають власних кольорів і станів і нічого не беруть зі `styles/` (перевіряє тест). Винятку для одного стилю в цілі не писати: доповнювати модель (`src/core/design.ts`).
-- Файли тем Material звіряються з `test/reference.json`. Після навмисної зміни їхнього вигляду: `npm run reference`.
-- Спільне для Facet і Pearl лежить у `src/styles/flat.ts`. Числа Facet узято з `microsoft/fluentui` (MIT), числа Pearl власні.
-- Бічна панель має свою частину `sidebarRow`: Thunar малює там темні контурні значки, на суцільному акценті Pearl їх погано видно.
-- Рядок із рискою (`marker`) у таблицях GTK 3 риски не має: `treeview` малює кожну клітинку окремо, і риска була б у кожній.
-- picom отримує кути від теми (`picom.sh corners`, з `window.corners` у `theme.json`).
-- Не виправляти дрібниці по одній: якщо помилка можлива в кількох місцях, міняти опис або правило й додавати тест.
-- Усі плитки значків одного вигляду, хоч би чим був предмет: пристроєм, програмою чи налаштуванням. Темніші лише теки, свої кольори лише в помилки й попередження (перевіряє тест).
-- Нові малюнки значків у `src/targets/icon-extras.ts`, `'@назва'` повторює наявний малюнок. Назви, яких немає в наборі, приводить до нашого стилю `tools/fill-icons.py` під час встановлення; правила бере з `fill.json`, який пише генератор.
-- У `dist` кожен малюнок записано один раз, інші назви в `links.json`; посилання створює `fill-icons.py`, без нього набір неповний.
-- Під час входу `fill-icons.py --login` доповнює поточну тему значками нових програм (запис автозапуску `onecoat-icons.desktop` створює `apply.sh`; `Hidden=true` у ньому не перезаписувати). Повторний запуск лише додає; наявні малюнки оновлює тільки `apply.sh`.
-- Вікно Onecoat (`tools/settings.py`, GTK 3) лише збирає вибір і запускає `apply.sh` та `picom.sh`; нове налаштування спершу стає параметром `apply.sh`. Теми й скрипти вікно бере з копії в `~/.local/share/onecoat`, яку `apply.sh` оновлює лише при запуску з іншої теки. Кольори кола вікно бере з `tools/wheel.json`.
-- Готових тем немає: `apply.sh` створює тему за назвою через `gjs` і `tools/generator.js`. Він приймає файл теми або стару назву `M3-…`, її на файл перетворює лише `tools/theme_file.py`. Вибір лежить у `theme.json` теми. `src/generate.ts` не може імпортувати нічого з Node: у Node зображення малює `src/hosts/node.ts`, у gjs `src/hosts/gjs.ts`. Після змін у `src/` запускати `npm run bundle` (перевіряє тест).
-- `apply.sh` записує створену тему в `made` і прибирає її після наступного вибору. Теки з іншими назвами не чіпати.
-- gjs забирає собі аргументи, що починаються з `-`, тому рамки передаються без нього (`Picom`).
-- Тонування 2 і 3 є фонами схем Expressive і Vibrant зі специфікації `2025` бібліотеки (специфікація `2026` додає лише схему CMF і цих чисел не міняє); решта ролей лишається зі звичайної схеми. За високого контрасту світлі фони не темнішають.
-- Прев'ю у вікні описує генератор (`src/targets/preview.ts`): кроки малювання з формами з дизайну й кольорами за назвами; `settings.py` лише малює їх на шпалерах користувача і не має власної геометрії. Вікно тримає запущений `gjs -m generator.js preview` (рядок JSON на рядок) і отримує прев'ю саме того вибору, з `overrides` і власним кольором. Без `gjs` або коли він не відповідає, вікно бере таблиці з `wheel.json` (`looks`, `scenes`), які пише той самий код. Нову помітну частину теми додавати в `scene`; слова прев'ю в `previewWords` і в `translations.json` (перевіряє тест).
-- Окремі елементи у вікні: `tweaks` у `src/core/tweaks.ts`, одне число на кілька місць дизайну, що мають бути однаковими (усі кнопки разом). Вони стають `overrides` файлу теми, тому ні стилі, ні цілі про них не знають. Нове налаштування додавати туди, з назвою в `translations.json` усіма мовами (перевіряє тест).
-- Вікно відкривається й без Xfce: команди, яких немає, дають порожню відповідь (`output`), назву теми й шпалери воно бере з gsettings GNOME або Cinnamon. Застосування поки лише для Xfce (`apply.sh`).
-- На колі наведення лише показує колір у прев'ю (`pointed`), обирає клацання. Не додавати `has_tooltip`: він сам вмикає події руху миші.
-- Чорне тло Conky означає, що не працює жоден композитор. Тому picom запускає `picom.sh watch`, який після його завершення повертає композитор xfwm4; `on` і `off` спершу зупиняють цього сторожа.
-- Мініатюри в Alt+Tab малює лише композитор xfwm4; з picom на їхньому місці сині заглушки. Тому `picom.sh` вимикає `cycle_preview` і запам'ятовує попереднє значення у `previews`.
-- У Flatpak `/usr/share` хоста недоступна, тому в темі значків немає посилань назовні. Доступ до `~/.themes` дає лише користувач (README).
-- Правило `.m3-none :hover` у `src/targets/css.ts` не прибирати: без жодного селектора виду `.x :стан` GTK 3 не помічає, що `spinner` увімкнули після показу вікна.
-- Розміри, які залежать від просторості, брати з `sizes(theme.density)`, не з `tokens`. Панель навмисно лишається звичайною.
-- День і ніч: `apply.sh --schedule` пише `~/.local/share/onecoat/schedule`; `day_night.py` у сеансі порівнює час і викликає `apply.sh --switch`. MX не має systemd у ролі init, тому таймери systemd не годяться. Сторож тримає з'єднання з X і завершується разом із сеансом, а коли його файл оновлено, запускає себе наново. Назву обирає сам `apply.sh` після `flock`: інакше сторож міг би повернути щойно змінену тему.
-- Clipman і MX Updater малюють значок у треї один раз, повторна зміна теми значків не допомагає. `tray.sh` змушує їх перемалювати: на секунду міняє `icon-size` лотка (clipman) і повторно записує `icon_look` через D-Bus (MX Updater). Дзвіночок сповіщень (`notification-plugin`) теж малюється раз: для нього на секунду міняється `icon-size` його панелі. Сірий середній тон відхилено: виглядає неоднорідно. Програм не перезапускати: clipman тримає буфер обміну користувача.
-- `restore.sh` скасовує все, що зробив `apply.sh`. Налаштування xfconf і gsettings `apply.sh` міняє лише через `tools/journal.py set` (`put`): журнал (`journal.json`) перед першою зміною записує попереднє значення, а після кожної те, що записали ми. Якщо хтось змінив налаштування після нас, наступна зміна записує його значення як попереднє, а `journal.py undo` його не чіпає. Тому нове налаштування в `restore.sh` не дописувати. Записи версій до 0.4 (`before`, `buttons`) переносить `journal.py migrate` за старими правилами. Панель лишається окремо: `remember` у `before-panel` (один раз). Свою тему впізнавати за файлом `gtk-4.0/libadwaita.css`.
-- xfwm4 лише раз пробує стати композитором, тому `picom.sh` спершу чекає, доки picom завершиться.
-- У `apply.sh` і `restore.sh` кожен `rm -rf` писати через `${змінна:?}` (перевіряє тест): порожня змінна не повинна нічого видалити.
-- Назву значка з кінцівкою лотка (`org.xfce.notes.tray`) `fill-icons.py` прирівнює до значка самої програми (`TRAY`).
-- Встановлена програма без власного контуру бере малюнок свого призначення (`PURPOSES` у `fill-icons.py`, за `Categories` запису меню), інакше дрібний логотип виходить сірим і вибивається. З `--logos color` це стосується лише дрібного розміру.
-- `docklike` сам збільшує значки разом із панеллю (понад 38 px панелі це вже 32 px), і вони стають плитками. Межу 24 px у темі не піднімати: значки стільниці мають 32 px. Тому `apply.sh --panel` ставить `forceIconSize` і `iconSize=24` та перезапускає панель, бо плагін читає файл лише при запуску.
-- `docklike` шукає запис меню за класом вікна. Якщо вони різні й немає `StartupWMClass` (`gnome-calculator` і `org.gnome.Calculator`), на панелі буде загальний значок; тема цього не змінить.
-- Стиль Sharp є перетворенням тих самих малюнків (`sharpen` в `src/targets/icons.ts`), окремо його не малювати.
-- GTK змішує теми значків з однією назвою з `~/.local/share/icons` і `/usr/share/icons` потеково. Тому значки кожної збірки лежать у теці `v<хеш>` (`ownFolder` у `src/generate.ts`), і стара системна копія не може домішатися. Сталих назв тек там не повертати.
-- Дрібні логотипи програм: контури з `tools/arcticons.json` (Arcticons, CC BY-SA 4.0, створює `tools/import-arcticons.py`), колір і товщина з `line` у `fill.json`. Чого там немає, малювати в `programOutlines` (`src/targets/icon-extras.ts`).
-- Великі логотипи: `--logos mono` (типово) або `color`, вибір лежить у `~/.local/share/onecoat/logos`, вигляд `mono` у `fill.json`.
-- `xfsm-logout` має два малюнки: до 24 px знак живлення (панель, Whisker Menu), більший двері (вікно виходу).
-- Колір `dialog` лише для вікон-повідомлень GTK 4 (`messagedialog`). У GTK 3 рамку довкола малює xfwm4 кольором вікна, тому інше тло виглядало б другою рамкою. Вікна «Параметрів» XFCE теж діалоги, але вбудовують вікно іншої програми, і інше тло виглядало б другою рамкою.
-- Murrine малює контур порожнього прапорця відтінком `bg[NORMAL]`, а `border_colors` для нього не читає; `contrast` лише темнить.
-- Прапорець у клітинці дерева має клас `.view`, тому правила `.view:selected` треба для нього перекривати.
+## One system
+- Change the look of an element only in its style (`src/styles/`), the numbers of Material in `src/styles/material/tokens.ts`. Targets in `src/targets/` have no colours or states of their own and take nothing from `styles/` (a test checks it). Do not write an exception for one style in a target: extend the model (`src/core/design.ts`).
+- The files of the Material themes are compared with `test/reference.json`. After an intended change of their look: `npm run reference`.
+- What Facet and Pearl share lies in `src/styles/flat.ts`. The numbers of Facet come from `microsoft/fluentui` (MIT), those of Pearl are our own.
+- The sidebar has a part of its own, `sidebarRow`: Thunar draws dark outline icons there, and they are hard to see on Pearl's solid accent.
+- A row with a line (`marker`) has no line in GTK 3 tables: `treeview` draws every cell separately, and the line would be in each.
+- picom gets the corners from the theme (`picom.sh corners`, from `window.corners` in `theme.json`).
+- Do not fix small things one by one: if a mistake is possible in several places, change the description or the rule and add a test.
+- All icon tiles look alike, whatever the thing is: a device, a program or a setting. Only folders are darker, and only errors and warnings have colours of their own (a test checks it).
+- New icon drawings go to `src/targets/icon-extras.ts`; `'@name'` repeats an existing drawing. Names that the set lacks are brought to our style by `tools/fill-icons.py` during installation; it takes the rules from `fill.json`, which the generator writes.
+- In `dist` every drawing is written once, the other names are in `links.json`; `fill-icons.py` makes the links, without it the set is incomplete.
+- At login `fill-icons.py --login` completes the current theme with icons of new programs (`apply.sh` makes the autostart entry `onecoat-icons.desktop`; do not overwrite `Hidden=true` in it). Running it again only adds; only `apply.sh` updates existing drawings.
+- The Onecoat window (`tools/settings.py`, GTK 3) only gathers the choice and runs `apply.sh` and `picom.sh`; a new setting first becomes a parameter of `apply.sh`. The window takes themes and scripts from the copy in `~/.local/share/onecoat`, which `apply.sh` updates only when it is started from another folder. The window takes the colours of the wheel from `tools/wheel.json`.
+- There are no ready themes: `apply.sh` makes a theme by its name through `gjs` and `tools/generator.js`. It accepts a theme file or an old name `M3-…`, which only `tools/theme_file.py` turns into a file. The choice lies in the `theme.json` of the theme. `src/generate.ts` may not import anything from Node: in Node the pictures are drawn by `src/hosts/node.ts`, in gjs by `src/hosts/gjs.ts`. After changes in `src/` run `npm run bundle` (a test checks it).
+- `apply.sh` writes the theme it made into `made` and removes it after the next choice. Do not touch folders with other names.
+- gjs takes arguments that start with `-` for itself, so frames are passed without it (`Picom`).
+- Tints 2 and 3 are the backgrounds of the Expressive and Vibrant schemes from the `2025` specification of the library (the `2026` specification only adds the CMF scheme and does not change these numbers); the other roles stay from the usual scheme. In high contrast light backgrounds do not get darker.
+- The generator describes the preview in the window (`src/targets/preview.ts`): steps of drawing with shapes from the design and colours by their names; `settings.py` only draws them on the user's wallpaper and has no geometry of its own. The window keeps a running `gjs -m generator.js preview` (a line of JSON for a line) and gets the preview of exactly that choice, with `overrides` and one's own colour. Without `gjs`, or when it does not answer, the window takes the tables from `wheel.json` (`looks`, `scenes`), which the same code writes. Add a new visible part of the theme to `scene`; the words of the preview to `previewWords` and `translations.json` (a test checks it).
+- Individual parts in the window: `tweaks` in `src/core/tweaks.ts`, one number for several places of the design that should be the same (all buttons together). They become `overrides` of the theme file, so neither styles nor targets know about them. Add a new setting there, with its name in `translations.json` in all languages (a test checks it).
+- The window opens without Xfce too: commands that do not exist give an empty answer (`output`), and it takes the name of the theme and the wallpaper from the gsettings of GNOME or Cinnamon. Applying works only for Xfce so far (`apply.sh`).
+- On the wheel, hovering only shows the colour in the preview (`pointed`), a click chooses it. Do not add `has_tooltip`: it switches on motion events by itself.
+- A black background of Conky means that no compositor is running. That is why picom is started by `picom.sh watch`, which brings back the compositor of xfwm4 when picom ends; `on` and `off` first stop this watcher.
+- Only the compositor of xfwm4 draws thumbnails in Alt+Tab; with picom there are blue placeholders instead. So `picom.sh` switches `cycle_preview` off and remembers the previous value in `previews`.
+- In Flatpak the host's `/usr/share` is not available, so the icon theme has no links to the outside. Only the user gives access to `~/.themes` (README).
+- Do not remove the rule `.m3-none :hover` in `src/targets/css.ts`: without any selector of the kind `.x :state` GTK 3 does not notice that a `spinner` was switched on after the window was shown.
+- Take sizes that depend on the density from `sizes(theme.density)`, not from `tokens`. The panel stays normal on purpose.
+- Day and night: `apply.sh --schedule` writes `~/.local/share/onecoat/schedule`; `day_night.py` in the session compares the time and calls `apply.sh --switch`. MX does not have systemd as its init, so systemd timers do not fit. The watcher keeps a connection to X and ends with the session, and when its file is updated it starts itself again. `apply.sh` itself picks the name after `flock`: otherwise the watcher could bring back a theme that was just changed.
+- Clipman and MX Updater draw their tray icon once, changing the icon theme again does not help. `tray.sh` makes them draw again: it changes the `icon-size` of the tray for a second (clipman) and writes `icon_look` again through D-Bus (MX Updater). The bell of notifications (`notification-plugin`) is also drawn once: for it the `icon-size` of its panel changes for a second. A grey middle tone was rejected: it looks uneven. Do not restart the programs: clipman holds the user's clipboard.
+- `restore.sh` undoes everything that `apply.sh` did. `apply.sh` changes xfconf and gsettings settings only through `tools/journal.py set` (`put`): the journal (`journal.json`) writes down the previous value before the first change, and what we wrote after each. If someone changed a setting after us, the next change writes down their value as the previous one, and `journal.py undo` leaves it alone. So do not add a new setting to `restore.sh`. The notes of versions before 0.4 (`before`, `buttons`) are taken over by `journal.py migrate` under the old rules. The panel stays separate: `remember` into `before-panel` (once). Recognise our own theme by the file `gtk-4.0/libadwaita.css`.
+- xfwm4 tries only once to become the compositor, so `picom.sh` first waits until picom has ended.
+- In `apply.sh` and `restore.sh` write every `rm -rf` through `${variable:?}` (a test checks it): an empty variable must not delete anything.
+- `fill-icons.py` treats an icon name with a tray ending (`org.xfce.notes.tray`) as the icon of the program itself (`TRAY`).
+- An installed program without an outline of its own takes the drawing of its purpose (`PURPOSES` in `fill-icons.py`, by the `Categories` of the menu entry), otherwise its small logo comes out grey and stands out. With `--logos color` this concerns only the small size.
+- `docklike` enlarges its icons together with the panel (over 38 px of panel they are 32 px), and they become tiles. Do not raise the limit of 24 px in the theme: desktop icons are 32 px. So `apply.sh --panel` sets `forceIconSize` and `iconSize=24` and restarts the panel, because the plugin reads the file only at start.
+- `docklike` looks for a menu entry by the class of the window. If they differ and there is no `StartupWMClass` (`gnome-calculator` and `org.gnome.Calculator`), the panel shows a generic icon; the theme cannot change that.
+- The Sharp style is a transformation of the same drawings (`sharpen` in `src/targets/icons.ts`), do not draw it separately.
+- GTK mixes icon themes of the same name from `~/.local/share/icons` and `/usr/share/icons` folder by folder. So the icons of each build lie in a folder `v<hash>` (`ownFolder` in `src/generate.ts`), and an old system copy cannot mix in. Do not bring back fixed folder names there.
+- Small program logos: outlines from `tools/arcticons.json` (Arcticons, CC BY-SA 4.0, made by `tools/import-arcticons.py`), colour and width from `line` in `fill.json`. Draw what is missing there in `programOutlines` (`src/targets/icon-extras.ts`).
+- Large logos: `--logos mono` (the default) or `color`; the choice lies in `~/.local/share/onecoat/logos`, the look of `mono` in `fill.json`.
+- `xfsm-logout` has two drawings: up to 24 px a power sign (panel, Whisker Menu), larger a door (the logout window).
+- The colour `dialog` is only for GTK 4 message windows (`messagedialog`). In GTK 3 xfwm4 draws the frame around them in the window colour, so another background would look like a second frame. The windows of the XFCE Settings are dialogs too, but embed a window of another program, and another background would look like a second frame.
+- Murrine draws the outline of an empty check box in a shade of `bg[NORMAL]` and does not read `border_colors` for it; `contrast` only darkens.
+- A check box in a tree cell has the class `.view`, so the rules of `.view:selected` have to be overridden for it.
 
-## Генератор на TypeScript
-Вхід: один seed-колір і режим. Палітра: `@material/material-color-utilities`.
-Вихід (`npm run build` пише його в `dist/<назва>/`): `index.theme`, `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`, `xfwm4/themerc` і зображення кнопок. Значки (`src/targets/icons.ts`) у `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, успадковують Papirus-Dark або Papirus-Light.
-- MX Linux задає `QT_QPA_PLATFORMTHEME=gtk2`, тому програми Qt 6 беруть вигляд із `gtk-2.0/gtkrc` (`src/targets/gtk2.ts`). Виділення для Qt є середнім тоном акценту (`sharedSelection`): MX Tools пише цим кольором текст, а MX Conky кладе на нього звичайний текст і значки; `base[ACTIVE]` є виділенням у вікні без фокуса.
-- Цілі генератора: `targets` у `src/targets/index.ts` (`gtk`, `xfwm4`, `kvantum`, `icons`, `colours`), вибір `--target`. Нова оболонка чи бібліотека: рядок там і файл поруч із `gtk3.ts`, без власних кольорів. Ціль каже, на яких стільницях вона потрібна (`desktops`, назви з `XDG_CURRENT_DESKTOP`; порожньо значить скрізь) і куди йдуть її теки (`place`). `generator.js` робить лише цілі поточної стільниці, а невідома стільниця отримує всі.
-- `theme.json` перелічує теки теми з місцем кожної (`folders`). `apply.sh` копіює те, що там є, а `restore.sh` і прибирання старих тем видаляють те, що там є, і ще назви старих версій (`theme_file.py --folders`). Нових суфіксів у скрипти не дописувати.
-- `colours.json` у теці теми: кольори поверхонь за назвами дизайну для програм, що не читають тем. `apply.sh` кладе копію поточної теми в `~/.local/share/onecoat/colours.json`.
-- Kvantum (`src/targets/kvantum.ts`): `NAME.kvconfig` і `NAME.svg` у `~/.themes/NAME/Kvantum`. Елемент, якого немає в SVG, Kvantum бере зі своєї типової теми, тому зайві треба малювати порожніми. Радіус кута дорівнює половині `frame.expansion`, якщо є `expand-ELEMENT-normal`. Стани: `focused` це наведення, `toggled` вибране, `pressed` для рядка списку вибране з фокусом, для списку вибору сам фокус.
-- Kvantum вмикається сам (вирішено 2026-12-22), перемикача у вікні немає навмисно. `tools/qt.sh` завжди готує тему й рядок у `~/.xsessionrc`, а чи встановлено Kvantum, перевіряє сам рядок під час входу. Рядок має лишатися у вигляді `if … fi`: `Xsession` працює із `set -e`, і невдала перевірка наприкінці файлу зірвала б вхід. Відмова: `--qt system`. Програми на QML шукають модуль із назвою стилю й без нього не запускаються (MX Tools: `module "kvantum" is not installed`), тому `qt.sh` створює модуль `kvantum`, який переадресовує на Fusion.
-- Зразки віджетів Qt мають шлях `GtkWindow.GtkFixed.<віджет>`, тому `widget_class` із таким початком діє лише на програми Qt. Тло списків, текстів і полів у Qt одне (`base[NORMAL]` поля), тому воно дорівнює тлу списку. Підкладку головної кнопки й фокус Qt малює стилем самого `GtkWindow`: заокруглення в ньому має збігатися з кнопкою (перевіряє тест).
-- Лінію роздільника меню murrine малює відтінком `bg[NORMAL]` стилю `GtkSeparatorMenuItem`. Контур фокуса кнопки Qt йде довкола неї лише з `interior-focus = 0`; для поля навпаки, `1`, бо зовнішній контур закриває курсор.
-- Catfish власним CSS робить прозорим `background-color` клітинок у `.sidebar`; позначений прапорець там малює `background-image`.
-- Колір смуги прокручування в murrine бере `bg[SELECTED]` за `colorize_scrollbar = TRUE`.
-- Правила для GTK 2 швидко пробувати без збірки: `GTK2_RC_FILES=<gtkrc теми>:<файл із правилами> програма`.
-- GTK 3 не враховує `margin` числа й поділок повзунка, відступ дає `trough`; у GTK 4 діє `margin` самого числа.
-- GTK 3 теж має `accent_color`, `accent_bg_color` і `accent_fg_color` з тими самими значеннями, що в GTK 4 (перевіряє тест): Firefox бере акцент із двох останніх, портал Xfce з першого. Самі віджети GTK 3 їх не вживають.
-- libadwaita не читає тем: `apply.sh` копіює `gtk-4.0/libadwaita.css` у `~/.config/gtk-4.0/gtk.css` і перемикає `color-scheme`.
-- Symbolic-значки є PNG (`*-symbolic.symbolic.png`): у SVG GTK 3 перефарбовує лише заливку, і контури псуються.
-- GTK 3 обирає теку значків за `Size`, а не лише за `MinSize` і `MaxSize`.
-- Thunar множить виділений значок на `background-color`, тому виділення малює градієнт, а колір тла білий. Лише для `.standard-view` і `.sidebar`: LibreOffice бере колір виділення з тла `.view:selected`.
-- У вікні без фокуса виділене сіре (`hst`). У Thunar клітинку малює сама програма наполовину прозорим `theme_unfocused_selected_bg_color`, тому цей колір удвічі далі від тла списку (`unfocusedSelection`), а тло підпису в CSS прозоре.
-- Переходи лише для `background-color` і `color` кнопок, вкладок, прапорця й тумблера; рядки й пункти меню без них.
-- Радіус пункту меню 6 px (12 мінус відступ 6); у макеті ще 8.
-- Значок із власної теми перемагає Papirus за будь-якого розміру, тому кожна назва має і контур, і плитку.
-- GTK не перечитує тему з тією самою назвою: `tools/apply.sh` спершу перемикає на іншу.
-- У GTK `min-height` не включає padding і рамку.
-- Кнопки xfwm4 є зображеннями (XPM/PNG), не CSS.
-- Кольори бере з бібліотеки (`SchemeTonalSpot`, з `--variant vibrant` `SchemeVibrant`). Палітри макета вписані вручну й відрізняються: `npm run compare`.
-- Контраст тексту нижче 4.5:1 зупиняє збірку. Наведення й натискання, що його порушують, послаблюються, і збірка про це пише. Наведення завжди не сильніше за 2/3 натискання.
-- `--contrast high`: мінімум 7:1. `sc` і `osc` там не з бібліотеки: її тон інвертований, а багато програм малюють на кнопках значки кольором звичайного тексту.
-- `ok`, `wr`, `wrc`, `owrc` мають сталий відтінок (зелений 145, бурштиновий 80) за будь-якого seed.
-- `notebook.frame` малює тло сам, а його `header` і `stack` прозорі: інакше прямокутний вміст перекриває заокруглені кути рамки.
-- Програми просять рамку без контуру класом `.flat` на вузлі `border` (Mugshot): інакше навколо поля з'являється другий контур.
-- Під кнопками вікон на панелі є індикатор, як у ChromeOS: 12x2 px для активного вікна, 6x2 для решти. Він відступає 2 px від краю, бо заокруглення кнопки зрізало б його; на вертикальній панелі стоїть біля лівого краю.
-- MX Linux показує вікна плагіном `docklike`, а не `tasklist`. Свої позначки він малює сталими кольорами з `~/.config/xfce4/panel/docklike-*.rc`; `apply.sh --panel` робить їх прозорими, а малює тема за класами `open_group` і `active_group`. Параметр плагіна «колір з теми» не годиться: бере колір тексту меню, однаковий для всіх вікон.
-- Зовнішні плагіни панелі є окремими вікнами з класом `.xfce4-panel.background`. Рамка чи заокруглення для цього класу з'являється навколо кожного плагіна, тому панель прямокутна й без рамки (у макеті заокруглена).
-- Панель стилізується через GTK 3 CSS; згладжені кути вікон і м'які тіні потребують picom.
-- Тло вікна меню GTK 3 (`.csd.popup`) прозоре: інакше за заокругленням видно прямі кути.
-- Для picom є окремі рамки `dist/<назва>-Picom`: прямі кути, без контуру, бо picom обрізає все вікно, і контур на кутах обривався б. Радіус 16 px задано в `tools/picom.conf`.
-- Кнопка меню на панелі (`menuButton`) має контур кольору primary без фону. У макеті вона суцільна; відхилено 2026-12-22: на вузькій вертикальній панелі така плитка займає всю ширину.
-- Вікно Whisker Menu непрозоре й має тип `menu`: заокруглення в CSS дає чорні кути, тому його заокруглює picom, а в CSS воно прямокутне.
-- Календар, монітор системи, швидкі налаштування не входять у тему (Conky або eww, окремий етап).
-- Хмарна сесія не має робочого столу XFCE: остаточно перевіряти на MX Linux.
+## The generator in TypeScript
+Input: one seed colour and a mode. Palette: `@material/material-color-utilities`.
+Output (`npm run build` writes it to `dist/<name>/`): `index.theme`, `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`, `xfwm4/themerc` and the pictures of buttons. Icons (`src/targets/icons.ts`) in `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, they inherit Papirus-Dark or Papirus-Light.
+- MX Linux sets `QT_QPA_PLATFORMTHEME=gtk2`, so Qt 6 programs take their look from `gtk-2.0/gtkrc` (`src/targets/gtk2.ts`). The selection for Qt is a middle tone of the accent (`sharedSelection`): MX Tools writes text in this colour, and MX Conky puts plain text and icons on it; `base[ACTIVE]` is the selection in a window without focus.
+- Targets of the generator: `targets` in `src/targets/index.ts` (`gtk`, `xfwm4`, `kvantum`, `icons`, `colours`), chosen with `--target`. A new desktop or toolkit: a line there and a file next to `gtk3.ts`, without colours of its own. A target says on which desktops it is of use (`desktops`, the names of `XDG_CURRENT_DESKTOP`; empty means everywhere) and where its folders go (`place`). `generator.js` makes only the targets of the current desktop, and an unknown desktop gets all of them.
+- `theme.json` lists the folders of the theme with the place of each (`folders`). `apply.sh` copies what is there, and `restore.sh` and the removal of old themes delete what is there and also the names of old versions (`theme_file.py --folders`). Do not add new suffixes to the scripts.
+- `colours.json` in the folder of the theme: the colours of surfaces by the names of the design, for programs that read no themes. `apply.sh` puts a copy of the current theme in `~/.local/share/onecoat/colours.json`.
+- Kvantum (`src/targets/kvantum.ts`): `NAME.kvconfig` and `NAME.svg` in `~/.themes/NAME/Kvantum`. An element that the SVG lacks Kvantum takes from its default theme, so elements we do not want have to be drawn empty. The corner radius equals half of `frame.expansion` if there is `expand-ELEMENT-normal`. States: `focused` is hover, `toggled` is selected, `pressed` for a list row is selected with focus, for a combo box focus itself.
+- Kvantum switches on by itself (decided 2026-12-22), the window has no switch on purpose. `tools/qt.sh` always prepares the theme and a line in `~/.xsessionrc`, and the line itself checks at login whether Kvantum is installed. The line has to stay in the form `if … fi`: `Xsession` runs with `set -e`, and a failed check at the end of the file would break the login. To opt out: `--qt system`. QML programs look for a module with the name of the style and do not start without it (MX Tools: `module "kvantum" is not installed`), so `qt.sh` makes a module `kvantum` that passes on to Fusion.
+- The samples of Qt widgets have the path `GtkWindow.GtkFixed.<widget>`, so a `widget_class` with that beginning works only on Qt programs. Lists, texts and fields in Qt have one background (`base[NORMAL]` of the field), so it equals the background of a list. Qt draws the ground of the default button and the focus with the style of `GtkWindow` itself: its rounding has to match the button (a test checks it).
+- murrine draws the line of a menu separator in a shade of `bg[NORMAL]` of the style of `GtkSeparatorMenuItem`. The focus outline of a Qt button goes around it only with `interior-focus = 0`; for a field the other way round, `1`, because the outer outline covers the cursor.
+- Catfish makes the `background-color` of cells in `.sidebar` transparent with its own CSS; a checked check box there is drawn by `background-image`.
+- The colour of the scroll bar in murrine comes from `bg[SELECTED]` with `colorize_scrollbar = TRUE`.
+- Rules for GTK 2 are quick to try without a build: `GTK2_RC_FILES=<gtkrc of the theme>:<file with rules> program`.
+- GTK 3 ignores the `margin` of the number and the marks of a slider, `trough` gives the gap; in GTK 4 the `margin` of the number itself works.
+- GTK 3 too has `accent_color`, `accent_bg_color` and `accent_fg_color` with the same values as in GTK 4 (a test checks it): Firefox takes the accent from the last two, the Xfce portal from the first. The widgets of GTK 3 themselves do not use them.
+- libadwaita reads no themes: `apply.sh` copies `gtk-4.0/libadwaita.css` to `~/.config/gtk-4.0/gtk.css` and switches `color-scheme`.
+- Symbolic icons are PNG (`*-symbolic.symbolic.png`): in an SVG GTK 3 recolours only the fill, and outlines get spoiled.
+- GTK 3 chooses the folder of icons by `Size`, not only by `MinSize` and `MaxSize`.
+- Thunar multiplies a selected icon by `background-color`, so a gradient draws the selection and the background colour is white. Only for `.standard-view` and `.sidebar`: LibreOffice takes the colour of the selection from the background of `.view:selected`.
+- In a window without focus the selection is grey (`hst`). In Thunar the program itself draws the cell with a half transparent `theme_unfocused_selected_bg_color`, so this colour is twice as far from the background of the list (`unfocusedSelection`), and the background of the label in the CSS is transparent.
+- Transitions only for the `background-color` and `color` of buttons, tabs, the check box and the switch; rows and menu items have none.
+- The radius of a menu item is 6 px (12 minus the padding of 6); in the mock-up it is still 8.
+- An icon of our own theme wins over Papirus at any size, so every name has both an outline and a tile.
+- GTK does not read again a theme with the same name: `tools/apply.sh` first switches to another.
+- In GTK `min-height` does not include the padding and the border.
+- xfwm4 buttons are pictures (XPM/PNG), not CSS.
+- The colours come from the library (`SchemeTonalSpot`, with `--variant vibrant` `SchemeVibrant`). The palettes of the mock-up were typed in by hand and differ: `npm run compare`.
+- A text contrast below 4.5:1 stops the build. Hover and pressed states that would break it are weakened, and the build says so. Hover is never stronger than 2/3 of pressed.
+- `--contrast high`: at least 7:1. `sc` and `osc` there are not from the library: its tone is inverted, and many programs draw icons on buttons in the colour of plain text.
+- `ok`, `wr`, `wrc`, `owrc` have a fixed hue (green 145, amber 80) for any seed.
+- `notebook.frame` draws the background itself, and its `header` and `stack` are transparent: otherwise the rectangular content covers the rounded corners of the frame.
+- Programs ask for a frame without an outline with the class `.flat` on the node `border` (Mugshot): otherwise a second outline appears around a field.
+- Under the window buttons on the panel there is an indicator, as in ChromeOS: 12x2 px for the active window, 6x2 for the others. It is 2 px away from the edge, because the rounding of the button would cut it; on a vertical panel it stands at the left edge.
+- MX Linux shows windows with the plugin `docklike`, not `tasklist`. It draws its own marks in fixed colours from `~/.config/xfce4/panel/docklike-*.rc`; `apply.sh --panel` makes them transparent, and the theme draws by the classes `open_group` and `active_group`. The plugin's setting "colour from the theme" does not fit: it takes the colour of menu text, the same for all windows.
+- External panel plugins are separate windows with the class `.xfce4-panel.background`. A border or rounding for this class appears around every plugin, so the panel is rectangular and has no border (it is rounded in the mock-up).
+- The panel is styled through GTK 3 CSS; smooth corners of windows and soft shadows need picom.
+- The background of a GTK 3 menu window (`.csd.popup`) is transparent: otherwise square corners show behind the rounding.
+- For picom there are separate frames `dist/<name>-Picom`: square corners, no outline, because picom cuts the whole window and an outline would break off at the corners. The radius of 16 px is set in `tools/picom.conf`.
+- The menu button on the panel (`menuButton`) has an outline in the primary colour and no background. In the mock-up it is solid; rejected 2026-12-22: on a narrow vertical panel such a tile takes the whole width.
+- The Whisker Menu window is opaque and has the type `menu`: rounding in CSS gives black corners, so picom rounds it, and in CSS it is rectangular.
+- The calendar, system monitor and quick settings are not part of the theme (Conky or eww, a separate stage).
+- The cloud session has no XFCE desktop: do the final check in MX Linux.
