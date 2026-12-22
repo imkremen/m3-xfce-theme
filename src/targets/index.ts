@@ -6,6 +6,7 @@ import { adwaitaColors, gtk4Css } from './gtk4.ts';
 import { ownFolder, withoutCopies } from './icon-folder.ts';
 import { iconFiles, iconStyles, type IconStyle } from './icons.ts';
 import { gtkAssets, type Files } from './images.ts';
+import { cinnamonCss } from './cinnamon.ts';
 import { coloursJson } from './colours.ts';
 import { kvantumFiles } from './kvantum.ts';
 import { xfwm4Files } from './xfwm4.ts';
@@ -70,6 +71,8 @@ export const targets = {
     place: 'icons',
     folders: (theme, { corners }) => Object.fromEntries(corners.map((style) => [style === 'sharp' ? '-Icons-Sharp' : '-Icons', ownFolder(withoutCopies(iconFiles(theme, style)))])),
   },
+  /** The shell of Cinnamon: panel, menus, notifications. Its window frames come from the GTK 3 theme. */
+  cinnamon: { desktops: ['X-CINNAMON'], place: 'themes', folders: (theme) => ({ '': { 'cinnamon/cinnamon.css': cinnamonCss(theme) } }) },
   /** The colours by their names, for programs that do not read any theme: a status bar, a terminal, Conky. */
   colours: { desktops: [], place: 'themes', folders: (theme) => ({ '': { 'colours.json': coloursJson(theme) } }) },
 } satisfies Record<string, Target>;

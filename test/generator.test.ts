@@ -540,11 +540,12 @@ test('every target says where its folders go, and theme.json lists them', () => 
 });
 
 test('a desktop gets only the targets of use there', () => {
+  const but = (...left: string[]) => targetNames.filter((one) => !left.includes(one));
   assert.deepEqual(targetsFor(''), targetNames);
-  assert.deepEqual(targetsFor('XFCE'), targetNames);
-  assert.deepEqual(targetsFor('ubuntu:GNOME'), targetNames.filter((one) => one !== 'xfwm4'));
-  assert.deepEqual(targetsFor('X-Cinnamon'), targetNames.filter((one) => one !== 'xfwm4'));
-  assert.deepEqual(targetsFor('xfce'), targetNames);
+  assert.deepEqual(targetsFor('XFCE'), but('cinnamon'));
+  assert.deepEqual(targetsFor('xfce'), but('cinnamon'));
+  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon'));
+  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4'));
 });
 
 test('colours.json has every surface of the theme by its name', () => {
@@ -611,4 +612,23 @@ test('GTK 3 names the accent as GTK 4 does, for Firefox and the portal of Xfce',
     assert.deepEqual(Object.keys(gtk3).sort(), ['accent_bg_color', 'accent_color', 'accent_fg_color']);
     assert.deepEqual(gtk3, defined('gtk-4.0/gtk.css'));
   }
+});
+
+test('the Cinnamon shell gets CSS that St reads, made from the design', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    const css = String(foldersOf(made, ['cinnamon'])[made.theme.name]!['cinnamon/cinnamon.css']);
+    const label = `${style.id} ${mode}`;
+    assert.match(css.split('\n')[0]!, /generated from/, label);
+    for (const selector of ['.panel-bottom', '.applet-box', '.popup-menu-item:active', '.menu-application-button-selected', '#notification', '.switcher-list .item-box:selected', '.modal-dialog-button:default', '.tooltip']) {
+      assert.ok(css.includes(selector), `${label}: ${selector}`);
+    }
+    // Things of GTK that St does not know.
+    assert.doesNotMatch(css, /alpha\(|-gtk-|\boutline(?:-\w+)?:|min-height|@define-color|undefined|NaN/, label);
+    assert.equal(css.split('{').length, css.split('}').length, label);
+    for (const [, value] of css.matchAll(/[ {;](?:color|background-color|border-color|border(?:-(?:top|bottom|left|right))?): ([^;]+);/g)) assert.match(value!, /#[0-9A-F]{6}|rgba\(|transparent|\b0\b/i, `${label}: ${value}`);
+    assert.ok(css.includes(`.panel-top, .panel-bottom, .panel-left, .panel-right { background-color: ${made.theme.surfaces.raised};`), label);
+  }
+  const round = make({ style: 'material', options: {}, overrides: { 'parts.menuItem.radius': 2 } }, 'dark');
+  assert.match(String(foldersOf(round, ['cinnamon'])[round.theme.name]!['cinnamon/cinnamon.css']), /\.popup-menu-item \{[^}]*border-radius: 2px;/);
 });
