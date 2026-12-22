@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "node --import tsx --test test/*.test.ts",
-    "test:python": "python3 -m unittest discover -s test"
+    "test:python": "python3 -m unittest discover -s test",
+    "test:pictures": "npm run bundle && xvfb-run -a python3 test/pictures/compare.py"
   },
   "dependencies": {
     "@material/material-color-utilities": "0.4.0",

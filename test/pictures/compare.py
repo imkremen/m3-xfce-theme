@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Draws the same windows with two versions of the generator and tells what looks different.
+
+xvfb-run -a python3 test/pictures/compare.py [BEFORE] [FOLDER]
+BEFORE is a commit (default: origin/main) or a path to its generator.js. The pictures stay in FOLDER
+(default: dist/pictures); nothing is sent anywhere. A difference is not an error: look whether you meant it.
+Needs gjs, python3-gi, python3-cairo and, for each toolkit, its library; toolkits that are missing are named and left out.
+"""
+import concurrent.futures
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import cairo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+THEMES = ['M3-Violet-Dark', 'M3-Violet-Light', 'M3-Green-Light-Vibrant-Contrast-Tint3-Comfortable']
+TOOLKITS = ['gtk2', 'gtk3', 'gtk4', 'qt']
+MISSING = 77
+
+
+def make(generator, home, name):
+    """A home folder with one theme, as apply.sh would leave it, but with fixed fonts and no animations."""
+    themes, icons = f'{home}/.themes', f'{home}/.local/share/icons'
+    made = f'{home}/made'
+    for folder in (themes, icons, made, f'{home}/.config/Kvantum'):
+        os.makedirs(folder)
+    subprocess.run(['gjs', '-m', generator, name, made, 'rounded', ''], check=True, stdout=subprocess.DEVNULL)
+    shutil.move(f'{made}/{name}', themes)
+    shutil.move(f'{made}/{name}-Icons', icons)
+    with open(f'{home}/.gtkrc-2.0', 'w') as file:
+        file.write(f'gtk-theme-name="{name}"\ngtk-icon-theme-name="{name}-Icons"\ngtk-font-name="DejaVu Sans 10"\n')
+    with open(f'{home}/.config/Kvantum/kvantum.kvconfig', 'w') as file:
+        file.write(f'[General]\ntheme={name}\n')
+
+
+def draw(toolkit, home, name, picture):
+    env = {**os.environ, 'HOME': home, 'XDG_CONFIG_HOME': f'{home}/.config', 'XDG_DATA_HOME': f'{home}/.local/share', 'THEME': name,
+           'GTK_THEME': name, 'GTK2_RC_FILES': f'{home}/.gtkrc-2.0', 'QT_STYLE_OVERRIDE': 'kvantum', 'QT_QPA_PLATFORM': 'xcb', 'GDK_BACKEND': 'x11',
+           'LC_ALL': 'C.UTF-8', 'NO_AT_BRIDGE': '1', 'GTK_A11Y': 'none', 'GSETTINGS_BACKEND': 'memory', 'PYTHONDONTWRITEBYTECODE': '1'}
+    done = subprocess.run([sys.executable, f'{HERE}/{toolkit}.py', picture], env=env, capture_output=True, text=True, timeout=60)
+    if done.returncode == MISSING:
+        return done.stderr.strip().splitlines()[-1]
+    if done.returncode or not os.path.exists(picture):
+        raise SystemExit(f'{toolkit} {name}: exit {done.returncode}\n{done.stderr}')
+    return None
+
+
+def difference(before, after):
+    """How many pixels differ and the box around them, as text. Empty when the pictures are the same."""
+    first, second = cairo.ImageSurface.create_from_png(before), cairo.ImageSurface.create_from_png(after)
+    size, other = [(one.get_width(), one.get_height()) for one in (first, second)]
+    if size != other:
+        return f'{size[0]}×{size[1]} is now {other[0]}×{other[1]}'
+    rows, stride = [], first.get_stride()
+    one, two = bytes(first.get_data()), bytes(second.get_data())
+    for y in range(size[1]):
+        a, b = one[y * stride:y * stride + size[0] * 4], two[y * stride:y * stride + size[0] * 4]
+        if a != b:
+            rows.append((y, [x for x in range(size[0]) if a[x * 4:x * 4 + 4] != b[x * 4:x * 4 + 4]]))
+    if not rows:
+        return ''
+    left, right = min(row[0] for _, row in rows), max(row[-1] for _, row in rows)
+    return f'{sum(len(row) for _, row in rows)} pixels, x {left}–{right}, y {rows[0][0]}–{rows[-1][0]}'
+
+
+def main():
+    before = sys.argv[1] if len(sys.argv) > 1 else 'origin/main'
+    folder = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else f'{ROOT}/dist/pictures')
+    shutil.rmtree(folder, ignore_errors=True)
+    os.makedirs(folder)
+    with tempfile.TemporaryDirectory() as work, concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+        generators = {'before': f'{work}/generator.js', 'after': f'{ROOT}/tools/generator.js'}
+        if os.path.isfile(before):
+            shutil.copyfile(before, generators['before'])
+        else:
+            with open(generators['before'], 'wb') as file:
+                subprocess.run(['git', 'show', f'{before}:tools/generator.js'], cwd=ROOT, stdout=file, check=True)
+        list(pool.map(lambda job: make(generators[job[0]], f'{work}/{job[0]}/{job[1]}', job[1]), [(version, name) for version in generators for name in THEMES]))
+        jobs = [(toolkit, name, version) for toolkit in TOOLKITS for name in THEMES for version in generators]
+        lacking = dict(zip(jobs, pool.map(lambda job: draw(job[0], f'{work}/{job[2]}/{job[1]}', job[1], f'{folder}/{job[0]}-{job[1]}-{job[2]}.png'), jobs)))
+    lines = ['| Window | Theme | Difference |', '|---|---|---|']
+    for toolkit in TOOLKITS:
+        reason = lacking[toolkit, THEMES[0], 'after']
+        if reason:
+            lines.append(f'| {toolkit} | | not drawn: {reason} |')
+            continue
+        for name in THEMES:
+            lines.append(f'| {toolkit} | {name} | {difference(*(f"{folder}/{toolkit}-{name}-{version}.png" for version in generators)) or "none"} |')
+    text = '\n'.join(lines)
+    print(text)
+    if os.environ.get('GITHUB_STEP_SUMMARY'):
+        with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as file:
+            file.write(f'### Pictures, compared with {before[:12]}\n\n{text}\n')
+
+
+if __name__ == '__main__':
+    main()
