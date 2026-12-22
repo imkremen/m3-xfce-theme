@@ -148,6 +148,7 @@ export function kvantumFiles(theme: Theme): Files {
   const glow = (halo: Layer | undefined, x: number, y: number, size: number, radius: number): string =>
     halo ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius}" ${art.paint(halo)}/>` : '';
   const marks = gtkMarks(theme);
+  // An empty mark has the ground of a list, or it would be lost on a selected row.
   const mark = (id: string, { radius, rest, hover, selected }: Part, drawing?: string): void => {
     const scale = 16 / t.mark;
     for (const [state, on, over] of [['normal', false, false], ['focused', false, true], ['checked-normal', true, false], ['checked-focused', true, true]] as const) {
@@ -156,7 +157,7 @@ export function kvantumFiles(theme: Theme): Files {
         const w = t.markOutline * scale;
         const ringColor = look.rest.ring;
         const body = ringColor
-          ? `<rect x="${x + w / 2}" y="${y + w / 2}" width="${16 - w}" height="${16 - w}" rx="${radius * scale - w / 2}" fill="none" stroke="${over ? c.accent : ringColor}" stroke-width="${w}"/>`
+          ? `<rect x="${x + w / 2}" y="${y + w / 2}" width="${16 - w}" height="${16 - w}" rx="${radius * scale - w / 2}" ${art.paint(c.list)} stroke="${over ? c.accent : ringColor}" stroke-width="${w}"/>`
           : `<rect x="${x}" y="${y}" width="16" height="16" rx="${radius * scale}" ${art.paint(look.rest.bg!)}/>`;
         return `${over ? glow(look.hover.halo, x, y, 16, radius * scale) : ''}${body}${on && drawing ? `<g transform="translate(${x} ${y})">${drawing}</g>` : ''}`;
       });
@@ -248,6 +249,8 @@ export function kvantumFiles(theme: Theme): Files {
     joined_inactive_tabs: false,
     group_toolbar_buttons: false,
     combo_as_lineedit: true,
+    // Otherwise the list is a square window, and picom would cut its border at the corners.
+    combo_menu: true,
     inline_spin_indicators: true,
     groupbox_top_label: true,
     composite: true,
