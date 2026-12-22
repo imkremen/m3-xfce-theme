@@ -93,6 +93,8 @@ ${look('.linked > button, .outlined', part.outlinedButton)}
 ${look('button.flat:checked, toolbar button:checked, .toolbar button:checked, headerbar button:checked, .titlebar button:checked, .linked > button:checked', part.barButton.selected!)}
 ${look('headerbar button.suggested-action, .titlebar button.suggested-action', part.primaryButton)}
 ${look('headerbar button.destructive-action, .titlebar button.destructive-action', part.dangerButton)}
+/* Звичайний значок має сталий колір тексту й зник би на такій кнопці; symbolic бере колір кнопки. */
+button:checked image, button.suggested-action image, button.destructive-action image { -gtk-icon-style: symbolic; }
 button.image-button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
 button.image-button.text-button { min-width: 0; ${height(t.control, 3)} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
 .linked > button, .outlined { ${box(part.outlinedButton)} }
@@ -148,6 +150,7 @@ scale.vertical trough { margin: ${t.mark / 2}px ${(t.control - t.track) / 2}px; 
 scale highlight, scale fill { border: none; min-height: ${t.track}px; min-width: ${t.track}px; border-radius: ${t.track / 2}px; background-image: none; background-color: ${c.accent}; }
 scale slider { min-width: ${t.mark}px; min-height: ${t.mark}px; margin: -${(t.mark - t.track) / 2}px; border: none; border-radius: ${part.slider.radius}px; background-image: none; box-shadow: none; }
 ${look('scale slider', part.slider)}
+scale marks { color: ${c.dim}; font-size: ${t.captionSize}px; }
 scale:disabled { opacity: ${disabledOpacity(theme)}; }
 progressbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 progressbar trough, progressbar progress { border: none; border-radius: ${t.track / 2}px; background-image: none; }
@@ -212,12 +215,13 @@ label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacit
 ${['checkbutton', 'radiobutton', 'entry', 'spinbutton', 'scale', 'menuitem', 'modelbutton', 'switch', 'label', 'progressbar'].map((n) => `${n}:disabled label, ${n}:disabled image`).join(', ')} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme, c.list)}; }
 rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha(${c.accent}, 0.2); }
+/* Прапорець у клітинці теж має клас .view, але зберігає власне тло. */
 .sidebar, placessidebar { background-color: ${c.window}; border: none; }
-.sidebar list, .sidebar .view, placessidebar list { background-color: ${c.window}; }
-.sidebar .view:selected { ${paint(part.cell.selected!.rest)} }
+.sidebar list, .sidebar .view:not(check):not(radio), placessidebar list { background-color: ${c.window}; }
+.sidebar .view:not(check):not(radio):selected { ${paint(part.cell.selected!.rest)} }
 /* У вікні без фокуса вибране сіре. Пара кольорів та сама, що в полі, тому її контраст перевірено. */
 row:selected:backdrop, row.activatable:selected:backdrop, listview > row:selected:backdrop,
-.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:selected:backdrop { ${paint(part.cell.inactive!.rest)} }
+.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:not(check):not(radio):selected:backdrop { ${paint(part.cell.inactive!.rest)} }
 row.activatable:selected:backdrop:hover, treeview.view:selected:backdrop:hover { ${paint(part.cell.inactive!.hover)} }
 statusbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 paned > separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; background-image: none; }

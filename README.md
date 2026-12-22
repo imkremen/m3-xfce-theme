@@ -181,8 +181,8 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 - Programs that use libhandy (dconf Editor, Passwords and Keys, Print Settings, PDF Arranger, GNOME Help) always use Adwaita: the library does not read GTK 3 themes.
 - VLC and luckyBackup are written in Qt 5 and stay light until `qt5-gtk2-platformtheme` is installed (`sudo apt install qt5-gtk2-platformtheme`). luckyBackup sets the colours of its labels itself, and some are hard to see on a dark background.
 - Qt programs started from a terminal with `sudo` look different: `sudo` does not pass `QT_QPA_PLATFORMTHEME` to them. Started from the menu, they look right.
-- In MX Conky the text of the selected row is almost invisible: the program writes it in the normal text colour on the selection colour, and MX Tools need that colour for labels. For the same reason the calendar arrows in MX Date & Time are pale.
-- nomacs, the Onboard on-screen keyboard, Xfce Notes and Strawberry have some colours of their own.
+- In Qt programs the selected row has a medium tone of the accent, not the colour GTK programs have: MX Tools also write labels in the selection colour, while MX Conky and MX Network Assistant put plain text and icons on it. Both stay readable, but the contrast of that text and those icons is lower than elsewhere.
+- nomacs, the Onboard on-screen keyboard, Xfce Notes, Strawberry and hardinfo2 have some colours of their own. The About window of VLC is white with white text.
 - In Qt programs with a dark theme, the label of a button that is both switched on and disabled is almost invisible: GTK 2 has no separate state for this combination.
 - Links in Qt 6 programs stay blue: the colour from the GTK 2 theme does not reach them.
 - Clipman and MX Updater do not notice a theme change, so `apply.sh` makes them draw the icon again. Other tray programs may update it only after a restart. The icon for safe USB removal is built into MX, and the theme does not replace it.

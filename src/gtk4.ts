@@ -1,4 +1,4 @@
-import { colors, disabledOpacity, parts, type Colors, type Parts, type Theme } from './components.ts';
+import { colors, disabledOpacity, disabledText, parts, type Colors, type Parts, type Theme } from './components.ts';
 import { commonCss, defineColors, header, namedColors } from './css.ts';
 import { box, focus, height, look, paint } from './emit.ts';
 import { sizes } from './tokens.ts';
@@ -106,6 +106,22 @@ window.messagedialog { background-color: ${c.dialog}; }
 windowcontrols { border-spacing: 0; }
 windowcontrols > button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
 ${look('headerbar windowcontrols > button.close', part.closeButton)}
+
+/* Підписи поділок відступають від кружка, який ширший за смугу. */
+scale.horizontal marks.top { margin-bottom: ${(t.mark - t.track) / 2}px; }
+scale.horizontal marks.bottom { margin-top: ${(t.mark - t.track) / 2}px; }
+scale.vertical marks.top { margin-right: ${(t.mark - t.track) / 2}px; }
+scale.vertical marks.bottom { margin-left: ${(t.mark - t.track) / 2}px; }
+scale.horizontal value { margin: 0 ${t.halo}px; }
+
+/* Календар */
+calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
+calendar > header { border-bottom: none; }
+calendar > grid > label { border-radius: ${part.cell.radius}px; }
+calendar > grid > label.day-name, calendar > grid > label.week-number { color: ${c.dim}; font-size: ${t.captionSize}px; }
+calendar > grid > label.other-month { color: ${disabledText(theme, c.list)}; }
+calendar > grid > label.today { box-shadow: inset 0 0 0 1px ${c.accent}; }
+calendar > grid > label.day-number:selected { box-shadow: none; ${paint(part.cell.selected!.rest)} }
 
 /* Таблиці */
 columnview { background-color: ${c.list}; color: ${c.text}; }

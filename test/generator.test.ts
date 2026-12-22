@@ -9,7 +9,7 @@ import { parseName, themeName, wheel } from '../src/wheel.ts';
 import { compare, readMockPalettes } from '../src/compare.ts';
 import { checkContrast, contrast, overlay } from '../src/contrast.ts';
 import { contrastNames, createPalette, tints, variantNames } from '../src/palette.ts';
-import { unfocusedSelection } from '../src/components.ts';
+import { colors, sharedSelection, unfocusedSelection } from '../src/components.ts';
 import { densities, tokens } from '../src/tokens.ts';
 
 const variants = ['#6750A4', '#3A6A20', '#36618E'].flatMap((seed) =>
@@ -155,12 +155,55 @@ test('GTK 2 and libadwaita files carry the palette', () => {
     assert.ok(rc.includes(`bg_color:${theme.palette.low}`));
     assert.doesNotMatch(rc, /undefined|NaN/);
     // MX Tools writes text in the selection colour, on the window and on cards.
-    for (const bg of [theme.palette.low, theme.palette.con]) assert.ok(contrast(theme.palette.p, bg) >= 4.5, theme.name);
-    for (const state of ['SELECTED', 'ACTIVE']) assert.ok(rc.includes(`base[${state}] = "${theme.palette.p}"`));
+    const chosen = sharedSelection(theme);
+    for (const bg of [theme.palette.low, theme.palette.con, chosen.fg]) assert.ok(contrast(chosen.bg as string, bg) >= 4.5, theme.name);
+    // MX Conky and MX Network Assistant put plain text and icons on it.
+    assert.ok(contrast(chosen.bg as string, theme.palette.on) >= 2.4, theme.name);
+    for (const state of ['SELECTED', 'ACTIVE']) assert.ok(rc.includes(`base[${state}] = "${chosen.bg}"`));
     const defined = new Set([...rc.matchAll(/^style "(\w+)"/gm)].map((m) => m[1]));
     for (const [, used] of rc.matchAll(/^(?:class|widget|widget_class) "[^"]+" style "(\w+)"/gm)) assert.ok(defined.has(used!), used);
     // apply.sh recognises its own file by this first line.
     assert.match(files['gtk-4.0/libadwaita.css'] as string, /^\/\* .*: згенеровано з #/);
+  }
+});
+
+test('Qt has one background for lists, text areas and fields', () => {
+  for (const { files, theme } of variants) {
+    const c = theme.palette;
+    const rc = String(files['gtk-2.0/gtkrc']);
+    const [style] = /style "qt" \{[\s\S]*?\n\}/.exec(rc)!;
+    // Qt fills an empty list with the colour of a field, and every row with the colour of a list.
+    assert.ok(style.includes(`base[NORMAL] = "${c.lowest}"`));
+    assert.ok(rc.includes(`GtkTreeView::even-row-color = "${c.lowest}"`));
+    for (const name of ['GtkEntry', 'GtkSpinButton', 'GtkTreeView']) assert.ok(rc.includes(`widget_class "GtkWindow.GtkFixed.${name}" style "qt"`));
+    // The ground under the main button is painted with the sample of a window: another shape would stick out.
+    const roundness = (name: string) => new RegExp(`style "${name}" \\{[\\s\\S]*?roundness = (\\d+)`).exec(rc)![1];
+    assert.equal(roundness('window'), roundness('button'));
+    // The ring goes around a focused button, not inside it as a second outline.
+    assert.match(rc, /style "qtbutton" \{\s+GtkWidget::interior-focus = 0/);
+    // Lines between groups of a menu are drawn with this colour.
+    assert.ok(rc.includes(`style "separator" {\n  bg[NORMAL] = "${colors(theme).line}"`));
+  }
+});
+
+test('calendars mark the chosen day, and icons of filled buttons take their text colour', () => {
+  for (const { files, theme: { palette: c } } of variants) {
+    for (const [version, day] of [['gtk-3.0', 'calendar:selected'], ['gtk-4.0', 'label.day-number:selected']] as const) {
+      const css = String(files[`${version}/gtk.css`]);
+      assert.match(css, new RegExp(`${day.replace('.', '\\.')} \\{[^}]*background-color: ${c.sc}`), version);
+      assert.match(css, /button:checked image, button\.suggested-action image[^{]*\{ -gtk-icon-style: symbolic; \}/, version);
+    }
+  }
+});
+
+test('checkboxes in lists keep their own background', () => {
+  // They have the class of a cell, so a rule for `.view` with one more class would win over `check:checked`.
+  for (const { files, theme: { palette: c } } of variants) {
+    // Catfish makes the background colour of every cell in its side bar transparent.
+    assert.match(String(files['gtk-3.0/gtk.css']), new RegExp(`\\.sidebar check\\.view:checked[^{]*\\{ background-image: linear-gradient\\(${c.p}`));
+    for (const version of ['gtk-3.0', 'gtk-4.0']) {
+      for (const [selector] of String(files[`${version}/gtk.css`]).matchAll(/\.sidebar \.view[^\s,{]*/g)) assert.match(selector, /:not\(check\):not\(radio\)/, selector);
+    }
   }
 });
 
@@ -199,14 +242,14 @@ test('selection turns grey in unfocused windows, headings and motion are set', (
     assert.ok(contrast(c.on, c.hst) >= 4.5 && contrast(c.ov, c.hst) >= 4.5);
     const [three, four] = ['gtk-3.0', 'gtk-4.0'].map((v) => files[`${v}/gtk.css`] as string) as [string, string];
     for (const css of [three, four]) {
-      assert.ok(css.includes(`.sidebar .view:selected:backdrop { background-color: ${c.hst}; color: ${c.on}; }`));
+      assert.ok(css.includes(`.sidebar .view:not(check):not(radio):selected:backdrop { background-color: ${c.hst}; color: ${c.on}; }`));
       for (const [, list] of css.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(list!, /all|box-shadow|background-image/);
       assert.match(css, /transition: background-color 83ms/);
     }
     // Programs write plain text on this one, at full opacity or, in Thunar, at half.
     assert.ok(contrast(c.on, unfocusedSelection(c, 'standard')) >= 4.5);
     // Thunar multiplies its icon by background-color, so that stays white.
-    assert.ok(three.includes(`.sidebar .view:selected:backdrop { background-color: #FFFFFF; background-image: linear-gradient(${c.hst}, ${c.hst}); }`));
+    assert.ok(three.includes(`.sidebar .view:not(check):not(radio):selected:backdrop { background-color: #FFFFFF; background-image: linear-gradient(${c.hst}, ${c.hst}); }`));
     for (const name of Object.keys(tokens.headings)) assert.match(four, new RegExp(`^\\.${name} \\{ font-size: \\d+%`, 'm'));
   }
   // Menu padding is 6 px, so that the corners of the menu and of its items run parallel.

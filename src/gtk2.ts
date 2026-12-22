@@ -1,10 +1,11 @@
-import { colors, disabledText, opaque, parts, visibleFrom, type Paint, type Parts, type Theme } from './components.ts';
+import { colors, disabledText, opaque, parts, sharedSelection, visibleFrom, type Look, type Paint, type Parts, type Theme } from './components.ts';
 import { rc, rcColors } from './emit.ts';
 import { sizes } from './tokens.ts';
 
 /**
  * GTK 2 theme. On MX Linux the Qt 6 programs take their colours and widgets from it.
- * Selection is primary, not the container colour as in GTK 3: MX Tools also writes text in that colour.
+ * Styles for paths that begin with GtkWindow.GtkFixed are only for Qt: it keeps its hidden samples of
+ * GTK widgets there. Qt has one background for lists, text areas and fields and one selection colour.
  */
 export function gtk2Rc(theme: Theme): string {
   const t = sizes(theme.density);
@@ -12,7 +13,8 @@ export function gtk2Rc(theme: Theme): string {
   const part: Parts = parts(theme);
   const off = disabledText(theme, c.window);
   const disabled: Paint = { bg: c.window, fg: off };
-  const chosen = part.primaryButton.rest;
+  const chosen = sharedSelection(theme);
+  const selection: Look = { rest: chosen, hover: {}, pressed: {} };
   // Murrine paints empty and disabled checkboxes with shades of bg[NORMAL], not with border_colors.
   // It can only darken, so a dark theme starts from a brighter colour than the outline has to be.
   const light = theme.mode === 'light';
@@ -70,7 +72,7 @@ style "default" {
   GtkTreeView::odd-row-color = "${c.list}"
 
 ${rcColors({ ...part.menubarItem, pressed: { bg: c.raised }, selected: part.primaryButton }, disabled)}
-${rcColors({ ...part.row, pressed: chosen, selected: part.primaryButton }, disabled, 'base')}
+${rcColors({ ...part.row, pressed: chosen, selected: selection }, disabled, 'base')}
 
 ${engine(`roundness = ${part.field.radius}
     border_shades = {1.0, 1.0}
@@ -86,6 +88,23 @@ ${engine(`roundness = ${part.field.radius}
     border_colors = {"${c.line}", "${c.line}"}`)}
 }
 
+/* Qt малює фокус напису й підкладку головної кнопки зразком вікна: форма має збігатися з кнопкою. */
+style "window" {
+${engine(`roundness = ${part.button.radius}`)}
+}
+
+/* Контур фокуса кнопки в Qt має йти довкола неї, а не другим контуром усередині. */
+style "qtbutton" {
+  GtkWidget::interior-focus = 0
+  GtkWidget::focus-line-width = 1
+  GtkWidget::focus-padding = 0
+}
+
+/* Подвійна стрілка списку інакше заввишки 3 px. */
+style "combo" {
+${engine('arrowstyle = 2')}
+}
+
 style "button" {
 ${rc({ ...part.button, selected: undefined }, { bg: c.raised, fg: off })}
 ${engine(`roundness = ${part.button.radius}`)}
@@ -96,6 +115,9 @@ ${rc({ ...part.barButton, padding: [2, 6, 6], pressed: part.barButton.selected!.
 }
 
 style "entry" {
+  GtkWidget::interior-focus = 0
+  GtkWidget::focus-line-width = ${t.focusWidth}
+  GtkWidget::focus-line-pattern = ""
 ${rc({ ...part.field, hover: {}, pressed: chosen }, disabled, 'base')}
 }
 
@@ -104,15 +126,32 @@ style "check" {
   bg[PRELIGHT] = "${c.window}"
   base[NORMAL] = "${c.window}"
   base[PRELIGHT] = "${opaque(part.checkRow.hover.bg!)}"
-  text[NORMAL] = "${part.check.selected!.rest.bg}"
-  text[PRELIGHT] = "${part.check.selected!.rest.bg}"
+  text[NORMAL] = "${part.check.selected!.rest.fg}"
+  text[PRELIGHT] = "${part.check.selected!.rest.fg}"
 ${engine(`roundness = ${part.check.radius}`, light ? 1 : 0.5)}
 }
 
 style "scrollbar" {
-  bg[NORMAL] = "${part.scrollbar.rest.bg}"
-  bg[PRELIGHT] = "${part.scrollbar.hover.bg}"
+  bg[NORMAL] = "${c.window}"
+  bg[PRELIGHT] = "${c.window}"
   bg[ACTIVE] = "${c.window}"
+  bg[INSENSITIVE] = "${c.window}"
+  bg[SELECTED] = "${part.scrollbar.rest.bg}"
+${engine(`colorize_scrollbar = TRUE
+    roundness = ${part.scrollbar.radius}
+    border_colors = {"${c.window}", "${c.window}"}`)}
+}
+
+/* Вибраний рядок списку, як у GTK 3. */
+style "list" {
+${rcColors({ ...part.row, rest: { bg: c.list, fg: c.text }, pressed: part.row.inactive!.rest }, disabled, 'base')}
+}
+
+/* Фокус поля в Qt лише всередині: зовнішній вона малює нерівно й закриває ним курсор. */
+/* Зразки Qt: тло списків, текстів і полів там одне, а кольором виділення програми ще й пишуть. */
+style "qt" {
+  GtkWidget::interior-focus = 1
+${rcColors({ ...part.row, rest: { bg: c.list, fg: c.text }, hover: {}, pressed: chosen, selected: selection }, { bg: c.window, fg: off }, 'base')}
 }
 
 style "range" {
@@ -143,6 +182,11 @@ ${rc({ ...part.menuItem, hover: part.menuItem.selected!.rest }, { bg: c.raised }
 ${engine(`roundness = ${part.menuItem.radius}`)}
 }
 
+/* Лінію роздільника murrine малює відтінком тла пункту. */
+style "separator" {
+  bg[NORMAL] = "${c.line}"
+}
+
 style "header" {
 ${rc({ ...part.columnHeader, rest: { bg: c.raised, fg: c.dim } }, { bg: c.raised })}
 }
@@ -163,8 +207,14 @@ class "GtkProgressBar" style "range"
 class "GtkNotebook" style "notebook"
 widget_class "*<GtkMenu>*" style "menu"
 widget_class "*<GtkMenuItem>*" style "menuitem"
+widget_class "*<GtkSeparatorMenuItem>*" style "separator"
 widget_class "*<GtkToolbar>*<GtkButton>" style "toolbutton"
 widget_class "*<GtkTreeView>*<GtkButton>*" style "header"
+widget_class "GtkWindow" style "window"
+widget_class "GtkWindow.GtkFixed.GtkButton" style "qtbutton"
+widget_class "*<GtkComboBox>*" style "combo"
+widget_class "*<GtkTreeView>" style "list"
+${['GtkEntry', 'GtkSpinButton', 'GtkTreeView'].map((name) => `widget_class "GtkWindow.GtkFixed.${name}" style "qt"`).join('\n')}
 widget "gtk-tooltip*" style "tooltip"
 `;
 }

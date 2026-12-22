@@ -243,6 +243,16 @@ export function visibleFrom(from: string, to: string, minimum: number): string {
   return to;
 }
 
+/**
+ * Selection in Qt programs. They write text in this colour on the window and on cards, and they also put
+ * icons and text in the plain text colour on it, so it lies halfway: accent enough for the first and
+ * no brighter than that for the second.
+ */
+export function sharedSelection(theme: Theme): Required<Pick<Paint, 'bg' | 'fg'>> {
+  const c = colors(theme);
+  return { bg: visibleFrom(c.raised, c.accent, theme.contrast === 'high' ? tokens.textContrastHigh : tokens.textContrast), fg: c.list };
+}
+
 /** Thunar paints this colour at half opacity over its list, so it is up to twice as far from the list as the grey of selected rows. */
 export function unfocusedSelection(c: Palette, contrastLevel: Contrast): string {
   const minimum = contrastLevel === 'high' ? tokens.textContrastHigh : tokens.textContrast;

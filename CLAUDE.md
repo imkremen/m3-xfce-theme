@@ -22,6 +22,7 @@
 - Перевірено там само, після справжнього входу: доповнення значків нової програми в обох темах розкладу, `day_night.py` і `picom.sh watch` запускаються по одному разу, годинник Conky прозорий.
 - Перевірено там само: `apply.sh --system` прибирає попередні системні копії, які сам створив.
 - Перевірено там само: встановлення пакета `.deb`, команда `m3-xfce-theme`, вікно з меню; `restore.sh` повертає ті самі параметри, які були до теми.
+- Перевірено там само 2026-12-22: стани близько ста програм (меню, наведення, вибраний рядок, контекстне меню, списки, фокус, вкладки, вікна параметрів), `M3-Cobalt-Dark-Comfortable` і `M3-Cobalt-Light-Comfortable`.
 - Не перевірено: справжній екран HiDPI (у VM неможливо, лише масштаб 2×).
 - Макет онлайн (приватний): https://claude.ai/artifact/X6VxGFKUmcbNTY1YaLB5Cd
 
@@ -94,7 +95,13 @@
 ## Генератор на TypeScript
 Вхід: один seed-колір і режим. Палітра: `@material/material-color-utilities`.
 Вихід (`npm run build` пише його в `dist/<назва>/`): `index.theme`, `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`, `xfwm4/themerc` і зображення кнопок. Значки (`src/icons.ts`) у `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, успадковують Papirus-Dark або Papirus-Light.
-- MX Linux задає `QT_QPA_PLATFORMTHEME=gtk2`, тому програми Qt 6 беруть вигляд із `gtk-2.0/gtkrc` (`src/gtk2.ts`). Виділення там primary, бо MX Tools пише цим кольором текст; `base[ACTIVE]` є виділенням у вікні без фокуса.
+- MX Linux задає `QT_QPA_PLATFORMTHEME=gtk2`, тому програми Qt 6 беруть вигляд із `gtk-2.0/gtkrc` (`src/gtk2.ts`). Виділення для Qt є середнім тоном акценту (`sharedSelection`): MX Tools пише цим кольором текст, а MX Conky кладе на нього звичайний текст і значки; `base[ACTIVE]` є виділенням у вікні без фокуса.
+- Зразки віджетів Qt мають шлях `GtkWindow.GtkFixed.<віджет>`, тому `widget_class` із таким початком діє лише на програми Qt. Тло списків, текстів і полів у Qt одне (`base[NORMAL]` поля), тому воно дорівнює тлу списку. Підкладку головної кнопки й фокус Qt малює стилем самого `GtkWindow`: заокруглення в ньому має збігатися з кнопкою (перевіряє тест).
+- Лінію роздільника меню murrine малює відтінком `bg[NORMAL]` стилю `GtkSeparatorMenuItem`. Контур фокуса кнопки Qt йде довкола неї лише з `interior-focus = 0`; для поля навпаки, `1`, бо зовнішній контур закриває курсор.
+- Catfish власним CSS робить прозорим `background-color` клітинок у `.sidebar`; позначений прапорець там малює `background-image`.
+- Колір смуги прокручування в murrine бере `bg[SELECTED]` за `colorize_scrollbar = TRUE`.
+- Правила для GTK 2 швидко пробувати без збірки: `GTK2_RC_FILES=<gtkrc теми>:<файл із правилами> програма`.
+- GTK 3 не враховує `margin` числа й поділок повзунка, відступ дає `trough`; у GTK 4 діє `margin` самого числа.
 - libadwaita не читає тем: `apply.sh` копіює `gtk-4.0/libadwaita.css` у `~/.config/gtk-4.0/gtk.css` і перемикає `color-scheme`.
 - Symbolic-значки є PNG (`*-symbolic.symbolic.png`): у SVG GTK 3 перефарбовує лише заливку, і контури псуються.
 - GTK 3 обирає теку значків за `Size`, а не лише за `MinSize` і `MaxSize`.

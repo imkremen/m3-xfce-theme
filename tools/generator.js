@@ -1,6 +1,6 @@
 import GdkPixbuf from"gi://GdkPixbuf?version=2.0";import GLib from"gi://GLib?version=2.0";import System from"system";var tokens={control:24,bar:32,frameWidth:4,windowRadius:16,buttonRadius:12,fieldRadius:8,menuRadius:12,menuItemRadius:6,tooltipRadius:6,buttonPadding:12,fieldPadding:10,itemPadding:8,menuPadding:6,mark:16,checkRadius:4,markOutline:2,halo:4,track:4,scroll:{bar:8,area:14,length:32},outlineContrast:3,textSize:13,captionSize:12,headings:{"large-title":[28,400],"title-1":[24,400],"title-2":[20,400],"title-3":[17,500],"title-4":[15,500],heading:[13,500],"caption-heading":[12,500]},motion:{fast:83,normal:167},hover:.09,pressed:.18,disabled:.38,disabledHigh:.6,focusWidth:2,focusOffset:2,indicator:{active:12,running:6,thickness:2,inset:2},textContrast:4.5,textContrastHigh:7},densities=["compact","comfortable"],comfortable={control:32,bar:40,buttonRadius:16,buttonPadding:16,fieldPadding:12,itemPadding:12,mark:20,scroll:{bar:10,area:18,length:40}},sizes=(density="compact")=>density==="comfortable"?{...tokens,...comfortable}:tokens;function toRgb(hex){let n=Number.parseInt(hex.slice(1),16);return[n>>16,n>>8&255,n&255]}function overlay(base,top,opacity){let a=toRgb(base),b=toRgb(top);return`#${a.map((v,i)=>Math.min(255,Math.max(0,Math.round(v+(b[i]-v)*opacity))).toString(16).padStart(2,"0")).join("").toUpperCase()}`}function luminance(hex){let[r,g,b]=toRgb(hex).map(v=>{let c=v/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b}function contrast(a,b){let[hi,lo]=[luminance(a),luminance(b)].sort((x,y)=>y-x);return(hi+.05)/(lo+.05)}var kinds={primary:{title:"Основна кнопка",text:["op"],surfaces:["p"],interactive:!0},tonal:{title:"Тональна кнопка, вибране",text:["osc"],surfaces:["sc"],interactive:!0},danger:{title:"Небезпечна кнопка",text:["bg"],surfaces:["err"],interactive:!0},accent:{title:"Текстова й контурна кнопка",text:["p"],surfaces:["lowest","bg","low","con","high"],interactive:!0},item:{title:"Пункт меню, списку, панелі",text:["on","ov"],surfaces:["lowest","bg","low","con","high"],interactive:!0},field:{title:"Поле",text:["on","ov"],surfaces:["hst"],interactive:!0},inactiveTitle:{title:"Неактивний заголовок",text:["ov"],surfaces:["bg"],interactive:!0},dangerText:{title:"Текст помилки",text:["err"],surfaces:["lowest","bg","low","con","high"],interactive:!1},tooltip:{title:"Підказка",text:["bg"],surfaces:["on"],interactive:!1},selection:{title:"Виділений текст",text:["opc"],surfaces:["pc"],interactive:!1},warning:{title:"Смуга попередження",text:["owrc"],surfaces:["wrc"],interactive:!1},statusText:{title:"Текст успіху й попередження",text:["ok","wr"],surfaces:["lowest","bg","low","con","high"],interactive:!1},statusFill:{title:"Текст на успіху й попередженні",text:["bg"],surfaces:["ok","wr"],interactive:!1}};function checkContrast(palette2,minimum=tokens.textContrast){let failures=[],reduced=[],rows=[],states={};for(let[name2,kind]of Object.entries(kinds)){let worst=opacity=>Math.min(...kind.surfaces.flatMap(surface=>kind.text.map(text=>contrast(palette2[text],overlay(palette2[surface],palette2[kind.text[0]],opacity))))),rest=worst(0);if(rest<minimum){failures.push(`${kind.title}: ${rest.toFixed(2)}:1`);continue}let fit=wanted=>{let percent=Math.round(wanted*100);for(;percent>0&&worst(percent/100)<minimum;)percent--;return percent/100},state={hover:0,pressed:0};if(kind.interactive){state.pressed=fit(tokens.pressed),state.hover=Math.min(fit(tokens.hover),Math.floor(state.pressed*100*2/3)/100);let percent=value=>`${Math.round(value*100)}%`;state.pressed<tokens.pressed&&reduced.push(`${kind.title}, натискання: ${percent(tokens.pressed)} дає ${worst(tokens.pressed).toFixed(2)}:1, узято ${percent(state.pressed)}`),state.hover<tokens.hover&&reduced.push(`${kind.title}, наведення: ${percent(state.hover)} замість ${percent(tokens.hover)}, щоб відрізнялося від натискання`)}states[name2]=state,rows.push({kind:name2,title:kind.title,rest,hover:worst(state.hover),pressed:worst(state.pressed),state})}if(failures.length)throw new Error(`Контраст тексту нижчий за ${minimum}:1
   ${failures.join(`
-  `)}`);return{states,rows,reduced}}var meanings={window:"low",list:"lowest",raised:"con",dialog:"high",base:"bg",track:"hst",text:"on",dim:"ov",line:"olv",outline:"out",accent:"p",onAccent:"op",tooltip:"on",onTooltip:"bg",highlight:"pc",onHighlight:"opc",error:"err",onError:"bg",success:"ok",onSuccess:"bg",warning:"wr",onWarning:"bg",warningBand:"wrc",onWarningBand:"owrc"},colors=({palette:palette2})=>Object.fromEntries(Object.entries(meanings).map(([name2,role])=>[name2,palette2[role]])),fills={primary:["p","op"],tonal:["sc","osc"],danger:["err","bg"],field:["hst","on"]};function parts(theme){let{palette:c,states}=theme,look2=colors(theme),t=sizes(theme.density),filled=kind=>{let[bg,fg]=fills[kind].map(role=>c[role]);return{rest:{bg,fg},hover:{bg:overlay(bg,fg,states[kind].hover)},pressed:{bg:overlay(bg,fg,states[kind].pressed)}}},layered=(kind,over,fg=kind==="item"?look2.text:look2.accent)=>{let layer=alpha=>({color:kind==="item"?look2.text:look2.accent,alpha,over});return{rest:{bg:layer(0),fg},hover:{bg:layer(states[kind].hover)},pressed:{bg:layer(states[kind].pressed)}}},flattened=({rest,hover,pressed})=>{let flat2=state=>state.bg?{...state,bg:opaque(state.bg)}:state;return{rest:flat2(rest),hover:flat2(hover),pressed:flat2(pressed)}},tonal=filled("tonal"),field=filled("field"),button={height:t.control,padding:[3,t.buttonPadding,t.buttonPadding],radius:t.buttonRadius,focus:t.focusOffset},inList={height:t.control,radius:t.buttonRadius,focus:-t.focusWidth},selection={selected:tonal,inactive:field},mark=fill=>{let halo=alpha=>({color:look2.text,alpha,over:look2.window});return{height:t.mark,padding:[0,0,0],rest:{bg:{color:look2.text,alpha:0,over:look2.window},fg:look2.onAccent,ring:look2.outline},hover:{halo:halo(states.item.hover),ring:look2.outline},pressed:{halo:halo(states.item.pressed),ring:look2.outline},selected:{rest:fill,hover:{halo:halo(states.item.hover),ring:look2.accent},pressed:{halo:halo(states.item.pressed),ring:look2.accent}},focus:t.focusOffset}};return{button:{title:"Звичайна кнопка",...button,...tonal,selected:filled("primary")},primaryButton:{title:"Головна кнопка",...button,...filled("primary")},dangerButton:{title:"Небезпечна кнопка",...button,...filled("danger")},flatButton:{title:"Текстова кнопка",...button,...layered("accent",look2.window),selected:tonal},barButton:{title:"Кнопка-значок на панелі",...button,...layered("item",look2.window),selected:tonal},menuButton:{title:"Кнопка меню на панелі",...button,...layered("accent",look2.window),selected:tonal},outlinedButton:{title:"Контурна кнопка",...button,padding:[2,t.buttonPadding,t.buttonPadding],border:look2.outline,...layered("accent",look2.window),selected:tonal,focus:-4},dropdown:{title:"Випадний список",...button,padding:[2,t.itemPadding,t.buttonPadding],border:look2.outline,...layered("accent",look2.window)},windowButton:{title:"Кнопка вікна",...button,padding:[0,0,0],...layered("item",look2.raised)},closeButton:{title:"Кнопка закриття вікна",...button,padding:[0,0,0],...field},field:{title:"Поле",height:t.control,padding:[2,t.fieldPadding,t.fieldPadding],radius:t.fieldRadius,...field,focus:"ring"},fieldButton:{title:"Кнопка в полі",height:t.control,padding:[2,t.itemPadding,t.itemPadding],radius:t.fieldRadius,...field,rest:{...field.rest,fg:look2.dim},focus:-t.focusWidth},checkRow:{title:"Прапорець із написом",height:t.control,padding:[0,4,4],radius:t.fieldRadius,...layered("item",look2.window),focus:-1},check:{title:"Прапорець",radius:t.checkRadius,...mark({bg:look2.accent,fg:look2.onAccent})},radio:{title:"Перемикач",radius:t.mark/2,...mark({ring:look2.accent})},switch:{title:"Тумблер",height:t.control,padding:[0,0,0],radius:t.control/2,...field,rest:{bg:field.rest.bg,ring:look2.outline},selected:{...filled("primary"),rest:{bg:look2.accent}},focus:t.focusOffset},switchHandle:{title:"Кружок тумблера",height:t.mark,padding:[0,0,0],radius:t.mark/2,rest:{bg:look2.outline},hover:{},pressed:{},selected:{rest:{bg:look2.onAccent},hover:{},pressed:{}},focus:1},slider:{title:"Повзунок",height:t.mark,padding:[0,0,0],radius:t.mark/2,rest:{bg:look2.accent},hover:{halo:{color:look2.accent,alpha:t.hover,over:look2.window}},pressed:{halo:{color:look2.accent,alpha:t.pressed,over:look2.window}},focus:t.focusOffset},scrollbar:{title:"Смуга прокрутки",height:t.scroll.area,padding:[0,0,0],radius:t.scroll.area/2,rest:{bg:look2.outline},hover:{bg:look2.dim},pressed:{bg:look2.dim},focus:0},tab:{title:"Вкладка",...inList,padding:[0,t.buttonPadding,t.buttonPadding],...layered("item",look2.window),selected:tonal},row:{title:"Рядок списку",...inList,padding:[0,0,0],...layered("item",look2.list),...selection},cell:{title:"Клітинка таблиці",...inList,padding:[0,0,0],radius:t.menuItemRadius,...layered("item",look2.list),...selection},columnHeader:{title:"Заголовок стовпця",height:t.control,padding:[3,t.itemPadding,t.itemPadding],radius:0,...flattened(layered("item",look2.window,look2.dim)),focus:-t.focusWidth},menuItem:{title:"Пункт меню",...inList,padding:[3,t.itemPadding,t.itemPadding],radius:t.menuItemRadius,...layered("item",look2.raised),selected:tonal},menubarItem:{title:"Пункт рядка меню",...inList,padding:[3,t.itemPadding,t.itemPadding],...layered("item",look2.window)},expander:{title:"Розгортач",height:t.control,padding:[0,0,0],radius:t.menuItemRadius,...layered("item",look2.window),focus:t.focusOffset},tooltip:{title:"Підказка",height:0,padding:[3,t.itemPadding,t.itemPadding],radius:t.tooltipRadius,rest:{bg:look2.tooltip,fg:look2.onTooltip},hover:{},pressed:{},focus:0},menu:{title:"Меню",height:0,padding:[t.menuPadding,t.menuPadding,t.menuPadding],radius:t.menuRadius,border:look2.line,rest:{bg:look2.raised,fg:look2.text},hover:{},pressed:{},focus:0}}}function iconLooks(theme){let c=colors(theme);return{outline:c.text,badge:c.accent,logo:{text:c.text,detail:c.track,share:[1,1,.8,.25]},folder:{bg:c.accent,mark:c.onAccent,tab:c.dim},tile:{bg:c.highlight,mark:c.onHighlight},page:{bg:c.highlight,mark:c.onHighlight,corner:c.accent},error:{bg:c.error,mark:c.onError,outline:c.error},warning:{bg:c.warningBand,mark:c.onWarningBand,outline:c.warning}}}var disabledOpacity=theme=>theme.contrast==="high"?tokens.disabledHigh:tokens.disabled,disabledText=(theme,surface)=>overlay(surface,theme.palette.on,disabledOpacity(theme)),opaque=color=>typeof color=="string"?color:overlay(color.over,color.color,color.alpha);function visibleFrom(from,to,minimum){for(let step=.05;step<1;step+=.05){let color=overlay(from,to,step);if(contrast(from,color)>=minimum)return color}return to}function unfocusedSelection(c,contrastLevel){let minimum=contrastLevel==="high"?tokens.textContrastHigh:tokens.textContrast,distance=2;for(;distance>1&&contrast(c.on,overlay(c.lowest,c.hst,distance))<minimum;)distance-=.1;return overlay(c.lowest,c.hst,Math.max(distance,1))}function each(selector,suffix){return selector.split(",").map(s=>s.trim()+suffix).join(", ")}function height(outer,padding=0,border=0){return`min-height: ${outer-2*(padding+border)}px;`}var cssColor=color=>typeof color=="string"?color:color.alpha===0?"transparent":`alpha(${color.color}, ${color.alpha})`;function paint({bg,fg,ring,halo}){let shadows=[halo&&`0 0 0 ${tokens.halo}px ${cssColor(halo)}`,ring&&`inset 0 0 0 ${tokens.markOutline}px ${ring}`].filter(Boolean);return[bg&&`background-color: ${cssColor(bg)};`,fg&&`color: ${fg};`,shadows.length>0&&`box-shadow: ${shadows.join(", ")};`].filter(Boolean).join(" ")}function box(part){let[y,right,left]=part.padding,border=part.border?1:0;return[part.height>0&&height(part.height,y,border),`padding: ${right===left?y===right?`${y}px`:`${y}px ${right}px`:`${y}px ${right}px ${y}px ${left}px`};`,`border: ${part.border?`1px solid ${part.border}`:"none"};`,`border-radius: ${part.radius}px;`].filter(Boolean).join(" ")}function look(selector,{rest,hover,pressed}){let rule=(suffix,state)=>paint(state)?`${each(selector,suffix)} { ${paint(state)} }
+  `)}`);return{states,rows,reduced}}var meanings={window:"low",list:"lowest",raised:"con",dialog:"high",base:"bg",track:"hst",text:"on",dim:"ov",line:"olv",outline:"out",accent:"p",onAccent:"op",tooltip:"on",onTooltip:"bg",highlight:"pc",onHighlight:"opc",error:"err",onError:"bg",success:"ok",onSuccess:"bg",warning:"wr",onWarning:"bg",warningBand:"wrc",onWarningBand:"owrc"},colors=({palette:palette2})=>Object.fromEntries(Object.entries(meanings).map(([name2,role])=>[name2,palette2[role]])),fills={primary:["p","op"],tonal:["sc","osc"],danger:["err","bg"],field:["hst","on"]};function parts(theme){let{palette:c,states}=theme,look2=colors(theme),t=sizes(theme.density),filled=kind=>{let[bg,fg]=fills[kind].map(role=>c[role]);return{rest:{bg,fg},hover:{bg:overlay(bg,fg,states[kind].hover)},pressed:{bg:overlay(bg,fg,states[kind].pressed)}}},layered=(kind,over,fg=kind==="item"?look2.text:look2.accent)=>{let layer=alpha=>({color:kind==="item"?look2.text:look2.accent,alpha,over});return{rest:{bg:layer(0),fg},hover:{bg:layer(states[kind].hover)},pressed:{bg:layer(states[kind].pressed)}}},flattened=({rest,hover,pressed})=>{let flat2=state=>state.bg?{...state,bg:opaque(state.bg)}:state;return{rest:flat2(rest),hover:flat2(hover),pressed:flat2(pressed)}},tonal=filled("tonal"),field=filled("field"),button={height:t.control,padding:[3,t.buttonPadding,t.buttonPadding],radius:t.buttonRadius,focus:t.focusOffset},inList={height:t.control,radius:t.buttonRadius,focus:-t.focusWidth},selection={selected:tonal,inactive:field},mark=fill=>{let halo=alpha=>({color:look2.text,alpha,over:look2.window});return{height:t.mark,padding:[0,0,0],rest:{bg:{color:look2.text,alpha:0,over:look2.window},fg:look2.onAccent,ring:look2.outline},hover:{halo:halo(states.item.hover),ring:look2.outline},pressed:{halo:halo(states.item.pressed),ring:look2.outline},selected:{rest:fill,hover:{halo:halo(states.item.hover),ring:look2.accent},pressed:{halo:halo(states.item.pressed),ring:look2.accent}},focus:t.focusOffset}};return{button:{title:"Звичайна кнопка",...button,...tonal,selected:filled("primary")},primaryButton:{title:"Головна кнопка",...button,...filled("primary")},dangerButton:{title:"Небезпечна кнопка",...button,...filled("danger")},flatButton:{title:"Текстова кнопка",...button,...layered("accent",look2.window),selected:tonal},barButton:{title:"Кнопка-значок на панелі",...button,...layered("item",look2.window),selected:tonal},menuButton:{title:"Кнопка меню на панелі",...button,...layered("accent",look2.window),selected:tonal},outlinedButton:{title:"Контурна кнопка",...button,padding:[2,t.buttonPadding,t.buttonPadding],border:look2.outline,...layered("accent",look2.window),selected:tonal,focus:-4},dropdown:{title:"Випадний список",...button,padding:[2,t.itemPadding,t.buttonPadding],border:look2.outline,...layered("accent",look2.window)},windowButton:{title:"Кнопка вікна",...button,padding:[0,0,0],...layered("item",look2.raised)},closeButton:{title:"Кнопка закриття вікна",...button,padding:[0,0,0],...field},field:{title:"Поле",height:t.control,padding:[2,t.fieldPadding,t.fieldPadding],radius:t.fieldRadius,...field,focus:"ring"},fieldButton:{title:"Кнопка в полі",height:t.control,padding:[2,t.itemPadding,t.itemPadding],radius:t.fieldRadius,...field,rest:{...field.rest,fg:look2.dim},focus:-t.focusWidth},checkRow:{title:"Прапорець із написом",height:t.control,padding:[0,4,4],radius:t.fieldRadius,...layered("item",look2.window),focus:-1},check:{title:"Прапорець",radius:t.checkRadius,...mark({bg:look2.accent,fg:look2.onAccent})},radio:{title:"Перемикач",radius:t.mark/2,...mark({ring:look2.accent})},switch:{title:"Тумблер",height:t.control,padding:[0,0,0],radius:t.control/2,...field,rest:{bg:field.rest.bg,ring:look2.outline},selected:{...filled("primary"),rest:{bg:look2.accent}},focus:t.focusOffset},switchHandle:{title:"Кружок тумблера",height:t.mark,padding:[0,0,0],radius:t.mark/2,rest:{bg:look2.outline},hover:{},pressed:{},selected:{rest:{bg:look2.onAccent},hover:{},pressed:{}},focus:1},slider:{title:"Повзунок",height:t.mark,padding:[0,0,0],radius:t.mark/2,rest:{bg:look2.accent},hover:{halo:{color:look2.accent,alpha:t.hover,over:look2.window}},pressed:{halo:{color:look2.accent,alpha:t.pressed,over:look2.window}},focus:t.focusOffset},scrollbar:{title:"Смуга прокрутки",height:t.scroll.area,padding:[0,0,0],radius:t.scroll.area/2,rest:{bg:look2.outline},hover:{bg:look2.dim},pressed:{bg:look2.dim},focus:0},tab:{title:"Вкладка",...inList,padding:[0,t.buttonPadding,t.buttonPadding],...layered("item",look2.window),selected:tonal},row:{title:"Рядок списку",...inList,padding:[0,0,0],...layered("item",look2.list),...selection},cell:{title:"Клітинка таблиці",...inList,padding:[0,0,0],radius:t.menuItemRadius,...layered("item",look2.list),...selection},columnHeader:{title:"Заголовок стовпця",height:t.control,padding:[3,t.itemPadding,t.itemPadding],radius:0,...flattened(layered("item",look2.window,look2.dim)),focus:-t.focusWidth},menuItem:{title:"Пункт меню",...inList,padding:[3,t.itemPadding,t.itemPadding],radius:t.menuItemRadius,...layered("item",look2.raised),selected:tonal},menubarItem:{title:"Пункт рядка меню",...inList,padding:[3,t.itemPadding,t.itemPadding],...layered("item",look2.window)},expander:{title:"Розгортач",height:t.control,padding:[0,0,0],radius:t.menuItemRadius,...layered("item",look2.window),focus:t.focusOffset},tooltip:{title:"Підказка",height:0,padding:[3,t.itemPadding,t.itemPadding],radius:t.tooltipRadius,rest:{bg:look2.tooltip,fg:look2.onTooltip},hover:{},pressed:{},focus:0},menu:{title:"Меню",height:0,padding:[t.menuPadding,t.menuPadding,t.menuPadding],radius:t.menuRadius,border:look2.line,rest:{bg:look2.raised,fg:look2.text},hover:{},pressed:{},focus:0}}}function iconLooks(theme){let c=colors(theme);return{outline:c.text,badge:c.accent,logo:{text:c.text,detail:c.track,share:[1,1,.8,.25]},folder:{bg:c.accent,mark:c.onAccent,tab:c.dim},tile:{bg:c.highlight,mark:c.onHighlight},page:{bg:c.highlight,mark:c.onHighlight,corner:c.accent},error:{bg:c.error,mark:c.onError,outline:c.error},warning:{bg:c.warningBand,mark:c.onWarningBand,outline:c.warning}}}var disabledOpacity=theme=>theme.contrast==="high"?tokens.disabledHigh:tokens.disabled,disabledText=(theme,surface)=>overlay(surface,theme.palette.on,disabledOpacity(theme)),opaque=color=>typeof color=="string"?color:overlay(color.over,color.color,color.alpha);function visibleFrom(from,to,minimum){for(let step=.05;step<1;step+=.05){let color=overlay(from,to,step);if(contrast(from,color)>=minimum)return color}return to}function sharedSelection(theme){let c=colors(theme);return{bg:visibleFrom(c.raised,c.accent,theme.contrast==="high"?tokens.textContrastHigh:tokens.textContrast),fg:c.list}}function unfocusedSelection(c,contrastLevel){let minimum=contrastLevel==="high"?tokens.textContrastHigh:tokens.textContrast,distance=2;for(;distance>1&&contrast(c.on,overlay(c.lowest,c.hst,distance))<minimum;)distance-=.1;return overlay(c.lowest,c.hst,Math.max(distance,1))}function each(selector,suffix){return selector.split(",").map(s=>s.trim()+suffix).join(", ")}function height(outer,padding=0,border=0){return`min-height: ${outer-2*(padding+border)}px;`}var cssColor=color=>typeof color=="string"?color:color.alpha===0?"transparent":`alpha(${color.color}, ${color.alpha})`;function paint({bg,fg,ring,halo}){let shadows=[halo&&`0 0 0 ${tokens.halo}px ${cssColor(halo)}`,ring&&`inset 0 0 0 ${tokens.markOutline}px ${ring}`].filter(Boolean);return[bg&&`background-color: ${cssColor(bg)};`,fg&&`color: ${fg};`,shadows.length>0&&`box-shadow: ${shadows.join(", ")};`].filter(Boolean).join(" ")}function box(part){let[y,right,left]=part.padding,border=part.border?1:0;return[part.height>0&&height(part.height,y,border),`padding: ${right===left?y===right?`${y}px`:`${y}px ${right}px`:`${y}px ${right}px ${y}px ${left}px`};`,`border: ${part.border?`1px solid ${part.border}`:"none"};`,`border-radius: ${part.radius}px;`].filter(Boolean).join(" ")}function look(selector,{rest,hover,pressed}){let rule=(suffix,state)=>paint(state)?`${each(selector,suffix)} { ${paint(state)} }
 `:"";return`
 ${rule("",rest)}${rule(":hover",hover)}${rule(":active",pressed)}`}function fade(milliseconds,...properties){return`transition: ${properties.map(p=>`${p} ${milliseconds}ms ease-out`).join(", ")};`}function focus(toolkit,selector,part,color){return part.focus==="ring"?`${each(selector,toolkit===3?":focus":":focus-within")} { box-shadow: inset 0 0 0 ${tokens.focusWidth}px ${color}; }`:toolkit===3?`${selector} { outline-offset: ${part.focus}px; -gtk-outline-radius: ${Math.max(part.radius+part.focus+tokens.focusWidth,0)}px; }`:`${each(selector,":focus-visible")} { outline: ${tokens.focusWidth}px solid ${color}; outline-offset: ${part.focus}px; }`}function rcColors(part,disabled,area="bg"){let text=area==="bg"?"fg":"text";return[["NORMAL",part.rest],["PRELIGHT",{...part.rest,...part.hover}],["ACTIVE",{...part.rest,...part.pressed}],["SELECTED",part.selected?.rest],["INSENSITIVE",disabled]].flatMap(([name2,state])=>[state?.bg&&`  ${area}[${name2}] = "${opaque(state.bg)}"`,state?.fg&&`  ${text}[${name2}] = "${state.fg}"`]).filter(Boolean).join(`
 `)}function rc(part,disabled,area="bg"){let[y,x]=part.padding;return`  xthickness = ${Math.round(x/2)}
@@ -50,6 +50,8 @@ ${look(".linked > button, .outlined",part.outlinedButton)}
 ${look("button.flat:checked, toolbar button:checked, .toolbar button:checked, headerbar button:checked, .titlebar button:checked, .linked > button:checked",part.barButton.selected)}
 ${look("headerbar button.suggested-action, .titlebar button.suggested-action",part.primaryButton)}
 ${look("headerbar button.destructive-action, .titlebar button.destructive-action",part.dangerButton)}
+/* Звичайний значок має сталий колір тексту й зник би на такій кнопці; symbolic бере колір кнопки. */
+button:checked image, button.suggested-action image, button.destructive-action image { -gtk-icon-style: symbolic; }
 button.image-button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
 button.image-button.text-button { min-width: 0; ${height(t.control,3)} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
 .linked > button, .outlined { ${box(part.outlinedButton)} }
@@ -105,6 +107,7 @@ scale.vertical trough { margin: ${t.mark/2}px ${(t.control-t.track)/2}px; }
 scale highlight, scale fill { border: none; min-height: ${t.track}px; min-width: ${t.track}px; border-radius: ${t.track/2}px; background-image: none; background-color: ${c.accent}; }
 scale slider { min-width: ${t.mark}px; min-height: ${t.mark}px; margin: -${(t.mark-t.track)/2}px; border: none; border-radius: ${part.slider.radius}px; background-image: none; box-shadow: none; }
 ${look("scale slider",part.slider)}
+scale marks { color: ${c.dim}; font-size: ${t.captionSize}px; }
 scale:disabled { opacity: ${disabledOpacity(theme)}; }
 progressbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 progressbar trough, progressbar progress { border: none; border-radius: ${t.track/2}px; background-image: none; }
@@ -169,12 +172,13 @@ label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacit
 ${["checkbutton","radiobutton","entry","spinbutton","scale","menuitem","modelbutton","switch","label","progressbar"].map(n=>`${n}:disabled label, ${n}:disabled image`).join(", ")} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme,c.list)}; }
 rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha(${c.accent}, 0.2); }
+/* Прапорець у клітинці теж має клас .view, але зберігає власне тло. */
 .sidebar, placessidebar { background-color: ${c.window}; border: none; }
-.sidebar list, .sidebar .view, placessidebar list { background-color: ${c.window}; }
-.sidebar .view:selected { ${paint(part.cell.selected.rest)} }
+.sidebar list, .sidebar .view:not(check):not(radio), placessidebar list { background-color: ${c.window}; }
+.sidebar .view:not(check):not(radio):selected { ${paint(part.cell.selected.rest)} }
 /* У вікні без фокуса вибране сіре. Пара кольорів та сама, що в полі, тому її контраст перевірено. */
 row:selected:backdrop, row.activatable:selected:backdrop, listview > row:selected:backdrop,
-.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:selected:backdrop { ${paint(part.cell.inactive.rest)} }
+.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:not(check):not(radio):selected:backdrop { ${paint(part.cell.inactive.rest)} }
 row.activatable:selected:backdrop:hover, treeview.view:selected:backdrop:hover { ${paint(part.cell.inactive.hover)} }
 statusbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 paned > separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; background-image: none; }
@@ -199,7 +203,7 @@ infobar button.text-button { box-shadow: inset 0 0 0 1px currentColor; }
 infobar button:hover { background-color: alpha(currentColor, ${theme.states.item.hover}); }
 infobar button:active { background-color: alpha(currentColor, ${theme.states.item.pressed}); }
 .app-notification { padding: 12px; border: ${border}; border-radius: ${t.windowRadius}px; background-color: ${c.raised}; color: ${c.text}; }
-${theme.contrast==="high"?highContrastCss(c):""}`}function gtk2Rc(theme){let t=sizes(theme.density),c=colors(theme),part=parts(theme),off=disabledText(theme,c.window),disabled={bg:c.window,fg:off},chosen=part.primaryButton.rest,light=theme.mode==="light",markBox=light?c.track:visibleFrom(c.window,c.text,t.outlineContrast*1.5),scheme=Object.entries({bg_color:c.window,fg_color:c.text,base_color:c.list,text_color:c.text,selected_bg_color:c.accent,selected_fg_color:c.onAccent,tooltip_bg_color:c.tooltip,tooltip_fg_color:c.onTooltip,link_color:c.accent}).map(([name2,value])=>`${name2}:${value}`).join("\\n"),engine=(body,contrast2=0)=>`  engine "murrine" {
+${theme.contrast==="high"?highContrastCss(c):""}`}function gtk2Rc(theme){let t=sizes(theme.density),c=colors(theme),part=parts(theme),off=disabledText(theme,c.window),disabled={bg:c.window,fg:off},chosen=sharedSelection(theme),selection={rest:chosen,hover:{},pressed:{}},light=theme.mode==="light",markBox=light?c.track:visibleFrom(c.window,c.text,t.outlineContrast*1.5),scheme=Object.entries({bg_color:c.window,fg_color:c.text,base_color:c.list,text_color:c.text,selected_bg_color:c.accent,selected_fg_color:c.onAccent,tooltip_bg_color:c.tooltip,tooltip_fg_color:c.onTooltip,link_color:c.accent}).map(([name2,value])=>`${name2}:${value}`).join("\\n"),engine=(body,contrast2=0)=>`  engine "murrine" {
     animation = FALSE
     contrast = ${contrast2.toFixed(1)}
     glazestyle = 0
@@ -240,7 +244,7 @@ style "default" {
   GtkTreeView::odd-row-color = "${c.list}"
 
 ${rcColors({...part.menubarItem,pressed:{bg:c.raised},selected:part.primaryButton},disabled)}
-${rcColors({...part.row,pressed:chosen,selected:part.primaryButton},disabled,"base")}
+${rcColors({...part.row,pressed:chosen,selected:selection},disabled,"base")}
 
 ${engine(`roundness = ${part.field.radius}
     border_shades = {1.0, 1.0}
@@ -256,6 +260,23 @@ ${engine(`roundness = ${part.field.radius}
     border_colors = {"${c.line}", "${c.line}"}`)}
 }
 
+/* Qt малює фокус напису й підкладку головної кнопки зразком вікна: форма має збігатися з кнопкою. */
+style "window" {
+${engine(`roundness = ${part.button.radius}`)}
+}
+
+/* Контур фокуса кнопки в Qt має йти довкола неї, а не другим контуром усередині. */
+style "qtbutton" {
+  GtkWidget::interior-focus = 0
+  GtkWidget::focus-line-width = 1
+  GtkWidget::focus-padding = 0
+}
+
+/* Подвійна стрілка списку інакше заввишки 3 px. */
+style "combo" {
+${engine("arrowstyle = 2")}
+}
+
 style "button" {
 ${rc({...part.button,selected:void 0},{bg:c.raised,fg:off})}
 ${engine(`roundness = ${part.button.radius}`)}
@@ -266,6 +287,9 @@ ${rc({...part.barButton,padding:[2,6,6],pressed:part.barButton.selected.rest,sel
 }
 
 style "entry" {
+  GtkWidget::interior-focus = 0
+  GtkWidget::focus-line-width = ${t.focusWidth}
+  GtkWidget::focus-line-pattern = ""
 ${rc({...part.field,hover:{},pressed:chosen},disabled,"base")}
 }
 
@@ -274,15 +298,32 @@ style "check" {
   bg[PRELIGHT] = "${c.window}"
   base[NORMAL] = "${c.window}"
   base[PRELIGHT] = "${opaque(part.checkRow.hover.bg)}"
-  text[NORMAL] = "${part.check.selected.rest.bg}"
-  text[PRELIGHT] = "${part.check.selected.rest.bg}"
+  text[NORMAL] = "${part.check.selected.rest.fg}"
+  text[PRELIGHT] = "${part.check.selected.rest.fg}"
 ${engine(`roundness = ${part.check.radius}`,light?1:.5)}
 }
 
 style "scrollbar" {
-  bg[NORMAL] = "${part.scrollbar.rest.bg}"
-  bg[PRELIGHT] = "${part.scrollbar.hover.bg}"
+  bg[NORMAL] = "${c.window}"
+  bg[PRELIGHT] = "${c.window}"
   bg[ACTIVE] = "${c.window}"
+  bg[INSENSITIVE] = "${c.window}"
+  bg[SELECTED] = "${part.scrollbar.rest.bg}"
+${engine(`colorize_scrollbar = TRUE
+    roundness = ${part.scrollbar.radius}
+    border_colors = {"${c.window}", "${c.window}"}`)}
+}
+
+/* Вибраний рядок списку, як у GTK 3. */
+style "list" {
+${rcColors({...part.row,rest:{bg:c.list,fg:c.text},pressed:part.row.inactive.rest},disabled,"base")}
+}
+
+/* Фокус поля в Qt лише всередині: зовнішній вона малює нерівно й закриває ним курсор. */
+/* Зразки Qt: тло списків, текстів і полів там одне, а кольором виділення програми ще й пишуть. */
+style "qt" {
+  GtkWidget::interior-focus = 1
+${rcColors({...part.row,rest:{bg:c.list,fg:c.text},hover:{},pressed:chosen,selected:selection},{bg:c.window,fg:off},"base")}
 }
 
 style "range" {
@@ -313,6 +354,11 @@ ${rc({...part.menuItem,hover:part.menuItem.selected.rest},{bg:c.raised})}
 ${engine(`roundness = ${part.menuItem.radius}`)}
 }
 
+/* Лінію роздільника murrine малює відтінком тла пункту. */
+style "separator" {
+  bg[NORMAL] = "${c.line}"
+}
+
 style "header" {
 ${rc({...part.columnHeader,rest:{bg:c.raised,fg:c.dim}},{bg:c.raised})}
 }
@@ -333,8 +379,15 @@ class "GtkProgressBar" style "range"
 class "GtkNotebook" style "notebook"
 widget_class "*<GtkMenu>*" style "menu"
 widget_class "*<GtkMenuItem>*" style "menuitem"
+widget_class "*<GtkSeparatorMenuItem>*" style "separator"
 widget_class "*<GtkToolbar>*<GtkButton>" style "toolbutton"
 widget_class "*<GtkTreeView>*<GtkButton>*" style "header"
+widget_class "GtkWindow" style "window"
+widget_class "GtkWindow.GtkFixed.GtkButton" style "qtbutton"
+widget_class "*<GtkComboBox>*" style "combo"
+widget_class "*<GtkTreeView>" style "list"
+${["GtkEntry","GtkSpinButton","GtkTreeView"].map(name2=>`widget_class "GtkWindow.GtkFixed.${name2}" style "qt"`).join(`
+`)}
 widget "gtk-tooltip*" style "tooltip"
 `}function gtk3Css(theme){let t=sizes(theme.density),c=colors(theme),part=parts(theme),mark=(selector,name2)=>focus(3,selector,part[name2],c.accent),chosen=part.cell.selected,grey=part.cell.inactive,flood=color=>`background-color: #FFFFFF; background-image: linear-gradient(${color}, ${color});`,indicator=(color,length,vertical=!1)=>{let inset=t.indicator.inset,depth=inset+t.indicator.thickness;return`background-image: linear-gradient(to ${vertical?"right":"top"}, transparent ${inset}px, ${color} ${inset}px); background-repeat: no-repeat; background-position: ${vertical?"0 50%":"50% 100%"}; background-size: ${vertical?`${depth}px ${length}px`:`${length}px ${depth}px`};`};return`${header(theme)}${namedColors(theme)}
 /* GTK 3 малює контур лише під час керування з клавіатури. */
@@ -349,9 +402,13 @@ widget "gtk-tooltip*" style "tooltip"
 ${commonCss(theme)}
 /* Фокус */
 ${mark("button","button")}
+/* Рядок заголовка буває не вищий за кнопку й обрізає контур зовні. */
+${focus(3,"headerbar button",{...part.barButton,focus:-t.focusWidth},c.accent)}
 ${mark("checkbutton, radiobutton","checkRow")}
 /* GTK малює фокус тумблера навколо кружка, а фокус повзунка навколо доріжки. */
 ${mark("switch slider","switchHandle")}
+/* Число поруч не торкається кружка: відступів самого числа GTK 3 не враховує. */
+scale.horizontal trough { margin: ${(t.control-t.track)/2}px ${t.mark/2+t.halo}px; }
 switch:checked slider { outline-color: ${c.onAccent}; }
 scale trough { outline-offset: 4px; -gtk-outline-radius: 8px; }
 ${mark("expander title","expander")}
@@ -435,6 +492,14 @@ treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; c
 treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+/* Календар: вибраний день, назви днів, дні сусідніх місяців */
+calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
+calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected.rest)} }
+calendar.header { border: none; border-radius: 0; background-color: transparent; }
+calendar.button { background-color: transparent; color: ${c.dim}; }
+calendar.button:hover { color: ${c.text}; }
+calendar.highlight { background-color: transparent; color: ${c.dim}; }
+calendar:indeterminate { color: ${disabledText(theme,c.list)}; }
 notebook > stack:not(:only-child) { background-color: ${c.window}; }
 
 /* GTK сам додає рамку до viewport усередині смуг прокрутки, і контур подвоюється. */
@@ -456,13 +521,15 @@ scrolledwindow.frame { border-radius: 0; }
 
 /* Thunar множить виділений значок на background-color (без фокуса на колір стану :active),
    і темні кольори роблять його чорним. Тому колір білий, а видиме тло малює градієнт. */
-.standard-view .view:selected, .sidebar .view:selected { ${flood(chosen.rest.bg)} }
+.standard-view .view:selected, .sidebar .view:not(check):not(radio):selected { ${flood(chosen.rest.bg)} }
 /* Без фокуса клітинку малює сам Thunar кольором theme_unfocused_selected_bg_color, а стиль дає лише
    прямокутник під підписом, тому він прозорий. Колір лишається білим, бо на нього множиться значок. */
 .standard-view .view:active, .standard-view .view:selected:backdrop { background-color: rgba(255, 255, 255, 0); background-image: none; }
-.sidebar .view:active { ${flood(grey.rest.bg)} }
-.standard-view .view:selected:hover, .sidebar .view:selected:hover { ${flood(chosen.hover.bg)} }
-.sidebar .view:selected:backdrop { ${flood(grey.rest.bg)} }
+/* Catfish робить тло всіх клітинок бічної панелі прозорим, тому позначений прапорець малює градієнт. */
+.sidebar check.view:checked, .sidebar check.view:indeterminate { background-image: linear-gradient(${part.check.selected.rest.bg}, ${part.check.selected.rest.bg}); }
+.sidebar .view:not(check):not(radio):active { ${flood(grey.rest.bg)} }
+.standard-view .view:selected:hover, .sidebar .view:not(check):not(radio):selected:hover { ${flood(chosen.hover.bg)} }
+.sidebar .view:not(check):not(radio):selected:backdrop { ${flood(grey.rest.bg)} }
 
 /* Панель XFCE. Зовнішні плагіни живуть у власних вікнах з тим самим класом,
    тому рамка чи заокруглення панелі з'явилися б навколо кожного з них. */
@@ -564,6 +631,22 @@ window.messagedialog { background-color: ${c.dialog}; }
 windowcontrols { border-spacing: 0; }
 windowcontrols > button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
 ${look("headerbar windowcontrols > button.close",part.closeButton)}
+
+/* Підписи поділок відступають від кружка, який ширший за смугу. */
+scale.horizontal marks.top { margin-bottom: ${(t.mark-t.track)/2}px; }
+scale.horizontal marks.bottom { margin-top: ${(t.mark-t.track)/2}px; }
+scale.vertical marks.top { margin-right: ${(t.mark-t.track)/2}px; }
+scale.vertical marks.bottom { margin-left: ${(t.mark-t.track)/2}px; }
+scale.horizontal value { margin: 0 ${t.halo}px; }
+
+/* Календар */
+calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
+calendar > header { border-bottom: none; }
+calendar > grid > label { border-radius: ${part.cell.radius}px; }
+calendar > grid > label.day-name, calendar > grid > label.week-number { color: ${c.dim}; font-size: ${t.captionSize}px; }
+calendar > grid > label.other-month { color: ${disabledText(theme,c.list)}; }
+calendar > grid > label.today { box-shadow: inset 0 0 0 1px ${c.accent}; }
+calendar > grid > label.day-number:selected { box-shadow: none; ${paint(part.cell.selected.rest)} }
 
 /* Таблиці */
 columnview { background-color: ${c.list}; color: ${c.text}; }

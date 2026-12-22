@@ -1,4 +1,4 @@
-import { colors, disabledOpacity, parts, type Parts, type Theme } from './components.ts';
+import { colors, disabledOpacity, disabledText, parts, type Parts, type Theme } from './components.ts';
 import { commonCss, header, namedColors } from './css.ts';
 import { box, focus, height, look, paint } from './emit.ts';
 import { sizes, tokens } from './tokens.ts';
@@ -32,9 +32,13 @@ export function gtk3Css(theme: Theme): string {
 ${commonCss(theme)}
 /* Фокус */
 ${mark('button', 'button')}
+/* Рядок заголовка буває не вищий за кнопку й обрізає контур зовні. */
+${focus(3, 'headerbar button', { ...part.barButton, focus: -t.focusWidth }, c.accent)}
 ${mark('checkbutton, radiobutton', 'checkRow')}
 /* GTK малює фокус тумблера навколо кружка, а фокус повзунка навколо доріжки. */
 ${mark('switch slider', 'switchHandle')}
+/* Число поруч не торкається кружка: відступів самого числа GTK 3 не враховує. */
+scale.horizontal trough { margin: ${(t.control - t.track) / 2}px ${t.mark / 2 + t.halo}px; }
 switch:checked slider { outline-color: ${c.onAccent}; }
 scale trough { outline-offset: 4px; -gtk-outline-radius: 8px; }
 ${mark('expander title', 'expander')}
@@ -118,6 +122,14 @@ treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; c
 treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+/* Календар: вибраний день, назви днів, дні сусідніх місяців */
+calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
+calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected!.rest)} }
+calendar.header { border: none; border-radius: 0; background-color: transparent; }
+calendar.button { background-color: transparent; color: ${c.dim}; }
+calendar.button:hover { color: ${c.text}; }
+calendar.highlight { background-color: transparent; color: ${c.dim}; }
+calendar:indeterminate { color: ${disabledText(theme, c.list)}; }
 notebook > stack:not(:only-child) { background-color: ${c.window}; }
 
 /* GTK сам додає рамку до viewport усередині смуг прокрутки, і контур подвоюється. */
@@ -139,13 +151,15 @@ scrolledwindow.frame { border-radius: 0; }
 
 /* Thunar множить виділений значок на background-color (без фокуса на колір стану :active),
    і темні кольори роблять його чорним. Тому колір білий, а видиме тло малює градієнт. */
-.standard-view .view:selected, .sidebar .view:selected { ${flood(chosen.rest.bg)} }
+.standard-view .view:selected, .sidebar .view:not(check):not(radio):selected { ${flood(chosen.rest.bg)} }
 /* Без фокуса клітинку малює сам Thunar кольором theme_unfocused_selected_bg_color, а стиль дає лише
    прямокутник під підписом, тому він прозорий. Колір лишається білим, бо на нього множиться значок. */
 .standard-view .view:active, .standard-view .view:selected:backdrop { background-color: rgba(255, 255, 255, 0); background-image: none; }
-.sidebar .view:active { ${flood(grey.rest.bg)} }
-.standard-view .view:selected:hover, .sidebar .view:selected:hover { ${flood(chosen.hover.bg)} }
-.sidebar .view:selected:backdrop { ${flood(grey.rest.bg)} }
+/* Catfish робить тло всіх клітинок бічної панелі прозорим, тому позначений прапорець малює градієнт. */
+.sidebar check.view:checked, .sidebar check.view:indeterminate { background-image: linear-gradient(${part.check.selected!.rest.bg}, ${part.check.selected!.rest.bg}); }
+.sidebar .view:not(check):not(radio):active { ${flood(grey.rest.bg)} }
+.standard-view .view:selected:hover, .sidebar .view:not(check):not(radio):selected:hover { ${flood(chosen.hover.bg)} }
+.sidebar .view:not(check):not(radio):selected:backdrop { ${flood(grey.rest.bg)} }
 
 /* Панель XFCE. Зовнішні плагіни живуть у власних вікнах з тим самим класом,
    тому рамка чи заокруглення панелі з'явилися б навколо кожного з них. */
