@@ -25,7 +25,7 @@ try {
   const icons = iconStyles.find((one) => one === style);
   if (!target || !icons) throw new Error('usage: gjs -m generator.js THEME FOLDER rounded|sharp [Picom|xhdpi|Picom-xhdpi]');
   const { theme } = themeOf({ ...parseName(name), name });
-  for (const [folder, files] of Object.entries(folders(theme, [icons], frame ? [`-${frame}`] : []))) {
+  for (const [folder, files] of Object.entries(folders(theme, { styles: [icons], frames: frame ? [`-${frame}`] : [] }))) {
     for (const [file, data] of Object.entries(files)) {
       const path = `${target}/${folder}/${file}`;
       GLib.mkdir_with_parents(GLib.path_get_dirname(path), 0o755);

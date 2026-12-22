@@ -15,6 +15,8 @@
 # --schedule 07:00-20:00 has the light one between these hours, --schedule off (the default) stops that.
 # Without it the choice stays; while there is a schedule, it decides between Dark and Light, not the name.
 # --switch, without a name, only turns on the theme that the schedule wants now (day_night.py runs it).
+# --qt kvantum draws Qt programs with Kvantum instead of the GTK 2 theme, --qt system (the default) goes back;
+# without it the choice stays. It works from the next login.
 # --panel also sets the panel icon size and the menu button icon.
 set -e
 panel=
@@ -26,6 +28,7 @@ logos=
 login=
 schedule=
 switch=
+qt=
 while :; do
   case $1 in
     --panel) panel=1 ;;
@@ -38,6 +41,7 @@ while :; do
     --icons) shift; style=$1; case $style in rounded|sharp) ;; *) echo "--icons takes rounded or sharp" >&2; exit 1;; esac ;;
     --logos) shift; logos=$1; case $logos in color|mono) ;; *) echo "--logos takes color or mono" >&2; exit 1;; esac ;;
     --schedule) shift; schedule=$1; [ "$schedule" = off ] || python3 "$(dirname "$0")/day_night.py" --check "$schedule" || { echo "--schedule takes off, HH:MM-HH:MM or sun; sun needs a time zone with a city" >&2; exit 1; } ;;
+    --qt) shift; qt=$1; case $qt in kvantum|system) ;; *) echo "--qt takes kvantum or system" >&2; exit 1;; esac ;;
     --switch) switch=1 ;;
     *) break ;;
   esac
@@ -55,9 +59,11 @@ if [ -n "$switch" ]; then
   [ -n "$name" ] || exit 0
   case $(xfconf-query -c xfwm4 -p /general/theme) in *-Picom*) frame=-Picom ;; esac
 else
-  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] THEME [FOLDER]}
+  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt kvantum|system] THEME [FOLDER]}
 fi
 from=${2:-}
+# First, because it may say that Kvantum is not installed.
+[ -z "$qt" ] || sh "$here/qt.sh" "$qt"
 case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
 if [ -z "$style" ]; then case $(xfconf-query -c xsettings -p /Net/IconThemeName) in *-Icons-Sharp) style=sharp ;; esac; fi
 suffix=-Icons
@@ -170,6 +176,8 @@ xfconf-query -c xfwm4 -p /general/theme -s "$name$frame"
 xfconf-query -c xfwm4 -p /general/title_alignment -s left
 [ -z "$menu_icons" ] || xfconf-query -c xsettings -p /Gtk/MenuImages -n -t bool -s "$menu_icons"
 
+sh "$here/qt.sh" theme "$name"
+
 # libadwaita programs ignore themes: they follow the system light or dark mode and the user's gtk.css.
 mode=default
 if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then mode=prefer-dark; fi
@@ -238,7 +246,7 @@ if [ -n "$panel" ]; then
 fi
 # The settings window and the login entry work from a copy, so the project folder may go away.
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
-  for file in apply.sh restore.sh tray.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
   entry=$HOME/.local/share/applications/m3-theme-settings.desktop
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
   if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else

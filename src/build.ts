@@ -2,7 +2,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { folders, themeOf } from './generate.ts';
+import { folders, targetNames, themeOf } from './generate.ts';
 import './node.ts';
 import { densities } from './tokens.ts';
 import { contrastNames, tints, variantNames } from './palette.ts';
@@ -17,18 +17,21 @@ function main() {
       tint: { type: 'string', default: '1' },
       density: { type: 'string', default: 'compact' },
       name: { type: 'string' },
+      target: { type: 'string', default: targetNames.join() },
     },
   });
   const variant = variantNames.find((v) => v === values.variant);
   const contrast = contrastNames.find((v) => v === values.contrast);
   const tint = tints.find((t) => String(t) === values.tint);
   const density = densities.find((v) => v === values.density);
+  const targets = targetNames.filter((name) => values.target.split(',').includes(name));
+  if (targets.length !== new Set(values.target.split(',')).size) throw new Error(`--target: через кому з ${targetNames.join(', ')}`);
   if (!values.seed || !density || tint === undefined || !variant || !contrast || (values.mode !== 'light' && values.mode !== 'dark')) {
-    throw new Error('Використання: npm run build -- --seed "#6750A4" --mode light|dark [--variant tonal|vibrant] [--contrast standard|high] [--tint 0|1|2|3] [--density compact|comfortable] [--name Назва]');
+    throw new Error('Використання: npm run build -- --seed "#6750A4" --mode light|dark [--variant tonal|vibrant] [--contrast standard|high] [--tint 0|1|2|3] [--density compact|comfortable] [--target gtk,xfwm4,kvantum,icons] [--name Назва]');
   }
   const { theme, report } = themeOf({ seed: values.seed, mode: values.mode, variant, contrast, tint, density, name: values.name });
   const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-  for (const [folder, content] of Object.entries(folders(theme))) {
+  for (const [folder, content] of Object.entries(folders(theme, { targets }))) {
     rmSync(join(dist, folder), { recursive: true, force: true });
     for (const [file, data] of Object.entries(content)) {
       const path = join(dist, folder, file);

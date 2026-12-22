@@ -2,6 +2,7 @@ import { checkContrast, type Report } from './contrast.ts';
 import { colors, type Theme } from './components.ts';
 import { header } from './css.ts';
 import { gtk2Rc } from './gtk2.ts';
+import { kvantumFiles } from './kvantum.ts';
 import { gtk3Css } from './gtk3.ts';
 import { adwaitaColors, gtk4Css } from './gtk4.ts';
 import { iconFiles, iconStyles, type IconStyle } from './icons.ts';
@@ -33,8 +34,35 @@ export function themeOf(options: Options): { theme: Theme; report: Report } {
   return { theme, report };
 }
 
+const under = (folder: string, files: Files): Files => Object.fromEntries(Object.entries(files).map(([file, data]) => [`${folder}/${file}`, data]));
+
+/**
+ * What a theme can be made for. Each target takes the parts from components.ts and writes files into the folder of
+ * the theme; none of them needs another one. A new toolkit or desktop is a new line here and a file next to gtk3.ts.
+ */
+const makers = {
+  /** GTK 2, 3, 4 and libadwaita. Qt programs follow GTK 2 where the system says so, as MX Linux does. */
+  gtk: (theme) => ({
+    'gtk-2.0/gtkrc': gtk2Rc(theme),
+    'gtk-3.0/gtk.css': gtk3Css(theme),
+    'gtk-4.0/gtk.css': gtk4Css(theme),
+    // libadwaita ignores themes; apply.sh copies this file to ~/.config/gtk-4.0/gtk.css.
+    'gtk-4.0/libadwaita.css': header(theme) + adwaitaColors(colors(theme)),
+    ...under('gtk-3.0/assets', gtkAssets(theme)),
+    ...under('gtk-4.0/assets', gtkAssets(theme)),
+  }),
+  /** Window frames of Xfce; frameFiles makes the other shapes. */
+  xfwm4: (theme) => under('xfwm4', xfwm4Files(theme)),
+  /** Qt 5 and Qt 6 programs through Kvantum, which also looks for themes in ~/.themes/NAME/Kvantum. */
+  kvantum: (theme) => under('Kvantum', kvantumFiles(theme)),
+  /** Has a folder of its own, see `folders`. */
+  icons: () => ({}),
+} satisfies Record<string, (theme: Theme) => Files>;
+export type Target = keyof typeof makers;
+export const targetNames = Object.keys(makers) as Target[];
+
 /** Everything but window frames of other shapes and icons. */
-function themeFiles(theme: Theme): Files {
+function themeFiles(theme: Theme, targets: readonly Target[] = targetNames): Files {
   const { name, seed, mode, variant, contrast } = theme;
   const files: Files = {
     'index.theme': `[Desktop Entry]
@@ -48,17 +76,8 @@ GtkTheme=${name}
 MetacityTheme=${name}
 IconTheme=${name}-Icons
 `,
-    'gtk-2.0/gtkrc': gtk2Rc(theme),
-    'gtk-3.0/gtk.css': gtk3Css(theme),
-    'gtk-4.0/gtk.css': gtk4Css(theme),
-    // libadwaita ignores themes; apply.sh copies this file to ~/.config/gtk-4.0/gtk.css.
-    'gtk-4.0/libadwaita.css': header(theme) + adwaitaColors(colors(theme)),
   };
-  for (const [file, data] of Object.entries(gtkAssets(theme))) {
-    files[`gtk-3.0/assets/${file}`] = data;
-    files[`gtk-4.0/assets/${file}`] = data;
-  }
-  for (const [file, data] of Object.entries(xfwm4Files(theme))) files[`xfwm4/${file}`] = data;
+  for (const target of targets) Object.assign(files, makers[target](theme));
   return files;
 }
 
@@ -66,7 +85,7 @@ IconTheme=${name}-Icons
 const frameShapes: Record<string, [square: boolean, scale: number]> = { '-Picom': [true, 1], '-xhdpi': [false, 2], '-Picom-xhdpi': [true, 2] };
 export const frameNames = Object.keys(frameShapes);
 function frameFiles(theme: Theme, suffix: string): Files {
-  return Object.fromEntries(Object.entries(xfwm4Files(theme, ...frameShapes[suffix]!)).map(([file, data]) => [`xfwm4/${file}`, data]));
+  return under('xfwm4', xfwm4Files(theme, ...frameShapes[suffix]!));
 }
 
 export function generate(options: Options): { theme: Theme; report: Report; files: Files; icons: Files; frames: Record<string, Files> } {
@@ -74,12 +93,18 @@ export function generate(options: Options): { theme: Theme; report: Report; file
   return { theme, report, files: themeFiles(theme), icons: iconFiles(theme), frames: Object.fromEntries(frameNames.map((suffix) => [suffix, frameFiles(theme, suffix)])) };
 }
 
+export interface Choice {
+  targets?: readonly Target[];
+  styles?: readonly IconStyle[];
+  frames?: readonly string[];
+}
+
 /** The folders of a built theme: the theme, window frames and icons. */
-export function folders(theme: Theme, styles: readonly IconStyle[] = iconStyles, frames: readonly string[] = frameNames): Record<string, Files> {
+export function folders(theme: Theme, { targets = targetNames, styles = iconStyles, frames = frameNames }: Choice = {}): Record<string, Files> {
   return Object.fromEntries([
-    [theme.name, themeFiles(theme)],
-    ...frames.map((suffix) => [theme.name + suffix, frameFiles(theme, suffix)]),
-    ...styles.map((style) => [`${theme.name}-Icons${style === 'sharp' ? '-Sharp' : ''}`, ownFolder(withoutCopies(iconFiles(theme, style)))]),
+    [theme.name, themeFiles(theme, targets)],
+    ...(targets.includes('xfwm4') ? frames : []).map((suffix) => [theme.name + suffix, frameFiles(theme, suffix)]),
+    ...(targets.includes('icons') ? styles : []).map((style) => [`${theme.name}-Icons${style === 'sharp' ? '-Sharp' : ''}`, ownFolder(withoutCopies(iconFiles(theme, style)))]),
   ]) as Record<string, Files>;
 }
 

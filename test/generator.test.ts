@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { iconFiles } from '../src/icons.ts';
 import { bundle } from '../src/bundle.ts';
-import { generate, ownFolder, themeOf } from '../src/generate.ts';
+import { folders as foldersOf, generate, ownFolder, themeOf } from '../src/generate.ts';
 import '../src/node.ts';
 import { parseName, themeName, wheel } from '../src/wheel.ts';
 import { compare, readMockPalettes } from '../src/compare.ts';
@@ -271,7 +271,7 @@ test('HiDPI frames are the same images at twice the size', () => {
 
 test('every toolkit takes colours, states and sizes from one place', () => {
   const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-  for (const file of ['css', 'gtk2', 'gtk3', 'gtk4', 'images']) {
+  for (const file of ['css', 'gtk2', 'gtk3', 'gtk4', 'images', 'kvantum']) {
     const source = read(`src/${file}.ts`);
     assert.ok(!/\boverlay\(/.test(source), `${file}.ts mixes its own colours`);
     assert.ok(!/\bt\.(hover|pressed)\b/.test(source), `${file}.ts skips the contrast check of states`);
@@ -435,6 +435,30 @@ test('the scripts never remove a folder whose name could be empty', () => {
       assert.ok(!named.includes('$'), `${path} in ${line.trim()}`);
     }
   }
+});
+
+test('the Kvantum theme draws every part it names, and draws it once', () => {
+  const choices = [{}, { density: 'comfortable' }, { contrast: 'high' }] as const;
+  for (const mode of ['dark', 'light'] as const) for (const choice of choices) {
+    const { theme, files } = generate({ seed: '#36618E', mode, ...choice });
+    const config = String(files[`Kvantum/${theme.name}.kvconfig`]);
+    const drawing = String(files[`Kvantum/${theme.name}.svg`]);
+    assert.doesNotMatch(config + drawing, /undefined|NaN|null|\[object/);
+    const ids = [...drawing.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
+    assert.equal(new Set(ids).size, ids.length, 'an id is used twice');
+    // Kvantum takes a part that is missing from its own default theme, which has other colours. That one has no `nothing` either.
+    for (const [, key, name] of config.matchAll(/^((?:frame|interior|indicator)\.element)=(.+)$/gm)) {
+      assert.ok(name === 'nothing' || ids.some((id) => id === name || id.startsWith(`${name}-`)), `${key}=${name}`);
+    }
+  }
+});
+
+test('a target writes only its own files', () => {
+  const { theme } = themeOf({ seed: '#36618E', mode: 'dark' });
+  const only = foldersOf(theme, { targets: ['kvantum'] });
+  assert.deepEqual(Object.keys(only), [theme.name]);
+  assert.deepEqual(Object.keys(only[theme.name]!).sort(), [`Kvantum/${theme.name}.kvconfig`, `Kvantum/${theme.name}.svg`, 'index.theme'].sort());
+  assert.ok(!Object.keys(foldersOf(theme, { targets: ['gtk'] })[theme.name]!).some((path) => /^(Kvantum|xfwm4)/.test(path)));
 });
 
 test('the package holds every file that apply.sh copies', () => {

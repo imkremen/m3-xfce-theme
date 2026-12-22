@@ -41,6 +41,7 @@ main() {
     [ -e /etc/xdg/autostart/picom.desktop ] || rm -f "$login/picom.desktop"
   fi
   rm -f "$HOME/.config/picom/m3.conf"
+  sh "$here/qt.sh" system
 
   # If another theme is on already, that was a choice of the user.
   current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)

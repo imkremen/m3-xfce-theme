@@ -2,7 +2,7 @@
 
 English | [Українська](README.uk.md)
 
-A Material 3 theme generator for Xfce. You give it one colour and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4 and xfwm4 theme and an icon set.
+A Material 3 theme generator for Xfce. You give it one colour and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4, xfwm4 and Kvantum (Qt) theme and an icon set.
 
 ![The dark theme and the M3 Theme window](docs/dark.png)
 
@@ -54,7 +54,7 @@ npm install
 npm run build -- --seed "#6750A4" --mode dark --name M3-Violet-Dark
 ```
 
-`--mode`: `light` or `dark`. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--mode`: `light` or `dark`. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -142,6 +142,17 @@ Programs with administrator rights do not see a theme in the home folder. `sh to
 
 MX programs are written in Qt 6 and take their look from the GTK 2 theme (`gtk-2.0/gtkrc`, the murrine engine).
 
+### Qt programs with Kvantum
+
+Instead of the GTK 2 theme, Qt 5 and Qt 6 programs can be drawn by Kvantum, which knows more states and does not need GTK 2:
+
+```sh
+sudo apt install qt-style-kvantum
+sh tools/apply.sh --qt kvantum M3-Violet-Dark
+```
+
+Log out and in once afterwards. Later theme changes also reach Kvantum; restart open Qt programs to see them. `--qt system` goes back to the earlier look and the earlier Kvantum theme. The choice is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself.
+
 ## Icons
 
 Large program logos (desktop, window switcher, Thunar in icon view) have one colour by default: an outline on a tile or, where there is no outline, the logo itself in shades of one colour. `sh tools/apply.sh --logos color M3-Violet-Dark` keeps the logos' own colours, `--logos mono` goes back to one colour. Without the option the previous choice stays; it applies to all themes.
@@ -166,7 +177,7 @@ The log-out button on the panel and in Whisker Menu has a power sign, because it
 
 ## One source for the look
 
-`src/components.ts` describes each element once: colours, sizes, radii, states and the look of icons. `src/emit.ts` translates the description into CSS for GTK 3 and GTK 4 and into gtkrc for GTK 2 and Qt. The `gtk*.ts` and `css.ts` files only say which selector draws which element and work around the peculiarities of the libraries. They have no colours of their own; a test checks this.
+`src/components.ts` describes each element once: colours, sizes, radii, states and the look of icons. `src/emit.ts` translates the description into CSS for GTK 3 and GTK 4 and into gtkrc for GTK 2 and Qt; `src/kvantum.ts` draws the same description as a Kvantum theme. `makers` in `src/generate.ts` lists the targets. The `gtk*.ts` and `css.ts` files only say which selector draws which element and work around the peculiarities of the libraries. They have no colours of their own; a test checks this.
 
 State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.py` save a picture, `tools/states/gtk4.py` shows a window.
 
@@ -184,6 +195,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 - In Qt programs the selected row has a medium tone of the accent, not the colour GTK programs have: MX Tools also write labels in the selection colour, while MX Conky and MX Network Assistant put plain text and icons on it. Both stay readable, but the contrast of that text and those icons is lower than elsewhere.
 - nomacs, the Onboard on-screen keyboard, Xfce Notes, Strawberry and hardinfo2 have some colours of their own. The About window of VLC is white with white text.
 - In Qt programs with a dark theme, the label of a button that is both switched on and disabled is almost invisible: GTK 2 has no separate state for this combination.
+- Kvantum was tried in the virtual machine with its files unpacked by hand (MX Tools, MX Package Installer, FeatherPad, qpdfview, VLC), not yet installed as a package with a login. Programs written in QML, such as MX Tools, take only the colours from it.
 - Links in Qt 6 programs stay blue: the colour from the GTK 2 theme does not reach them.
 - Clipman and MX Updater do not notice a theme change, so `apply.sh` makes them draw the icon again. Other tray programs may update it only after a restart. The icon for safe USB removal is built into MX, and the theme does not replace it.
 - The `docklike` 0.4.3 panel plugin sometimes does not notice that a window lost focus when another one opens. Two windows are then marked as active until you switch between them.

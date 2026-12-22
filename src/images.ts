@@ -22,18 +22,21 @@ function icon(path: string, size: number, canvas: number, color: string): string
   return `<path transform="translate(${offset} ${offset}) scale(${size / 24})" d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
-/** Marks inside check boxes and radio buttons, shared by both GTK versions. */
-export function gtkAssets(theme: Theme): Files {
+/** Marks inside check boxes and radio buttons, on a square of 16. */
+export function gtkMarks(theme: Theme): Record<'check' | 'dash' | 'dash-accent' | 'radio', string> {
   const c = colors(theme);
-  const scale = sizes(theme.density).mark / 16;
-  const marks: Record<string, string> = {
+  return {
     check: icon('M5 12l5 5 9-10', 12, 16, c.onAccent),
     dash: icon('M6 12h12', 12, 16, c.onAccent),
     'dash-accent': icon('M6 12h12', 10, 16, c.accent),
     radio: `<circle cx="8" cy="8" r="4" fill="${c.accent}"/>`,
   };
+}
+
+export function gtkAssets(theme: Theme): Files {
+  const scale = sizes(theme.density).mark / 16;
   const files: Files = {};
-  for (const [name, body] of Object.entries(marks)) {
+  for (const [name, body] of Object.entries(gtkMarks(theme))) {
     files[`${name}.png`] = png(16, 16, body, scale);
     files[`${name}@2.png`] = png(16, 16, body, 2 * scale);
   }
@@ -51,6 +54,14 @@ const buttonIcons: Record<string, [path: string, size: number]> = {
   'stick-toggled': ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z', 14],
   menu: ['M4 6h16M4 12h16M4 18h16', 14],
 };
+
+/** Arrows of drop-down lists, branches and scrolling. */
+export const chevrons: Record<string, string> = { up: 'M5 15l7-7 7 7', down: 'M5 9l7 7 7-7', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7' };
+
+/** The buttons of a window inside a Qt program, by their names in Kvantum. */
+export const windowSigns: Record<string, string> = Object.fromEntries(
+  [['close', 'close'], ['maximize', 'maximize'], ['restore', 'maximize-toggled'], ['minimize', 'hide'], ['shade', 'shade'], ['menu', 'menu']].map(([name, ours]) => [name, buttonIcons[ours!]![0]]),
+);
 
 /**
  * With `square` the frame has plain corners and no outline: picom rounds the whole window,
