@@ -1,0 +1,144 @@
+"""apply.sh and restore.sh in an empty home folder. The commands of the desktop are the stand-ins in test/bin."""
+import os
+import re
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DARK, LIGHT = 'M3-Violet-Dark', 'M3-Violet-Light'
+EARLIER = {
+    'xsettings/Net/ThemeName': 'Greybird', 'xsettings/Net/IconThemeName': 'Papirus', 'xsettings/Gtk/MenuImages': 'true',
+    'xfwm4/general/theme': 'Greybird', 'xfwm4/general/title_alignment': 'center', 'gsettings/color-scheme': 'default',
+}
+
+
+def read(path):
+    with open(path) as file:
+        return file.read()
+
+
+class Scripts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.built = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.built)
+        # Makes the same folders as gjs does on the user's computer.
+        script = ("import './src/node.ts'; import { folders, themeOf } from './src/generate.ts'; import { parseName } from './src/wheel.ts';"
+                  "import { mkdirSync, writeFileSync } from 'node:fs'; import { dirname } from 'node:path';"
+                  "for (const name of process.argv.slice(2)) for (const [folder, files] of Object.entries(folders(themeOf({ ...parseName(name), name }).theme)))"
+                  " for (const [file, data] of Object.entries(files)) { const path = `${process.argv[1]}/${folder}/${file}`; mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); }")
+        subprocess.run(['node', '--import', 'tsx', '--input-type=module', '-e', script, cls.built, DARK, LIGHT], cwd=ROOT, check=True)
+
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home)
+        self.store = f'{self.home}/.store'
+        self.helper = f'{self.home}/.local/share/m3-xfce-theme'
+        self.env = {'HOME': self.home, 'PATH': f'{ROOT}/test/bin:{os.environ["PATH"]}', 'STORE': self.store, 'BUILT': self.built, 'LANG': 'C.UTF-8', 'M3_ROOT': 'false', 'PYTHONDONTWRITEBYTECODE': '1'}
+        for name, value in EARLIER.items():
+            self.set(name, value)
+
+    def set(self, name, value):
+        os.makedirs(os.path.dirname(f'{self.store}/{name}'), exist_ok=True)
+        with open(f'{self.store}/{name}', 'w') as file:
+            file.write(value)
+
+    def get(self, name):
+        try:
+            return read(f'{self.store}/{name}')
+        except FileNotFoundError:
+            return None
+
+    def run_script(self, *words, tools=f'{ROOT}/tools'):
+        done = subprocess.run(['sh', f'{tools}/{words[0]}', *words[1:]], env=self.env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done
+
+    def settings(self):
+        return {name: self.get(name) for name in EARLIER}
+
+    def test_restore_brings_everything_back(self):
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), DARK)
+        self.assertEqual(self.get('gsettings/color-scheme'), 'prefer-dark')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+        left = [os.path.join(folder, file) for folder, _, files in os.walk(self.home) for file in files if not folder.startswith(self.store)]
+        self.assertEqual(left, [])
+
+    def test_settings_that_do_not_exist_yet(self):
+        for name in EARLIER:
+            os.remove(f'{self.store}/{name}')
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(self.get('xfwm4/general/title_alignment'), 'left')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), dict.fromkeys(EARLIER))
+
+    def test_a_change_of_only_the_gtk_theme_does_not_lose_the_earlier_icons(self):
+        self.run_script('apply.sh', DARK)
+        self.set('xsettings/Net/ThemeName', 'Adwaita')
+        self.run_script('apply.sh', LIGHT)
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), {**EARLIER, 'xsettings/Net/ThemeName': 'Adwaita'})
+
+    def test_files_of_the_user_stay(self):
+        own = f'{self.home}/.config/gtk-4.0/gtk.css'
+        os.makedirs(os.path.dirname(own))
+        with open(own, 'w') as file:
+            file.write('/* mine */\n')
+        self.run_script('apply.sh', DARK)
+        self.run_script('restore.sh')
+        self.assertEqual(read(own), '/* mine */\n')
+
+    def test_only_the_theme_in_use_is_kept(self):
+        self.run_script('apply.sh', DARK)
+        self.run_script('apply.sh', LIGHT)
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [LIGHT])
+        self.assertEqual(os.listdir(f'{self.home}/.local/share/icons'), [f'{LIGHT}-Icons'])
+
+    def test_update_does_nothing_without_a_theme_of_ours(self):
+        self.run_script('apply.sh', '--update')
+        self.assertFalse(os.path.exists(self.helper))
+        self.assertEqual(self.settings(), EARLIER)
+
+    def test_update_renews_an_older_version_once(self):
+        self.run_script('apply.sh', '--logos', 'color', DARK)
+        version = re.search(r'^version=(.+)$', read(f'{ROOT}/tools/apply.sh'), re.M)[1]
+        os.remove(f'{self.helper}/version')  # as after 0.2.1
+        shutil.rmtree(f'{self.home}/.themes/{DARK}/gtk-3.0')
+        with open(f'{self.helper}/apply.sh', 'a') as file:
+            file.write('# older\n')
+        self.run_script('apply.sh', '--update')
+        self.assertTrue(os.path.exists(f'{self.home}/.themes/{DARK}/gtk-3.0/gtk.css'))
+        self.assertEqual(read(f'{self.helper}/version').strip(), version)
+        self.assertEqual(read(f'{self.helper}/logos').strip(), 'color')
+        self.assertNotIn('# older', read(f'{self.helper}/apply.sh'))
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), DARK)
+        self.assertEqual(self.run_script('apply.sh', '--update').stdout, '')
+
+    def test_update_leaves_another_theme_and_a_newer_copy_alone(self):
+        self.run_script('apply.sh', DARK)
+        with open(f'{self.helper}/version', 'w') as file:
+            file.write('99.0\n')
+        self.assertEqual(self.run_script('apply.sh', '--update').stdout, '')
+        self.assertEqual(read(f'{self.helper}/version'), '99.0\n')
+        os.remove(f'{self.helper}/version')
+        self.set('xsettings/Net/ThemeName', 'Adwaita')
+        self.run_script('apply.sh', '--update')
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), 'Adwaita')
+        self.assertTrue(os.path.exists(f'{self.helper}/version'))
+
+    def test_qt_choice_stays(self):
+        kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'
+        self.run_script('apply.sh', DARK)
+        self.assertIn(f'theme={DARK}', read(kvantum))
+        self.run_script('apply.sh', '--qt', 'system', DARK)
+        self.run_script('apply.sh', DARK)
+        self.assertFalse(os.path.exists(kvantum))
+        self.assertFalse(os.path.exists(f'{self.home}/.xsessionrc'))
+
+
+if __name__ == '__main__':
+    unittest.main()

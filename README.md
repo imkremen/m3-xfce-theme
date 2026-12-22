@@ -63,6 +63,7 @@ npm run build -- --seed "#6750A4" --mode dark --name M3-Violet-Dark
 | Command | What it does |
 |---|---|
 | `npm test` | tests of the generator |
+| `npm run test:python` | tests of `apply.sh`, `restore.sh`, the schedule and the window, in a temporary home folder |
 | `npm run bundle` | the generator as one file for `apply.sh`, and the colour table for the window |
 | `npm run typecheck` | type check |
 | `npm run design-system` | design system files in `dist/design-system/project` |

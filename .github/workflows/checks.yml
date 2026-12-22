@@ -1,0 +1,25 @@
+name: checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gir1.2-gtk-3.0 python3-cairo python3-gi python3-gi-cairo shellcheck xvfb
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: shellcheck --severity=error tools/*.sh packaging/m3-xfce-theme
+      - run: npm test
+      # The system's Python has GTK; setup-python would not.
+      - run: xvfb-run -a /usr/bin/python3 -m unittest discover -s test -v
+      - run: python3 packaging/build_deb.py

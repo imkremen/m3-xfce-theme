@@ -15,7 +15,8 @@
    - перевірка `.deb` у VM із Xubuntu 26.04, зокрема малювання SVG через нову gdk-pixbuf 2.44; список змін.
 2. Захист від помилок:
    - порівняння знімків з еталоном: Xvfb, вікна з усіма віджетами GTK 2, GTK 3 і Qt (Kvantum), темна й світла тема, сталі шрифти й годинник. Знімки нікуди не вивантажувати. Зразок: `test/test.sh` в oomox-gtk-theme;
-   - перевірки на GitHub (типи, lint, тести); тести для коду на Python (`settings.py`, `day_night.py`, `fill-icons.py`).
+   - готово: `test/test_*.py` (`npm run test:python`): `apply.sh` і `restore.sh` у порожній домашній теці з підставними командами Xfce, розклад, вікно; `.github/workflows/checks.yml` ще не запускався на GitHub;
+   - тести для `fill-icons.py` окремо від `apply.sh`, з малим зразком Papirus.
 3. Стиль як дані (будова для кроків 3–6: `docs/ARCHITECTURE.md`):
    - файл теми (JSON) з усіма налаштуваннями замість довгої назви, яку зараз розбирають у чотирьох місцях (`wheel.ts`, `settings.py`, `apply.sh`, `day_night.py`); старі назви читати далі;
    - стиль описує палітру, розміри, форми, стани й малюнки позначок. Зараз Material вшито в ролі `palette.ts`, `tokens.ts`, `components.ts` і в числа в px у `gtk3.ts`, `gtk4.ts`, `css.ts`;

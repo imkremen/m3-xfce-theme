@@ -1,0 +1,27 @@
+#!/bin/sh
+# Stand-in for the tests: every property is a file in $STORE.
+new= value= has= reset= list=
+while [ $# -gt 0 ]; do
+  case $1 in
+    -c) channel=$2; shift ;;
+    -p) property=$2; shift ;;
+    -t) shift ;;
+    -s) value=$2 has=1; shift ;;
+    -n) new=1 ;;
+    -r) reset=1 ;;
+    -l) list=1 ;;
+    *) echo "xfconf-query of the tests does not know $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+file=$STORE/$channel$property
+if [ -n "$list" ]; then (cd "$STORE/$channel" 2>/dev/null && find . -type f | sed 's/^\.//')
+elif [ -n "$reset" ]; then rm -f "$file"
+elif [ -n "$has" ]; then
+  # Like the real one: without -n a new property is an error.
+  [ -f "$file" ] || [ -n "$new" ] || { echo "Property \"$property\" does not exist on channel \"$channel\"" >&2; exit 1; }
+  mkdir -p "$(dirname "$file")"
+  printf %s "$value" > "$file"
+elif [ -f "$file" ]; then cat "$file"; echo
+else echo "Property \"$property\" does not exist on channel \"$channel\"" >&2; exit 1
+fi
