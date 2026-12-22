@@ -445,6 +445,9 @@ test('the Kvantum theme draws every part it names, and draws it once', () => {
     const config = String(files[`Kvantum/${theme.name}.kvconfig`]);
     const drawing = String(files[`Kvantum/${theme.name}.svg`]);
     assert.doesNotMatch(config + drawing, /undefined|NaN|null|\[object/);
+    const color = (key: string): string => new RegExp(`^${key.replaceAll('.', '\\.')}=(#\\w{6})`, 'm').exec(config)![1]!;
+    // MX Tools write labels in the selection colour, also in a window without focus.
+    for (const group of ['', 'inactive.']) assert.ok(contrast(color(`${group}highlight.color`), color('window.color')) >= 3, `${mode} ${group}highlight`);
     const ids = [...drawing.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]!);
     assert.equal(new Set(ids).size, ids.length, 'an id is used twice');
     // Kvantum takes a part that is missing from its own default theme, which has other colours. That one has no `nothing` either.

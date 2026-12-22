@@ -86,9 +86,10 @@ export function kvantumFiles(theme: Theme): Files {
   const chosen = sharedSelection(theme);
   /**
    * Cells of one row touch, so they have square corners, as in GTK 3. Programs that draw the text of a cell themselves
-   * take it from the common colours, so a selected cell has the common selection too.
+   * take it from the common colours, so a selected cell has the common selection too,
+   * also in a window without focus: MX Tools write labels in this colour, and grey ones would be hard to see.
    */
-  const row: Part = { ...part.cell, radius: 0, pressed: chosen, selected: { rest: chosen, hover: {}, pressed: {} } };
+  const row: Part = { ...part.cell, radius: 0, pressed: chosen, selected: { rest: chosen, hover: {}, pressed: {} }, inactive: { rest: chosen, hover: {}, pressed: {} } };
   const line = (radius: number): Shape => ({ radius, rings: [[c.line, 1]] });
 
   /** One element in the states of Kvantum: focused is under the pointer, toggled is switched on or selected. */
@@ -276,8 +277,8 @@ export function kvantumFiles(theme: Theme): Files {
     'mid.color': c.line,
     'dark.color': c.outline,
     'highlight.color': String(chosen.bg),
-    'inactive.highlight.color': String(part.cell.inactive!.rest.bg),
-    'inactive.highlight.text.color': part.cell.inactive!.rest.fg,
+    'inactive.highlight.color': String(chosen.bg),
+    'inactive.highlight.text.color': chosen.fg,
     'text.color': c.text,
     'window.text.color': c.text,
     'button.text.color': c.text,
