@@ -334,7 +334,7 @@ def in_use():
     """Folders of the current icon theme and of its light or dark half, when they are ours."""
     asked = subprocess.run(['xfconf-query', '-c', 'xsettings', '-p', '/Net/IconThemeName'], capture_output=True, text=True)
     name = asked.stdout.strip()
-    pair = {name, re.sub(r'^(M3-\w+-)(Dark|Light)', lambda found: found[1] + {'Dark': 'Light', 'Light': 'Dark'}[found[2]], name)}
+    pair = {name, re.sub(r'-(Dark|Light)(?=-)', lambda found: {'Dark': '-Light', 'Light': '-Dark'}[found[1]], name, count=1)}
     roots = [os.path.expanduser(f'~/.local/share/icons/{one}') for one in sorted(pair) if one and '/' not in one]
     return [root for root in roots if os.path.isfile(f'{root}/fill.json')]
 

@@ -16,6 +16,8 @@ import subprocess
 import sys
 import time
 
+import theme_file
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 CHOICE = os.path.expanduser('~/.local/share/onecoat/schedule')
 ZONES = '/usr/share/zoneinfo'
@@ -112,10 +114,14 @@ def target():
     mode = wanted(read(CHOICE).strip())
     name = subprocess.run(['xfconf-query', '-c', 'xsettings', '-p', '/Net/ThemeName'], capture_output=True, text=True).stdout.strip()
     # A theme that is not one of the pair was chosen by the user somewhere else, so leave it alone.
-    if not mode or not re.match(r'M3-\w+-(Dark|Light)\b', name):
+    try:
+        choice = theme_file.load(name)
+    except (OSError, ValueError):
+        choice = None
+    if not mode or not choice or choice.get('mode') == mode:
         return ''
-    other = re.sub(r'^(M3-\w+-)(Dark|Light)', lambda found: found[1] + mode.title(), name)
-    return other if other != name and os.path.isdir(os.path.expanduser(f'~/.themes/{other}')) else ''
+    other = theme_file.other_mode(name)
+    return other if other != name and os.path.isdir(f'{theme_file.THEMES}/{other}') else ''
 
 
 def watch():

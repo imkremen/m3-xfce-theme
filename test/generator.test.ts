@@ -2,19 +2,22 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { iconFiles } from '../src/icons.ts';
-import { bundle } from '../src/bundle.ts';
-import { folders as foldersOf, generate, ownFolder, themeOf } from '../src/generate.ts';
-import '../src/node.ts';
-import { parseName, themeName, wheel } from '../src/wheel.ts';
-import { compare, readMockPalettes } from '../src/compare.ts';
-import { checkContrast, contrast, overlay } from '../src/contrast.ts';
-import { contrastNames, createPalette, tints, variantNames } from '../src/palette.ts';
-import { colors, sharedSelection, unfocusedSelection } from '../src/components.ts';
-import { densities, tokens } from '../src/tokens.ts';
+import { contrast, minimum, overlay } from '../src/core/colour.ts';
+import { sharedSelection, unfocusedSelection } from '../src/core/design.ts';
+import { folders as foldersOf, themeOf } from '../src/generate.ts';
+import { bundle } from '../src/hosts/bundle.ts';
+import { compare, readMockPalettes } from '../src/styles/material/compare.ts';
+import { contrastNames, createPalette, tints, variantNames } from '../src/styles/material/palette.ts';
+import { checkContrast } from '../src/styles/material/states.ts';
+import { densities, tokens } from '../src/styles/material/tokens.ts';
+import { styles } from '../src/styles/index.ts';
+import { wheel } from '../src/styles/wheel.ts';
+import { ownFolder } from '../src/targets/icon-folder.ts';
+import { iconFiles } from '../src/targets/icons.ts';
+import { generate } from './made.ts';
 
 const variants = ['#6750A4', '#3A6A20', '#36618E'].flatMap((seed) =>
-  (['dark', 'light'] as const).map((mode) => ({ seed, mode, ...generate({ seed, mode }) })),
+  (['dark', 'light'] as const).map((mode) => ({ seed, mode, ...generate({ seed, mode }), palette: createPalette(seed, mode) })),
 );
 
 function pngInfo(data: string | Uint8Array): { width: number; height: number } {
@@ -60,8 +63,9 @@ test('invalid input is rejected', () => {
 
 test('vibrant changes the palette and the default name', () => {
   const vibrant = generate({ seed: '#6750A4', mode: 'light', variant: 'vibrant' });
-  assert.equal(vibrant.theme.name, 'M3-Violet-Light-Vibrant');
-  assert.notEqual(vibrant.theme.palette.p, createPalette('#6750A4', 'light').p);
+  assert.match(vibrant.theme.name, /^Violet-Light-[0-9a-f]{6}$/);
+  assert.notEqual(vibrant.theme.surfaces.accent, createPalette('#6750A4', 'light').p);
+  assert.notEqual(vibrant.theme.name, generate({ seed: '#6750A4', mode: 'light' }).theme.name);
 });
 
 test('the mockup palettes are read and compared', () => {
@@ -114,12 +118,12 @@ test('the icon theme declares every folder and falls back to Papirus', () => {
       if (file.endsWith('.png')) assert.equal(pngInfo(data).width, Number(file.split('/')[1]), file);
     }
     // Folders are graphics on the file list and on the window background: 3:1.
-    for (const under of [theme.palette.bg, theme.palette.low]) assert.ok(contrast(theme.palette.p, under) >= 3);
+    for (const under of [theme.surfaces.base, theme.surfaces.window]) assert.ok(contrast(theme.surfaces.accent, under) >= 3);
   }
 });
 
 test('settings icons are outlines when small and tiles when large', () => {
-  for (const { icons, theme: { palette: c } } of variants) {
+  for (const { icons, palette: c } of variants) {
     const names = (dir: string) => Object.keys(icons).filter((f) => f.startsWith(`${dir}/`)).map((f) => f.slice(dir.length)).sort();
     assert.deepEqual(names('small/apps'), names('scalable/apps'));
     for (const name of ['multimedia-volume-control', 'blueman', 'xfce4-clipman-plugin', 'org.xfce.settings.display', 'help-browser']) {
@@ -153,13 +157,13 @@ test('the picom frame has opaque square corners and the same files', () => {
 test('GTK 2 and libadwaita files carry the palette', () => {
   for (const { files, theme } of variants) {
     const rc = files['gtk-2.0/gtkrc'] as string;
-    assert.ok(rc.includes(`bg_color:${theme.palette.low}`));
+    assert.ok(rc.includes(`bg_color:${theme.surfaces.window}`));
     assert.doesNotMatch(rc, /undefined|NaN/);
     // MX Tools writes text in the selection colour, on the window and on cards.
     const chosen = sharedSelection(theme);
-    for (const bg of [theme.palette.low, theme.palette.con, chosen.fg]) assert.ok(contrast(chosen.bg as string, bg) >= 4.5, theme.name);
+    for (const bg of [theme.surfaces.window, theme.surfaces.raised, chosen.fg]) assert.ok(contrast(chosen.bg as string, bg) >= 4.5, theme.name);
     // MX Conky and MX Network Assistant put plain text and icons on it.
-    assert.ok(contrast(chosen.bg as string, theme.palette.on) >= 2.4, theme.name);
+    assert.ok(contrast(chosen.bg as string, theme.surfaces.text) >= 2.4, theme.name);
     for (const state of ['SELECTED', 'ACTIVE']) assert.ok(rc.includes(`base[${state}] = "${chosen.bg}"`));
     const defined = new Set([...rc.matchAll(/^style "(\w+)"/gm)].map((m) => m[1]));
     for (const [, used] of rc.matchAll(/^(?:class|widget|widget_class) "[^"]+" style "(\w+)"/gm)) assert.ok(defined.has(used!), used);
@@ -169,8 +173,7 @@ test('GTK 2 and libadwaita files carry the palette', () => {
 });
 
 test('Qt has one background for lists, text areas and fields', () => {
-  for (const { files, theme } of variants) {
-    const c = theme.palette;
+  for (const { files, theme, palette: c } of variants) {
     const rc = String(files['gtk-2.0/gtkrc']);
     const [style] = /style "qt" \{[\s\S]*?\n\}/.exec(rc)!;
     // Qt fills an empty list with the colour of a field, and every row with the colour of a list.
@@ -183,12 +186,12 @@ test('Qt has one background for lists, text areas and fields', () => {
     // The ring goes around a focused button, not inside it as a second outline.
     assert.match(rc, /style "qtbutton" \{\s+GtkWidget::interior-focus = 0/);
     // Lines between groups of a menu are drawn with this colour.
-    assert.ok(rc.includes(`style "separator" {\n  bg[NORMAL] = "${colors(theme).line}"`));
+    assert.ok(rc.includes(`style "separator" {\n  bg[NORMAL] = "${theme.surfaces.line}"`));
   }
 });
 
 test('calendars mark the chosen day, and icons of filled buttons take their text colour', () => {
-  for (const { files, theme: { palette: c } } of variants) {
+  for (const { files, palette: c } of variants) {
     for (const [version, day] of [['gtk-3.0', 'calendar:selected'], ['gtk-4.0', 'label.day-number:selected']] as const) {
       const css = String(files[`${version}/gtk.css`]);
       assert.match(css, new RegExp(`${day.replace('.', '\\.')} \\{[^}]*background-color: ${c.sc}`), version);
@@ -199,7 +202,7 @@ test('calendars mark the chosen day, and icons of filled buttons take their text
 
 test('checkboxes in lists keep their own background', () => {
   // They have the class of a cell, so a rule for `.view` with one more class would win over `check:checked`.
-  for (const { files, theme: { palette: c } } of variants) {
+  for (const { files, palette: c } of variants) {
     // Catfish makes the background colour of every cell in its side bar transparent.
     assert.match(String(files['gtk-3.0/gtk.css']), new RegExp(`\\.sidebar check\\.view:checked[^{]*\\{ background-image: linear-gradient\\(${c.p}`));
     for (const version of ['gtk-3.0', 'gtk-4.0']) {
@@ -209,12 +212,12 @@ test('checkboxes in lists keep their own background', () => {
 });
 
 test('success, warning and error can be told apart', () => {
-  for (const { theme: { palette: c }, mode } of variants) {
+  for (const { palette: c, mode } of variants) {
     assert.equal(new Set([c.ok, c.wr, c.err]).size, 3);
     assert.ok(contrast(c.wr, c.err) >= 1.2, `${c.wr} ${c.err} ${mode}`);
   }
   // Fixed hues: the same in every theme of one mode.
-  assert.equal(new Set(variants.filter((v) => v.mode === 'dark').map((v) => v.theme.palette.wr)).size, 1);
+  assert.equal(new Set(variants.filter((v) => v.mode === 'dark').map((v) => v.theme.surfaces.warning)).size, 1);
 });
 
 test('high contrast reaches 7:1 in every state and outlines controls', () => {
@@ -225,7 +228,7 @@ test('high contrast reaches 7:1 in every state and outlines controls', () => {
         for (const row of checkContrast(palette, 7).rows) {
           assert.ok(Math.min(row.rest, row.hover, row.pressed) >= 7, `${seed} ${mode} ${variant} ${row.kind}`);
         }
-        assert.ok(contrast(palette.on, unfocusedSelection(palette, 'high')) >= 7, 'selection in unfocused windows');
+        assert.ok(contrast(palette.on, unfocusedSelection(themeOf({ seed, mode, variant, contrast: 'high' }).theme)) >= 7, 'selection in unfocused windows');
         assert.ok(contrast(palette.on, palette.sc) >= 7, 'icons in the text colour on buttons and selected rows');
         assert.ok(contrast(palette.p, palette.sc) >= 3, 'active window indicator');
         for (const under of ['lowest', 'bg', 'low', 'con', 'high', 'hst'] as const) assert.ok(contrast(palette.out, palette[under]) >= 4.5, `${seed} ${mode} ${under}`);
@@ -233,12 +236,12 @@ test('high contrast reaches 7:1 in every state and outlines controls', () => {
     }
   }
   const { theme, files } = generate({ seed: '#6750A4', mode: 'dark', contrast: 'high' });
-  assert.equal(theme.name, 'M3-Violet-Dark-Contrast');
+  assert.match(theme.origin, /high contrast/);
   for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /Високий контраст \*\//);
 });
 
 test('selection turns grey in unfocused windows, headings and motion are set', () => {
-  for (const { files, theme: { palette: c } } of variants) {
+  for (const { files, theme, palette: c } of variants) {
     assert.notEqual(c.hst, c.sc);
     assert.ok(contrast(c.on, c.hst) >= 4.5 && contrast(c.ov, c.hst) >= 4.5);
     const [three, four] = ['gtk-3.0', 'gtk-4.0'].map((v) => files[`${v}/gtk.css`] as string) as [string, string];
@@ -248,7 +251,7 @@ test('selection turns grey in unfocused windows, headings and motion are set', (
       assert.match(css, /transition: background-color 83ms/);
     }
     // Programs write plain text on this one, at full opacity or, in Thunar, at half.
-    assert.ok(contrast(c.on, unfocusedSelection(c, 'standard')) >= 4.5);
+    assert.ok(contrast(c.on, unfocusedSelection(theme)) >= 4.5);
     // Thunar multiplies its icon by background-color, so that stays white.
     assert.ok(three.includes(`.sidebar .view:not(check):not(radio):selected:backdrop { background-color: #FFFFFF; background-image: linear-gradient(${c.hst}, ${c.hst}); }`));
     for (const name of Object.keys(tokens.headings)) assert.match(four, new RegExp(`^\\.${name} \\{ font-size: \\d+%`, 'm'));
@@ -272,12 +275,11 @@ test('HiDPI frames are the same images at twice the size', () => {
 
 test('every toolkit takes colours, states and sizes from one place', () => {
   const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-  for (const file of ['css', 'gtk2', 'gtk3', 'gtk4', 'images', 'kvantum']) {
-    const source = read(`src/${file}.ts`);
+  for (const file of ['css', 'gtk2', 'gtk3', 'gtk3-programs', 'gtk3-xfce', 'gtk4', 'images', 'kvantum', 'xfwm4']) {
+    const source = read(`src/targets/${file}.ts`);
     assert.ok(!/\boverlay\(/.test(source), `${file}.ts mixes its own colours`);
-    assert.ok(!/\bt\.(hover|pressed)\b/.test(source), `${file}.ts skips the contrast check of states`);
-    const roles = [...source.matchAll(/palette\.(\w+)/g)].map((m) => m[1]).filter((role) => role !== 't');
-    assert.deepEqual(roles, [], `${file}.ts takes palette roles past components.ts`);
+    // Only over a ground that is not known.
+    for (const line of source.split('\n').filter((one) => /\bt\.(hover|pressed)\b/.test(one))) assert.match(line, /currentColor/, `${file}.ts skips the contrast check of states`);
   }
   assert.match(read('tools/picom.conf'), new RegExp(`corner-radius = ${tokens.windowRadius};`));
 });
@@ -288,7 +290,7 @@ test('empty checkboxes of GTK 2 and Qt programs stay visible', () => {
     const [style] = /style "check" \{[\s\S]*?\n\}/.exec(rc)!;
     const box = /bg\[NORMAL\] = "(#\w+)"/.exec(style)![1]!;
     // In the light theme murrine darkens this colour for the outline.
-    if (mode === 'dark') assert.ok(contrast(createPalette(seed, mode, 'tonal').low, box) >= tokens.outlineContrast);
+    if (mode === 'dark') assert.ok(contrast(createPalette(seed, mode, 'tonal').low, box) >= minimum.outline);
     else assert.match(style, /contrast = 1\.0/);
   }
 });
@@ -336,10 +338,10 @@ test('outlines of programs take their look from the theme', () => {
   for (const { theme, icons } of variants) {
     const { line, outlines } = JSON.parse(String(icons['fill.json'])) as { line: string; outlines: Record<string, string> };
     for (const [name, drawing] of Object.entries(outlines)) {
-      assert.ok(drawing.includes(`stroke="${theme.palette.on}"`), name);
+      assert.ok(drawing.includes(`stroke="${theme.surfaces.text}"`), name);
       assert.ok(!(name in drawings) && !(name in names), `${name} is drawn twice`);
     }
-    assert.ok(line.includes(`stroke="${theme.palette.on}"`) && line.includes('%s'));
+    assert.ok(line.includes(`stroke="${theme.surfaces.text}"`) && line.includes('%s'));
     // Large logos in one colour look like our own tiles.
     const { mono } = JSON.parse(String(icons['fill.json'])) as { mono: { line: string; logo: string; outlines: Record<string, string> } };
     const [, ground, mark] = /<rect[^>]* fill="(#\w+)".* stroke="(#\w+)"/s.exec(String(icons['scalable/apps/system-software-install.svg']))!;
@@ -359,14 +361,12 @@ test('spinners turn while something runs and are hidden otherwise', () => {
   }
 });
 
-test('every colour of the wheel is readable in every style and tint, and its name leads back to it', () => {
+test('every colour of the wheel is readable in every style and tint', () => {
   assert.equal(new Set(wheel.map((colour) => colour.name)).size, 24);
-  for (const { seed } of wheel) for (const mode of ['dark', 'light'] as const) for (const variant of variantNames) for (const level of contrastNames) for (const tint of tints) {
-    const choice = { seed, mode, variant, contrast: level, tint };
-    for (const density of densities) assert.deepEqual(parseName(themeName({ ...choice, density })), { ...choice, density });
-    themeOf(choice); // throws when a pair of colours is hard to read
+  for (const { seed, name } of wheel) for (const mode of ['dark', 'light'] as const) for (const variant of variantNames) for (const contrastName of contrastNames) for (const tint of tints) {
+    // It throws when a pair of colours is hard to read.
+    assert.ok(themeOf({ seed, mode, variant, contrast: contrastName, tint }).theme.name.startsWith(`${name}-`));
   }
-  for (const wrong of ['M3-Violet', 'M3-Nothing-Dark', 'M3-Violet-Dark-Tint7', '../x']) assert.throws(() => parseName(wrong));
 });
 
 test('the comfortable density has controls of 32 px in every toolkit, but leaves the panel as it is', () => {
@@ -419,7 +419,7 @@ test('the button that opens the log out window shows power, the one inside it a 
 test('only messages have a ground of their own: settings dialogs embed parts in the window colour', () => {
   for (const { files, theme } of variants) {
     for (const file of ['gtk-3.0/gtk.css', 'gtk-4.0/gtk.css']) {
-      const rules = [...String(files[file]).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , body]) => body!.includes(`background-color: ${theme.palette.high};`));
+      const rules = [...String(files[file]).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , body]) => body!.includes(`background-color: ${theme.surfaces.dialog};`));
       const dialogs = rules.flatMap(([, selector]) => selector!.replace(/\/\*.*?\*\//gs, '').split(',').map((one) => one.trim())).filter((one) => /dialog/.test(one));
       // xfwm4 draws the frame of GTK 3 messages in the window colour, so another ground would look like a second frame.
       if (file.includes('gtk-3.0')) assert.deepEqual(dialogs.filter((one) => one !== '.dialog-action-area'), []);
@@ -460,11 +460,12 @@ test('the Kvantum theme draws every part it names, and draws it once', () => {
 });
 
 test('a target writes only its own files', () => {
-  const { theme } = themeOf({ seed: '#36618E', mode: 'dark' });
-  const only = foldersOf(theme, { targets: ['kvantum'] });
+  const made = themeOf({ seed: '#36618E', mode: 'dark' });
+  const { theme } = made;
+  const only = foldersOf(made, ['kvantum']);
   assert.deepEqual(Object.keys(only), [theme.name]);
-  assert.deepEqual(Object.keys(only[theme.name]!).sort(), [`Kvantum/${theme.name}.kvconfig`, `Kvantum/${theme.name}.svg`, 'index.theme'].sort());
-  assert.ok(!Object.keys(foldersOf(theme, { targets: ['gtk'] })[theme.name]!).some((path) => /^(Kvantum|xfwm4)/.test(path)));
+  assert.deepEqual(Object.keys(only[theme.name]!).sort(), [`Kvantum/${theme.name}.kvconfig`, `Kvantum/${theme.name}.svg`, 'index.theme', 'theme.json'].sort());
+  assert.ok(!Object.keys(foldersOf(made, ['gtk'])[theme.name]!).some((path) => /^(Kvantum|xfwm4)/.test(path)));
 });
 
 test('the line for Kvantum never stops a login, with Kvantum or without it', () => {
@@ -492,8 +493,12 @@ test('every language has every text of the program', () => {
   const window = read('tools/settings.py');
   const texts = new Set<string>(wheel.map((colour) => colour.name));
   for (const [, text] of window.matchAll(/\btr\('([^']+)'\)/g)) texts.add(text!);
+  for (const { options } of styles) for (const option of options) {
+    texts.add(option.title);
+    if (option.type === 'choice') for (const { title } of option.values) texts.add(title);
+  }
   // Tables of choices, whose texts go through tr() later.
-  for (const [, row] of window.matchAll(/^(?:MODES|VARIANTS|DENSITIES|TINTS) = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
+  for (const [, row] of window.matchAll(/^MODES = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, row] of window.matchAll(/, \{('[a-z]+': '[^}]+)\}, /g)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
   for (const [, text] of read('packaging/onecoat-settings.desktop').matchAll(/^Comment=(.+)$/gm)) texts.add(text!);

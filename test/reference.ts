@@ -5,9 +5,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import '../src/node.ts';
-import { frameNames, generate, type Options } from '../src/generate.ts';
-import { iconFiles } from '../src/icons.ts';
+import type { Options } from '../src/generate.ts';
+import { iconFiles } from '../src/targets/icons.ts';
+import { generate } from './made.ts';
 
 const themes: Record<string, Options> = {
   dark: { seed: '#6750A4', mode: 'dark' },
@@ -34,9 +34,10 @@ export function fingerprints(): Record<string, Record<string, string>> {
   return Object.fromEntries(Object.entries(themes).map(([label, options]) => {
     const { theme, files, icons, frames } = generate(options);
     const parts: Record<string, Files> = { icons, 'icons sharp': iconFiles(theme, 'sharp') };
-    for (const suffix of frameNames) parts[`frames ${suffix}`] = frames[suffix]!;
+    for (const [suffix, all] of Object.entries(frames)) parts[`frames ${suffix}`] = all;
     // Pictures of a folder together, texts one by one: a difference should say where to look.
     for (const [file, data] of Object.entries(files)) {
+      if (file === 'theme.json') continue;
       if (typeof data === 'string') parts[file] = { [file]: data };
       else (parts[file.slice(0, file.lastIndexOf('/'))] ??= {})[file] = data;
     }

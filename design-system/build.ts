@@ -2,13 +2,13 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkContrast, contrast } from '../src/contrast.ts';
-import '../src/node.ts';
-import type { Theme } from '../src/components.ts';
-import { iconFiles } from '../src/icons.ts';
-import { createPalette, roleNames, statusNames, type Contrast, type Mode, type Role, type Variant } from '../src/palette.ts';
-import { parts } from '../src/components.ts';
-import { tokens as t } from '../src/tokens.ts';
+import { contrast } from '../src/core/colour.ts';
+import type { Mode } from '../src/core/design.ts';
+import '../src/hosts/node.ts';
+import { colouring, describe, parts, type Material as Theme } from '../src/styles/material/index.ts';
+import { iconFiles } from '../src/targets/icons.ts';
+import { roleNames, statusNames, type Contrast, type Role, type Variant } from '../src/styles/material/palette.ts';
+import { tokens as t } from '../src/styles/material/tokens.ts';
 import { components, cover } from './components.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -20,10 +20,8 @@ const write = (path: string, data: string): void => {
 const json = (value: unknown): string => `${JSON.stringify(value, null, 1)}\n`;
 
 const seeds = [['violet', 'Фіолетова', '#6750A4'], ['green', 'Зелена', '#3A6A20'], ['blue', 'Синя', '#36618E']] as const;
-const makeTheme = (seed: string, mode: Mode, variant: Variant, level: Contrast, name: string): Theme => {
-  const palette = createPalette(seed, mode, variant, level);
-  return { name, seed, mode, variant, contrast: level, palette, states: checkContrast(palette, level === 'high' ? t.textContrastHigh : t.textContrast).states };
-};
+const makeTheme = (seed: string, mode: Mode, variant: Variant, level: Contrast): Theme =>
+  colouring({ seed, mode, variant, contrast: level, tint: 1, density: 'compact' }).material;
 const all = (['tonal', 'vibrant'] as const).flatMap((variant) =>
   seeds.flatMap(([id, title, seed]) =>
     (['dark', 'light'] as const).map((mode) => {
@@ -31,7 +29,7 @@ const all = (['tonal', 'vibrant'] as const).flatMap((variant) =>
       return {
         id: `${id}-${mode}${extra ? '-vibrant' : ''}`,
         name: `${title}, ${mode === 'dark' ? 'темна' : 'світла'}${extra ? ', Vibrant' : ''}`,
-        theme: makeTheme(seed, mode, variant, 'standard', id),
+        theme: makeTheme(seed, mode, variant, 'standard'),
       };
     }),
   ),
@@ -40,7 +38,7 @@ const all = (['tonal', 'vibrant'] as const).flatMap((variant) =>
 const contrasts = (['dark', 'light'] as const).map((mode) => ({
   id: `violet-${mode}-contrast`,
   name: `Фіолетова, ${mode === 'dark' ? 'темна' : 'світла'}, високий контраст`,
-  theme: makeTheme(seeds[0][2], mode, 'tonal', 'high', 'violet'),
+  theme: makeTheme(seeds[0][2], mode, 'tonal', 'high'),
 }));
 const shown = [...all.slice(0, 6), ...contrasts];
 const rest = all.slice(6);
@@ -171,7 +169,7 @@ for (const { id, theme: { palette: c } } of [...all, ...contrasts]) {
 
 // Icons: one entry per drawing, with every name it is installed under.
 const main = shown[0]!.theme;
-const files = iconFiles(main);
+const files = iconFiles({ ...describe(main), name: 'M3' });
 interface Icon { name: string; aliases: string[]; svg: string }
 const icons: Record<string, Icon[]> = {};
 for (const [folder, group] of [['small/places', 'places'], ['scalable/places', 'folders'], ['scalable/status', 'status'], ['scalable/actions', 'actions'], ['small/apps', 'apps'], ['small/mimetypes', 'files']] as const) {

@@ -1,4 +1,5 @@
 """apply.sh and restore.sh in an empty home folder. The commands of the desktop are the stand-ins in test/bin."""
+import json
 import os
 import re
 import shutil
@@ -25,11 +26,15 @@ class Scripts(unittest.TestCase):
         cls.built = tempfile.mkdtemp()
         cls.addClassCleanup(shutil.rmtree, cls.built)
         # Makes the same folders as gjs does on the user's computer.
-        script = ("import './src/node.ts'; import { folders, themeOf } from './src/generate.ts'; import { parseName } from './src/wheel.ts';"
+        script = ("import './src/hosts/node.ts'; import { folders, make } from './src/generate.ts';"
                   "import { mkdirSync, writeFileSync } from 'node:fs'; import { dirname } from 'node:path';"
-                  "for (const name of process.argv.slice(2)) for (const [folder, files] of Object.entries(folders(themeOf({ ...parseName(name), name }).theme)))"
-                  " for (const [file, data] of Object.entries(files)) { const path = `${process.argv[1]}/${folder}/${file}`; mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); }")
-        subprocess.run(['node', '--import', 'tsx', '--input-type=module', '-e', script, cls.built, DARK, LIGHT], cwd=ROOT, check=True)
+                  "for (const style of ['material', 'pearl']) for (const mode of ['dark', 'light']) {"
+                  " const made = make({ style, options: {} }, mode); const root = `${process.argv[1]}/${style}-${mode}`;"
+                  " for (const [folder, files] of Object.entries(folders(made))) for (const [file, data] of Object.entries(files)) {"
+                  " const path = `${root}/${folder}/${file}`; mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, data); }"
+                  " writeFileSync(`${root}.name`, `${made.theme.name}\\n`); }")
+        subprocess.run(['node', '--import', 'tsx', '--input-type=module', '-e', script, cls.built], cwd=ROOT, check=True)
+        cls.dark, cls.light, cls.pearl = (read(f'{cls.built}/{name}.name').strip() for name in ('material-dark', 'material-light', 'pearl-dark'))
 
     def setUp(self):
         self.home = tempfile.mkdtemp()
@@ -61,7 +66,7 @@ class Scripts(unittest.TestCase):
 
     def test_restore_brings_everything_back(self):
         self.run_script('apply.sh', DARK)
-        self.assertEqual(self.get('xsettings/Net/ThemeName'), DARK)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.dark)
         self.assertEqual(self.get('gsettings/color-scheme'), 'prefer-dark')
         self.run_script('restore.sh')
         self.assertEqual(self.settings(), EARLIER)
@@ -110,8 +115,8 @@ class Scripts(unittest.TestCase):
     def test_only_the_theme_in_use_is_kept(self):
         self.run_script('apply.sh', DARK)
         self.run_script('apply.sh', LIGHT)
-        self.assertEqual(os.listdir(f'{self.home}/.themes'), [LIGHT])
-        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), [f'{LIGHT}-Icons', 'hicolor'])
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [self.light])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), [f'{self.light}-Icons', 'hicolor'])
         self.assertTrue(os.path.isfile(f'{self.home}/.local/share/icons/hicolor/scalable/apps/onecoat.svg'))
 
     def test_update_does_nothing_without_a_theme_of_ours(self):
@@ -123,15 +128,15 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', '--logos', 'color', DARK)
         version = re.search(r'^version=(.+)$', read(f'{ROOT}/tools/apply.sh'), re.M)[1]
         os.remove(f'{self.helper}/version')  # as after 0.2.1
-        shutil.rmtree(f'{self.home}/.themes/{DARK}/gtk-3.0')
+        shutil.rmtree(f'{self.home}/.themes/{self.dark}/gtk-3.0')
         with open(f'{self.helper}/apply.sh', 'a') as file:
             file.write('# older\n')
         self.run_script('apply.sh', '--update')
-        self.assertTrue(os.path.exists(f'{self.home}/.themes/{DARK}/gtk-3.0/gtk.css'))
+        self.assertTrue(os.path.exists(f'{self.home}/.themes/{self.dark}/gtk-3.0/gtk.css'))
         self.assertEqual(read(f'{self.helper}/version').strip(), version)
         self.assertEqual(read(f'{self.helper}/logos').strip(), 'color')
         self.assertNotIn('# older', read(f'{self.helper}/apply.sh'))
-        self.assertEqual(self.get('xsettings/Net/ThemeName'), DARK)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.dark)
         self.assertEqual(self.run_script('apply.sh', '--update').stdout, '')
 
     def test_update_leaves_another_theme_and_a_newer_copy_alone(self):
@@ -186,10 +191,61 @@ class Scripts(unittest.TestCase):
         self.assertFalse(os.path.lexists(old))
         self.assertFalse(os.path.exists(self.helper))
 
+    def file(self, **choice):
+        path = f'{self.home}/choice.json'
+        with open(path, 'w') as file:
+            json.dump({'format': 1, 'options': {}, **choice}, file)
+        return path
+
+    def test_a_theme_file_and_the_folder_it_leaves(self):
+        self.run_script('apply.sh', self.file(style='material', mode='light'))
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.light)
+        # The name of a theme that is there works too, and stands for its choice.
+        self.run_script('apply.sh', self.light)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.light)
+        for wrong in ('Greybird', '../x', '/nothing.json', 'M3-Nothing-Dark'):
+            done = subprocess.run(['sh', f'{ROOT}/tools/apply.sh', wrong], env=self.env, capture_output=True, text=True, timeout=60)
+            self.assertNotEqual(done.returncode, 0, wrong)
+            self.assertNotIn('Traceback', done.stderr)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.light)
+
+    def test_the_schedule_switches_between_both_halves(self):
+        self.run_script('apply.sh', '--schedule', '07:00-20:00', DARK)
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted([self.dark, self.light]))
+        now = self.get('xsettings/Net/ThemeName')
+        other = self.light if now == self.dark else self.dark
+        self.set('xsettings/Net/ThemeName', other)
+        self.run_script('apply.sh', '--switch')
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), now)
+
+    def test_buttons_of_windows_change_sides_and_come_back(self):
+        layout = 'xfwm4/general/button_layout'
+        self.set(layout, 'O|HMC')
+        self.run_script('apply.sh', self.file(style='pearl', mode='dark'))
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.pearl)
+        self.assertEqual((self.get(layout), self.get('xsettings/Gtk/DecorationLayout')), ('CHM|', 'close,minimize,maximize:'))
+        self.assertEqual(self.get('xfwm4/general/title_alignment'), 'center')
+        self.run_script('apply.sh', DARK)
+        self.assertEqual((self.get(layout), self.get('xsettings/Gtk/DecorationLayout')), ('O|HMC', None))
+        self.assertEqual(self.get('xfwm4/general/title_alignment'), 'left')
+        self.run_script('apply.sh', self.file(style='pearl', mode='dark'))
+        self.run_script('restore.sh')
+        self.assertEqual((self.get(layout), self.get('xsettings/Gtk/DecorationLayout')), ('O|HMC', None))
+        self.assertEqual(self.settings(), EARLIER)
+
+    def test_themes_of_earlier_versions_go_away(self):
+        for name in ('M3-Violet-Dark', 'M3-Violet-Dark-Picom', 'Mine'):
+            os.makedirs(f'{self.home}/.themes/{name}')
+        os.makedirs(self.helper)
+        with open(f'{self.helper}/made', 'w') as file:
+            file.write('M3-Violet-Dark\nMine\n../.themes\n')
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted(['Mine', self.dark]))
+
     def test_qt_choice_stays(self):
         kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'
         self.run_script('apply.sh', DARK)
-        self.assertIn(f'theme={DARK}', read(kvantum))
+        self.assertIn(f'theme={self.dark}', read(kvantum))
         self.run_script('apply.sh', '--qt', 'system', DARK)
         self.run_script('apply.sh', DARK)
         self.assertFalse(os.path.exists(kvantum))

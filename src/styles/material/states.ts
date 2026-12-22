@@ -1,35 +1,6 @@
 import type { Palette, Role } from './palette.ts';
+import { contrast, minimum as limits, overlay } from '../../core/colour.ts';
 import { tokens } from './tokens.ts';
-
-type Rgb = [number, number, number];
-
-function toRgb(hex: string): Rgb {
-  const n = Number.parseInt(hex.slice(1), 16);
-  return [n >> 16, (n >> 8) & 255, n & 255];
-}
-
-/** Paint `top` over `base` with the given opacity, as GTK does, in sRGB. Above 1 it goes past `top`, up to black or white. */
-export function overlay(base: string, top: string, opacity: number): string {
-  const a = toRgb(base);
-  const b = toRgb(top);
-  return `#${a
-    .map((v, i) => Math.min(255, Math.max(0, Math.round(v + (b[i]! - v) * opacity))).toString(16).padStart(2, '0'))
-    .join('')
-    .toUpperCase()}`;
-}
-
-function luminance(hex: string): number {
-  const [r, g, b] = toRgb(hex).map((v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as Rgb;
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 interface Kind {
   title: string;
@@ -70,7 +41,7 @@ export interface Report {
 }
 
 /** Check all text pairs. Throws when a pair is unreadable at rest; weakens state layers that break contrast. */
-export function checkContrast(palette: Palette, minimum: number = tokens.textContrast): Report {
+export function checkContrast(palette: Palette, minimum: number = limits.text): Report {
   const failures: string[] = [];
   const reduced: string[] = [];
   const rows: Report['rows'] = [];

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Turn picom on or off for the current user. Needs the picom package: sudo apt install picom
 # Usage: sh picom.sh on|off    then: sh apply.sh [--picom] THEME
+#        sh picom.sh corners WINDOW MENU TOOLTIP    (apply.sh: rounds them like the theme does)
 #        sh picom.sh watch     (the autostart entry: runs picom and gives compositing back to xfwm4 if it ends)
 set -e
 conf=$HOME/.config/picom/onecoat.conf
@@ -33,20 +34,32 @@ stop() {
   done
   sleep 0.5
 }
+write_conf() {
+  # picom.conf has the numbers of the Material style.
+  read -r window menu tooltip < "$helper/corners" 2>/dev/null || { window=16 menu=12 tooltip=6; }
+  # picom works in real pixels, so 2x window scaling needs twice the radius and shadow.
+  scale=1
+  [ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" != 2 ] || scale=2
+  mkdir -p "$(dirname "$conf")"
+  sed "s/^corner-radius = 16;/corner-radius = $((window * scale));/; s/\"16:window/\"$((window * scale)):window/; s/\"12:window/\"$((menu * scale)):window/; s/\"6:window/\"$((tooltip * scale)):window/
+    s/^shadow-radius = 18;/shadow-radius = $((18 * scale));/; s/^shadow-offset-x = -18;/shadow-offset-x = -$((18 * scale));/; s/^shadow-offset-y = -12;/shadow-offset-y = -$((12 * scale));/" "$(dirname "$0")/picom.conf" > "$conf.new"
+  mv "$conf.new" "$conf"
+}
 case $1 in
+  corners)
+    mkdir -p "$helper"
+    new="${2:?} ${3:?} ${4:?}"
+    [ "$new" != "$(cat "$helper/corners" 2>/dev/null)" ] || exit 0
+    echo "$new" > "$helper/corners"
+    [ ! -f "$conf" ] || write_conf
+    # It reads its settings again on this signal.
+    pkill -USR1 -x -u "$(id -u)" picom || true ;;
   on)
     sh "$(dirname "$0")/migrate.sh"
     command -v picom >/dev/null || { echo "picom is not installed: sudo apt install picom" >&2; exit 1; }
-    mkdir -p "$(dirname "$conf")" "$(dirname "$auto")"
-    # picom works in real pixels, so 2x window scaling needs twice the radius and shadow.
-    if [ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" = 2 ]; then
-      sed 's/^corner-radius = 16;/corner-radius = 32;/; s/"16:window/"32:window/; s/"12:window/"24:window/; s/"6:window/"12:window/
-        s/^shadow-radius = 18;/shadow-radius = 36;/; s/^shadow-offset-x = -18;/shadow-offset-x = -36;/; s/^shadow-offset-y = -12;/shadow-offset-y = -24;/' "$(dirname "$0")/picom.conf" > "$conf"
-    else
-      cp "$(dirname "$0")/picom.conf" "$conf"
-    fi
+    mkdir -p "$(dirname "$auto")" "$helper"
+    write_conf
     # The project folder may go away, so the login entry works from a copy.
-    mkdir -p "$helper"
     cmp -s "$0" "$helper/picom.sh" || cp "$0" "$(dirname "$0")/migrate.sh" "$helper/"
     printf '[Desktop Entry]\nType=Application\nName=picom\nExec=sh "%s/picom.sh" watch\nOnlyShowIn=XFCE;\n' "$helper" > "$auto"
     # Only one compositor can run at a time.
@@ -76,5 +89,5 @@ case $1 in
     picom --config "$conf" > "$HOME/.cache/picom.log" 2>&1 || true
     # Without any compositor Conky gets a black box and shadows disappear. When the session ends there is nothing to do.
     if xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1; then compositor xfwm4; fi ;;
-  *) echo "usage: picom.sh on|off" >&2; exit 1 ;;
+  *) echo "usage: picom.sh on|off|corners WINDOW MENU TOOLTIP" >&2; exit 1 ;;
 esac

@@ -1,35 +1,34 @@
-import { colors, disabledOpacity, disabledText, parts, unfocusedSelection, type Colors, type Parts, type Theme } from './components.ts';
-import { box, fade, height, look, paint } from './emit.ts';
-import { sizes } from './tokens.ts';
+import { disabledText, opaque, unfocusedSelection, type Surfaces, type Theme } from '../core/design.ts';
+import { box, each, edge, fade, height, look, marker, paint, square } from './emit.ts';
 
 export function header(theme: Theme): string {
   // apply.sh and restore.sh know our files by "NAME: generated from #" in this line.
-  return `/* ${theme.name}: generated from ${theme.seed}, ${theme.mode}, ${theme.variant}${theme.contrast === 'high' ? ', high contrast' : ''}. Changes made here are lost when the theme is made again. */\n`;
+  return `/* ${theme.name}: generated from ${theme.origin}. Changes made here are lost when the theme is made again. */\n`;
 }
 
 /** Named colours that applications look up. */
 export function namedColors(theme: Theme): string {
-  const c = colors(theme);
-  const chosen = parts(theme).row.selected.rest;
+  const c = theme.surfaces;
+  const chosen = theme.parts.row.selected!.rest;
   const names: Record<string, string> = {
     theme_bg_color: c.window,
     theme_fg_color: c.text,
     theme_base_color: c.list,
     theme_text_color: c.text,
-    theme_selected_bg_color: chosen.bg as string,
+    theme_selected_bg_color: opaque(chosen.bg!),
     theme_selected_fg_color: chosen.fg!,
     theme_unfocused_bg_color: c.window,
     theme_unfocused_fg_color: c.text,
     theme_unfocused_base_color: c.list,
     theme_unfocused_text_color: c.text,
-    theme_unfocused_selected_bg_color: unfocusedSelection(theme.palette, theme.contrast),
+    theme_unfocused_selected_bg_color: unfocusedSelection(theme),
     theme_unfocused_selected_fg_color: c.text,
     insensitive_bg_color: c.window,
     insensitive_fg_color: disabledText(theme, c.window),
     insensitive_base_color: c.list,
     borders: c.line,
     unfocused_borders: c.line,
-    link_color: c.accent,
+    link_color: c.accentText,
     warning_color: c.warning,
     error_color: c.error,
     success_color: c.success,
@@ -42,7 +41,7 @@ export function defineColors(named: Record<string, string>): string {
 }
 
 /** Outlines for controls that otherwise differ from the window only by their fill. */
-function highContrastCss(c: Colors): string {
+function highContrastCss(c: Surfaces): string {
   return `
 /* Високий контраст */
 button.text-button:not(.flat), entry, spinbutton { box-shadow: inset 0 0 0 1px ${c.outline}; }
@@ -51,12 +50,19 @@ row:selected, notebook > header tab:checked { box-shadow: inset 0 0 0 1px ${c.ou
 `;
 }
 
+/** Where an item gets another text colour under the pointer, everything in it does. Usual pictures cannot change theirs. */
+export function hoverText({ parts }: Theme, item: string): string {
+  if (!parts.menuItem.hover.fg) return '';
+  return `${each(item, ' accelerator')}, ${each(item, ' label')} { color: inherit; }\n${each(item, ' image')} { -gtk-icon-style: symbolic; color: inherit; }\n`;
+}
+
 /** Rules whose nodes and properties are identical in GTK 3 and GTK 4. */
 export function commonCss(theme: Theme): string {
-  const c = colors(theme);
-  const part: Parts = parts(theme);
-  const t = sizes(theme.density);
+  const c = theme.surfaces;
+  const part = theme.parts;
+  const t = theme.metrics;
   const border = `1px solid ${c.line}`;
+  const { side, offset } = theme.windowButtons;
   return `
 /* Поверхні */
 .background { background-color: ${c.window}; color: ${c.text}; }
@@ -65,7 +71,7 @@ export function commonCss(theme: Theme): string {
 .error { color: ${c.error}; }
 .warning { color: ${c.warning}; }
 .success { color: ${c.success}; }
-.accent { color: ${c.accent}; }
+.accent { color: ${c.accentText}; }
 .title { font-weight: 500; }
 .caption { font-size: ${t.captionSize}px; }
 selection { background-color: ${c.highlight}; color: ${c.onHighlight}; }
@@ -73,7 +79,7 @@ separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; }
 frame > border, .frame { border: ${border}; border-radius: ${t.buttonRadius}px; }
 /* Рамка, яку програма просить без контуру: лише підпис і вміст. */
 frame > border.flat, .frame.flat, frame.flat { border: none; border-radius: 0; }
-link, button.link { color: ${c.accent}; }
+link, button.link { color: ${c.accentText}; }
 
 /* Кнопки */
 button {
@@ -82,7 +88,7 @@ button {
   background-image: none;
   box-shadow: none;
   text-shadow: none;
-  font-weight: 500;
+  font-weight: ${t.weight};
   ${fade(t.motion.fast, 'background-color', 'color')}
 }
 ${look('button', part.button)}
@@ -96,29 +102,29 @@ ${look('headerbar button.suggested-action, .titlebar button.suggested-action', p
 ${look('headerbar button.destructive-action, .titlebar button.destructive-action', part.dangerButton)}
 /* Звичайний значок має сталий колір тексту й зник би на такій кнопці; symbolic бере колір кнопки. */
 button:checked image, button.suggested-action image, button.destructive-action image { -gtk-icon-style: symbolic; }
-button.image-button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
-button.image-button.text-button { min-width: 0; ${height(t.control, 3)} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
+button.image-button { ${square(part.button, t.control)} padding: 0; }
+button.image-button.text-button { min-width: 0; ${height(t.control, 3, edge(part.button))} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
 .linked > button, .outlined { ${box(part.outlinedButton)} }
 .linked:not(.vertical) > button:not(:first-child) { border-left-width: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
 .linked:not(.vertical) > button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .linked.vertical > button:not(:first-child) { border-top-width: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .linked.vertical > button:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-button:disabled { opacity: ${disabledOpacity(theme)}; }
+button:disabled { opacity: ${t.disabled}; }
 button:disabled label, button:disabled image { opacity: 1; }
 
 /* Поля */
-entry, spinbutton { ${box(part.field)} background-image: none; caret-color: ${c.accent}; box-shadow: none; }
+entry, spinbutton { ${box(part.field)} background-image: none; caret-color: ${c.accentText}; box-shadow: none; }
 ${look('entry, spinbutton', part.field)}
 /* Лічильник має кнопки всередині, тож натискання на них не змінює все поле. */
 spinbutton:active { ${paint(part.field.hover)} }
 entry.error, spinbutton.error { box-shadow: inset 0 0 0 ${t.focusWidth}px ${c.error}; }
-entry:disabled, spinbutton:disabled { opacity: ${disabledOpacity(theme)}; }
+entry:disabled, spinbutton:disabled { opacity: ${t.disabled}; }
 entry image { color: ${c.dim}; }
 entry progress { background-color: transparent; border-bottom: 2px solid ${c.accent}; }
-spinbutton { padding: 0 0 0 ${t.fieldPadding}px; ${height(t.control)} }
-spinbutton entry, spinbutton entry:hover, spinbutton entry:active { padding: 0; background-color: transparent; box-shadow: none; }
+spinbutton { padding: 0 0 0 ${t.fieldPadding}px; ${height(t.control, 0, edge(part.field))} }
+spinbutton entry, spinbutton entry:hover, spinbutton entry:active { padding: 0;${part.field.border ? ' border: none;' : ''} background-color: transparent; box-shadow: none; }
 ${look('spinbutton button', part.barButton)}
-spinbutton button { min-width: ${t.control}px; ${height(t.control)} padding: 0; border-radius: ${t.fieldRadius}px; }
+spinbutton button { ${square(part.button, t.control - 2 * edge(part.field))} padding: 0; border-radius: ${t.fieldRadius}px; }
 
 /* Прапорець і перемикач */
 checkbutton, radiobutton { ${height(part.checkRow.height)} padding: 0 ${part.checkRow.padding[1]}px; }
@@ -132,16 +138,16 @@ check:checked { -gtk-icon-source: -gtk-scaled(url("assets/check.png"), url("asse
 radio:checked { -gtk-icon-source: -gtk-scaled(url("assets/radio.png"), url("assets/radio@2.png")); }
 check:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash.png"), url("assets/dash@2.png")); }
 radio:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash-accent.png"), url("assets/dash-accent@2.png")); }
-checkbutton:disabled, radiobutton:disabled { opacity: ${disabledOpacity(theme)}; }
+checkbutton:disabled, radiobutton:disabled { opacity: ${t.disabled}; }
 
 /* Тумблер: два повзунки по 16 + 2 * 3 px дають ширину 44 px */
 switch { border: none; border-radius: ${part.switch.radius}px; background-image: none; ${fade(t.motion.normal, 'background-color')} }
 switch, switch image { color: transparent; }
-switch slider { min-width: ${t.mark}px; ${height(t.mark)} margin: ${(t.control - t.mark) / 2}px 3px; border: none; border-radius: ${part.switchHandle.radius}px; background-image: none; box-shadow: none; ${fade(t.motion.normal, 'background-color')} }
+switch slider { min-width: ${t.switch.handle}px; ${height(t.switch.handle)} margin: ${(t.switch.height - t.switch.handle) / 2}px ${t.switch.margin}px; border: none; border-radius: ${part.switchHandle.radius}px; background-image: none; box-shadow: none; ${fade(t.motion.normal, 'background-color')} }
 ${look('switch', part.switch)}
 switch:checked { box-shadow: none; }
 ${look('switch:checked', part.switch.selected!)}${look('switch slider', part.switchHandle)}${look('switch:checked slider', part.switchHandle.selected!)}
-switch:disabled { opacity: ${disabledOpacity(theme)}; }
+${t.switch.grown ? `switch:hover slider { min-width: ${t.switch.grown}px; min-height: ${t.switch.grown}px; margin: ${(t.switch.height - t.switch.grown) / 2}px ${t.switch.margin - (t.switch.grown - t.switch.handle) / 2}px; border-radius: ${t.switch.grown / 2}px; }\n` : ''}switch:disabled { opacity: ${t.disabled}; }
 
 /* Повзунок, прогрес, прокрутка */
 scale { ${height(t.control)} min-width: ${t.control}px; padding: 0; }
@@ -152,7 +158,7 @@ scale highlight, scale fill { border: none; min-height: ${t.track}px; min-width:
 scale slider { min-width: ${t.mark}px; min-height: ${t.mark}px; margin: -${(t.mark - t.track) / 2}px; border: none; border-radius: ${part.slider.radius}px; background-image: none; box-shadow: none; }
 ${look('scale slider', part.slider)}
 scale marks { color: ${c.dim}; font-size: ${t.captionSize}px; }
-scale:disabled { opacity: ${disabledOpacity(theme)}; }
+scale:disabled { opacity: ${t.disabled}; }
 progressbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 progressbar trough, progressbar progress { border: none; border-radius: ${t.track / 2}px; background-image: none; }
 progressbar trough { background-color: ${c.track}; }
@@ -177,7 +183,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider { border-width:
 /* Заголовок вікна програми */
 headerbar, .titlebar:not(headerbar) {
   min-height: ${t.bar}px;
-  padding: 0 4px 0 12px;
+  padding: 0 ${side === 'right' ? offset : 12}px 0 ${side === 'right' ? 12 : offset}px;
   border: none;
   background-image: none;
   background-color: ${c.raised};
@@ -189,10 +195,10 @@ headerbar:backdrop, .titlebar:not(headerbar):backdrop { background-color: ${c.ba
 /* Вкладки */
 notebook { background-color: ${c.window}; }
 notebook > header { padding: 2px 8px; border: none; background-color: ${c.window}; }
-notebook > header tab { ${box(part.tab)} background-image: none; font-weight: 500; ${fade(t.motion.fast, 'background-color', 'color')} }
+notebook > header tab { ${box(part.tab)} background-image: none; font-weight: ${t.weight}; ${fade(t.motion.fast, 'background-color', 'color')} }
 notebook > header tab { ${paint(part.tab.rest)} }
 notebook > header tab:hover { ${paint(part.tab.hover)} }
-notebook > header tab:checked { ${paint(part.tab.selected!.rest)} }
+notebook > header tab:checked { ${paint(part.tab.selected!.rest)}${marker(part.tab)} }
 /* Рамка з вкладками: тло малює сам notebook, інакше прямокутний вміст перекрив би заокруглені кути. */
 notebook.frame > header, notebook.frame > stack:not(:only-child) { background-color: transparent; }
 stackswitcher > button { margin: 0; }
@@ -202,7 +208,7 @@ list, listview, .rich-list { background-color: ${c.list}; color: ${c.text}; }
 row { ${height(part.row.height)} border-radius: ${part.row.radius}px; }
 row.activatable:hover, listview > row:hover { ${paint(part.row.hover)} }
 row.activatable:active { ${paint(part.row.pressed)} }
-row:selected, row.activatable:selected, listview > row:selected { ${paint(part.row.selected!.rest)} }
+row:selected, row.activatable:selected, listview > row:selected { ${paint(part.row.selected!.rest)}${marker(part.row)} }
 row.activatable:selected:hover { ${paint(part.row.selected!.hover)} }
 .view:selected, iconview:selected, treeview.view:selected { ${paint(part.cell.selected!.rest)} }
 treeview.view:hover { ${paint(part.cell.hover)} }
@@ -212,7 +218,7 @@ check.view:checked:selected, check.view:indeterminate:selected, .view check:chec
 check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, .view check:checked:selected:backdrop, .view check:indeterminate:selected:backdrop { ${paint(part.check.selected!.rest)} }
 check.view:selected:not(:checked):not(:indeterminate), radio.view:selected { background-color: transparent; }
 /* Вимкнене блідне один раз: написи всередині вже блідих частин мають повну непрозорість. */
-label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${disabledOpacity(theme)}; }
+label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${t.disabled}; }
 ${['checkbutton', 'radiobutton', 'entry', 'spinbutton', 'scale', 'menuitem', 'modelbutton', 'switch', 'label', 'progressbar'].map((n) => `${n}:disabled label, ${n}:disabled image`).join(', ')} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme, c.list)}; }
 rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha(${c.accent}, 0.2); }
@@ -234,7 +240,7 @@ expander { min-width: 16px; min-height: 16px; }
 .m3-none :hover { opacity: 1; }
 spinner { opacity: 0; background: none; -gtk-icon-source: -gtk-icontheme("process-working-symbolic"); }
 spinner:checked { opacity: 1; animation: m3-spin 1s linear infinite; }
-spinner:checked:disabled { opacity: ${disabledOpacity(theme)}; }
+spinner:checked:disabled { opacity: ${t.disabled}; }
 
 /* Повідомлення */
 infobar { ${paint(part.row.selected!.rest)} }
@@ -242,10 +248,10 @@ infobar.warning { background-color: ${c.warningBand}; color: ${c.onWarningBand};
 infobar.error { background-color: ${c.error}; color: ${c.onError}; }
 infobar > revealer > box { padding: 6px 12px; background-color: transparent; color: inherit; }
 /* Кнопки на смузі беруть колір її тексту: власний колір на ній міг би зникнути. */
-infobar button, infobar button.flat { background-color: transparent; color: inherit; }
+infobar button, infobar button.flat { ${part.button.border ? 'border-color: transparent; ' : ''}background-color: transparent; color: inherit; }
 infobar button.text-button { box-shadow: inset 0 0 0 1px currentColor; }
-infobar button:hover { background-color: alpha(currentColor, ${theme.states.item.hover}); }
-infobar button:active { background-color: alpha(currentColor, ${theme.states.item.pressed}); }
+infobar button:hover { background-color: alpha(currentColor, ${t.hover}); }
+infobar button:active { background-color: alpha(currentColor, ${t.pressed}); }
 .app-notification { padding: 12px; border: ${border}; border-radius: ${t.windowRadius}px; background-color: ${c.raised}; color: ${c.text}; }
-${theme.contrast === 'high' ? highContrastCss(c) : ''}`;
+${theme.highContrast ? highContrastCss(c) : ''}`;
 }

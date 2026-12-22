@@ -1,5 +1,6 @@
 {
  "am": {
+  "Style": "ቅጥ",
   "Colour": "ቀለም",
   "Custom": "የራስ",
   "Preview": "ቅድመ እይታ",
@@ -85,6 +86,7 @@
   "M3 light and dark theme by time": "በሰዓት የሚቀየር ብሩህ እና ጨለማ የM3 ገጽታ"
  },
  "ar": {
+  "Style": "النمط",
   "Colour": "اللون",
   "Custom": "مخصص",
   "Preview": "معاينة",
@@ -170,6 +172,7 @@
   "M3 light and dark theme by time": "سمة M3 فاتحة وداكنة حسب الوقت"
  },
  "bg": {
+  "Style": "Стил",
   "Colour": "Цвят",
   "Custom": "Собствен",
   "Preview": "Преглед",
@@ -255,6 +258,7 @@
   "M3 light and dark theme by time": "Светла и тъмна тема M3 според часа"
  },
  "ca": {
+  "Style": "Estil",
   "Colour": "Color",
   "Custom": "Personalitzat",
   "Preview": "Previsualització",
@@ -340,6 +344,7 @@
   "M3 light and dark theme by time": "Tema M3 clar i fosc segons l'hora"
  },
  "cs": {
+  "Style": "Styl",
   "Colour": "Barva",
   "Custom": "Vlastní",
   "Preview": "Náhled",
@@ -425,6 +430,7 @@
   "M3 light and dark theme by time": "Světlý a tmavý motiv M3 podle času"
  },
  "da": {
+  "Style": "Stil",
   "Colour": "Farve",
   "Custom": "Egen",
   "Preview": "Forhåndsvisning",
@@ -510,6 +516,7 @@
   "M3 light and dark theme by time": "Lyst og mørkt M3-tema efter tid"
  },
  "de": {
+  "Style": "Stil",
   "Colour": "Farbe",
   "Custom": "Eigene",
   "Preview": "Vorschau",
@@ -595,6 +602,7 @@
   "M3 light and dark theme by time": "Helles und dunkles M3-Design nach Uhrzeit"
  },
  "el": {
+  "Style": "Στυλ",
   "Colour": "Χρώμα",
   "Custom": "Προσαρμοσμένο",
   "Preview": "Προεπισκόπηση",
@@ -680,6 +688,7 @@
   "M3 light and dark theme by time": "Φωτεινό και σκούρο θέμα M3 ανάλογα με την ώρα"
  },
  "es": {
+  "Style": "Estilo",
   "Colour": "Color",
   "Custom": "Personalizado",
   "Preview": "Vista previa",
@@ -765,6 +774,7 @@
   "M3 light and dark theme by time": "Tema M3 claro y oscuro según la hora"
  },
  "et": {
+  "Style": "Stiil",
   "Colour": "Värv",
   "Custom": "Oma",
   "Preview": "Eelvaade",
@@ -850,6 +860,7 @@
   "M3 light and dark theme by time": "Hele ja tume M3 teema aja järgi"
  },
  "eu": {
+  "Style": "Estiloa",
   "Colour": "Kolorea",
   "Custom": "Pertsonalizatua",
   "Preview": "Aurrebista",
@@ -935,6 +946,7 @@
   "M3 light and dark theme by time": "M3 gai argia eta iluna orduaren arabera"
  },
  "fa": {
+  "Style": "سبک",
   "Colour": "رنگ",
   "Custom": "سفارشی",
   "Preview": "پیش‌نمایش",
@@ -1020,6 +1032,7 @@
   "M3 light and dark theme by time": "پوسته روشن و تیره M3 بر پایه زمان"
  },
  "fi": {
+  "Style": "Tyyli",
   "Colour": "Väri",
   "Custom": "Oma",
   "Preview": "Esikatselu",
@@ -1105,6 +1118,7 @@
   "M3 light and dark theme by time": "Vaalea ja tumma M3-teema ajan mukaan"
  },
  "fil": {
+  "Style": "Estilo",
   "Colour": "Kulay",
   "Custom": "Sarili",
   "Preview": "Preview",
@@ -1190,6 +1204,7 @@
   "M3 light and dark theme by time": "Maliwanag at madilim na temang M3 ayon sa oras"
  },
  "fr": {
+  "Style": "Style",
   "Colour": "Couleur",
   "Custom": "Personnalisée",
   "Preview": "Aperçu",
@@ -1275,6 +1290,7 @@
   "M3 light and dark theme by time": "Thème M3 clair et sombre selon l'heure"
  },
  "gl": {
+  "Style": "Estilo",
   "Colour": "Cor",
   "Custom": "Personalizada",
   "Preview": "Vista previa",
@@ -1360,6 +1376,7 @@
   "M3 light and dark theme by time": "Tema M3 claro e escuro segundo a hora"
  },
  "he": {
+  "Style": "סגנון",
   "Colour": "צבע",
   "Custom": "מותאם אישית",
   "Preview": "תצוגה מקדימה",
@@ -1445,6 +1462,7 @@
   "M3 light and dark theme by time": "ערכת נושא M3 בהירה וכהה לפי הזמן"
  },
  "hi": {
+  "Style": "शैली",
   "Colour": "रंग",
   "Custom": "अपना",
   "Preview": "पूर्वावलोकन",
@@ -1530,6 +1548,7 @@
   "M3 light and dark theme by time": "समय के अनुसार हल्की और गहरी M3 थीम"
  },
  "hr": {
+  "Style": "Stil",
   "Colour": "Boja",
   "Custom": "Prilagođena",
   "Preview": "Pregled",
@@ -1615,6 +1634,7 @@
   "M3 light and dark theme by time": "Svijetla i tamna tema M3 prema vremenu"
  },
  "hu": {
+  "Style": "Stílus",
   "Colour": "Szín",
   "Custom": "Egyéni",
   "Preview": "Előnézet",
@@ -1700,6 +1720,7 @@
   "M3 light and dark theme by time": "Világos és sötét M3 téma idő szerint"
  },
  "id": {
+  "Style": "Gaya",
   "Colour": "Warna",
   "Custom": "Khusus",
   "Preview": "Pratinjau",
@@ -1785,6 +1806,7 @@
   "M3 light and dark theme by time": "Tema M3 terang dan gelap menurut waktu"
  },
  "is": {
+  "Style": "Stíll",
   "Colour": "Litur",
   "Custom": "Sérsniðinn",
   "Preview": "Forskoðun",
@@ -1870,6 +1892,7 @@
   "M3 light and dark theme by time": "Ljóst og dökkt M3-þema eftir tíma"
  },
  "it": {
+  "Style": "Stile",
   "Colour": "Colore",
   "Custom": "Personalizzato",
   "Preview": "Anteprima",
@@ -1955,6 +1978,7 @@
   "M3 light and dark theme by time": "Tema M3 chiaro e scuro secondo l'ora"
  },
  "ja": {
+  "Style": "スタイル",
   "Colour": "色",
   "Custom": "カスタム",
   "Preview": "プレビュー",
@@ -2040,6 +2064,7 @@
   "M3 light and dark theme by time": "時刻で切り替わる M3 ライト/ダークテーマ"
  },
  "ka": {
+  "Style": "სტილი",
   "Colour": "ფერი",
   "Custom": "საკუთარი",
   "Preview": "გადახედვა",
@@ -2125,6 +2150,7 @@
   "M3 light and dark theme by time": "ღია და მუქი M3 თემა დროის მიხედვით"
  },
  "kk": {
+  "Style": "Стиль",
   "Colour": "Түс",
   "Custom": "Өз түсі",
   "Preview": "Алдын ала қарау",
@@ -2210,6 +2236,7 @@
   "M3 light and dark theme by time": "Уақыт бойынша ашық және күңгірт M3 тақырыбы"
  },
  "ko": {
+  "Style": "스타일",
   "Colour": "색상",
   "Custom": "사용자 지정",
   "Preview": "미리 보기",
@@ -2295,6 +2322,7 @@
   "M3 light and dark theme by time": "시간에 따른 M3 밝은/어두운 테마"
  },
  "lt": {
+  "Style": "Stilius",
   "Colour": "Spalva",
   "Custom": "Sava",
   "Preview": "Peržiūra",
@@ -2380,6 +2408,7 @@
   "M3 light and dark theme by time": "Šviesi ir tamsi M3 tema pagal laiką"
  },
  "mk": {
+  "Style": "Стил",
   "Colour": "Боја",
   "Custom": "Сопствена",
   "Preview": "Преглед",
@@ -2465,6 +2494,7 @@
   "M3 light and dark theme by time": "Светла и темна тема M3 според времето"
  },
  "mr": {
+  "Style": "शैली",
   "Colour": "रंग",
   "Custom": "स्वतःचा",
   "Preview": "पूर्वावलोकन",
@@ -2550,6 +2580,7 @@
   "M3 light and dark theme by time": "वेळेनुसार फिकट आणि गडद M3 थीम"
  },
  "nb": {
+  "Style": "Stil",
   "Colour": "Farge",
   "Custom": "Egen",
   "Preview": "Forhåndsvisning",
@@ -2635,6 +2666,7 @@
   "M3 light and dark theme by time": "Lyst og mørkt M3-tema etter tid"
  },
  "nl": {
+  "Style": "Stijl",
   "Colour": "Kleur",
   "Custom": "Eigen",
   "Preview": "Voorbeeld",
@@ -2720,6 +2752,7 @@
   "M3 light and dark theme by time": "Licht en donker M3-thema op tijd"
  },
  "pl": {
+  "Style": "Styl",
   "Colour": "Kolor",
   "Custom": "Własny",
   "Preview": "Podgląd",
@@ -2805,6 +2838,7 @@
   "M3 light and dark theme by time": "Jasny i ciemny motyw M3 według czasu"
  },
  "pt": {
+  "Style": "Estilo",
   "Colour": "Cor",
   "Custom": "Personalizada",
   "Preview": "Pré-visualização",
@@ -2890,6 +2924,7 @@
   "M3 light and dark theme by time": "Tema M3 claro e escuro conforme a hora"
  },
  "pt_BR": {
+  "Style": "Estilo",
   "Colour": "Cor",
   "Custom": "Personalizada",
   "Preview": "Visualização",
@@ -2975,6 +3010,7 @@
   "M3 light and dark theme by time": "Tema M3 claro e escuro conforme a hora"
  },
  "ro": {
+  "Style": "Stil",
   "Colour": "Culoare",
   "Custom": "Personalizată",
   "Preview": "Previzualizare",
@@ -3060,6 +3096,7 @@
   "M3 light and dark theme by time": "Tema M3 luminoasă și întunecată după oră"
  },
  "ru": {
+  "Style": "Стиль",
   "Colour": "Цвет",
   "Custom": "Свой",
   "Preview": "Предпросмотр",
@@ -3145,6 +3182,7 @@
   "M3 light and dark theme by time": "Светлая и тёмная тема M3 по времени"
  },
  "sk": {
+  "Style": "Štýl",
   "Colour": "Farba",
   "Custom": "Vlastná",
   "Preview": "Náhľad",
@@ -3230,6 +3268,7 @@
   "M3 light and dark theme by time": "Svetlý a tmavý motív M3 podľa času"
  },
  "sl": {
+  "Style": "Slog",
   "Colour": "Barva",
   "Custom": "Po meri",
   "Preview": "Predogled",
@@ -3315,6 +3354,7 @@
   "M3 light and dark theme by time": "Svetla in temna tema M3 po času"
  },
  "sq": {
+  "Style": "Stili",
   "Colour": "Ngjyrë",
   "Custom": "Vetjake",
   "Preview": "Paraparje",
@@ -3400,6 +3440,7 @@
   "M3 light and dark theme by time": "Tema M3 e çelët dhe e errët sipas kohës"
  },
  "sr": {
+  "Style": "Стил",
   "Colour": "Боја",
   "Custom": "Прилагођена",
   "Preview": "Преглед",
@@ -3485,6 +3526,7 @@
   "M3 light and dark theme by time": "Светла и тамна тема M3 према времену"
  },
  "sv": {
+  "Style": "Stil",
   "Colour": "Färg",
   "Custom": "Egen",
   "Preview": "Förhandsvisning",
@@ -3570,6 +3612,7 @@
   "M3 light and dark theme by time": "Ljust och mörkt M3-tema efter tid"
  },
  "th": {
+  "Style": "สไตล์",
   "Colour": "สี",
   "Custom": "กำหนดเอง",
   "Preview": "ตัวอย่าง",
@@ -3655,6 +3698,7 @@
   "M3 light and dark theme by time": "ธีม M3 สว่างและมืดตามเวลา"
  },
  "tr": {
+  "Style": "Stil",
   "Colour": "Renk",
   "Custom": "Özel",
   "Preview": "Önizleme",
@@ -3740,6 +3784,7 @@
   "M3 light and dark theme by time": "Zamana göre açık ve koyu M3 teması"
  },
  "uk": {
+  "Style": "Стиль",
   "Colour": "Колір",
   "Custom": "Власний",
   "Preview": "Попередній перегляд",
@@ -3825,6 +3870,7 @@
   "M3 light and dark theme by time": "Світла й темна тема M3 за часом"
  },
  "vi": {
+  "Style": "Kiểu",
   "Colour": "Màu",
   "Custom": "Tùy chỉnh",
   "Preview": "Xem trước",
@@ -3910,6 +3956,7 @@
   "M3 light and dark theme by time": "Chủ đề M3 sáng và tối theo giờ"
  },
  "zh_CN": {
+  "Style": "样式",
   "Colour": "颜色",
   "Custom": "自定义",
   "Preview": "预览",
@@ -3995,6 +4042,7 @@
   "M3 light and dark theme by time": "按时间切换的 M3 浅色和深色主题"
  },
  "zh_TW": {
+  "Style": "樣式",
   "Colour": "顏色",
   "Custom": "自訂",
   "Preview": "預覽",

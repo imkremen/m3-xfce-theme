@@ -8,6 +8,7 @@ Needs xvfb, gjs, python3-gi, python3-cairo and, for each toolkit, its library; t
 """
 import concurrent.futures
 import contextlib
+import json
 import os
 import shutil
 import subprocess
@@ -18,24 +19,56 @@ import cairo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-THEMES = ['M3-Violet-Dark', 'M3-Violet-Light', 'M3-Green-Light-Vibrant-Contrast-Tint3-Comfortable']
+VIOLET = {'seed': '#6750A4'}
+LOUD = {'seed': '#3A6A20', 'contrast': 'high', 'density': 'comfortable'}
+# Style, mode and options. `OLD` are the names of the same themes for generators up to 0.3.0, which knew no theme files.
+THEMES = {
+    'material-dark': ('material', 'dark', VIOLET),
+    'material-light': ('material', 'light', VIOLET),
+    'material-loud': ('material', 'light', {**LOUD, 'variant': 'vibrant', 'tint': 3}),
+    'facet-dark': ('facet', 'dark', {'seed': '#36618E'}),
+    'facet-light': ('facet', 'light', {'seed': '#36618E'}),
+    'facet-loud': ('facet', 'dark', LOUD),
+    'pearl-dark': ('pearl', 'dark', {'seed': '#36618E'}),
+    'pearl-light': ('pearl', 'light', {'seed': '#36618E'}),
+    'pearl-loud': ('pearl', 'light', LOUD),
+}
+OLD = {'material-dark': 'M3-Violet-Dark', 'material-light': 'M3-Violet-Light', 'material-loud': 'M3-Green-Light-Vibrant-Contrast-Tint3-Comfortable'}
 TOOLKITS = ['gtk2', 'gtk3', 'gtk4', 'qt']
 MISSING = 77
 
 
-def make(generator, home, name):
-    """A home folder with one theme, as apply.sh would leave it, but with fixed fonts and no animations."""
+def make(generator, home, label):
+    """A home folder with one theme, as apply.sh would leave it, but with fixed fonts and no animations. Returns the name
+    of the theme, or None if this generator does not have the style."""
     themes, icons = f'{home}/.themes', f'{home}/.local/share/icons'
     made = f'{home}/made'
     for folder in (themes, icons, made, f'{home}/.config/Kvantum'):
         os.makedirs(folder)
-    subprocess.run(['gjs', '-m', generator, name, made, 'rounded', ''], check=True, stdout=subprocess.DEVNULL)
+    style, mode, options = THEMES[label]
+    with open(generator, encoding='utf-8') as file:
+        old = 'theme.json' not in file.read()
+    if old:
+        if label not in OLD:
+            return None
+        arguments = [OLD[label], made, 'rounded', '']
+    else:
+        arguments = [f'{home}/choice.json', mode, made, 'rounded']
+        with open(arguments[0], 'w', encoding='utf-8') as file:
+            json.dump({'format': 1, 'style': style, 'options': options}, file)
+    done = subprocess.run(['gjs', '-m', generator, *arguments], capture_output=True, text=True)
+    if done.returncode:
+        if 'style' in done.stderr:
+            return None
+        raise SystemExit(f'{label}: {done.stderr}')
+    name = OLD[label] if old else done.stdout.strip()
     shutil.move(f'{made}/{name}', themes)
     shutil.move(f'{made}/{name}-Icons', icons)
     with open(f'{home}/.gtkrc-2.0', 'w') as file:
         file.write(f'gtk-theme-name="{name}"\ngtk-icon-theme-name="{name}-Icons"\ngtk-font-name="DejaVu Sans 10"\n')
     with open(f'{home}/.config/Kvantum/kvantum.kvconfig', 'w') as file:
         file.write(f'[General]\ntheme={name}\n')
+    return name
 
 
 @contextlib.contextmanager
@@ -99,16 +132,20 @@ def main():
         else:
             with open(generators['before'], 'wb') as file:
                 subprocess.run(['git', 'show', f'{before}:tools/generator.js'], cwd=ROOT, stdout=file, check=True)
-        list(pool.map(lambda job: make(generators[job[0]], f'{work}/{job[0]}/{job[1]}', job[1]), [(version, name) for version in generators for name in THEMES]))
-        jobs = [(toolkit, name, version) for toolkit in TOOLKITS for name in THEMES for version in generators]
-        lacking = dict(zip(jobs, pool.map(lambda job: draw(job[0], f'{work}/{job[2]}/{job[1]}', job[1], f'{folder}/{job[0]}-{job[1]}-{job[2]}.png'), jobs)))
+        homes = [(version, label) for version in generators for label in THEMES]
+        names = dict(zip(homes, pool.map(lambda job: make(generators[job[0]], f'{work}/{job[0]}/{job[1]}', job[1]), homes)))
+        jobs = [(toolkit, label, version) for toolkit in TOOLKITS for label in THEMES for version in generators if names[version, label]]
+        lacking = dict(zip(jobs, pool.map(lambda job: draw(job[0], f'{work}/{job[2]}/{job[1]}', names[job[2], job[1]], f'{folder}/{job[0]}-{job[1]}-{job[2]}.png'), jobs)))
     lines = ['| Window | Theme | Difference |', '|---|---|---|']
     for toolkit in TOOLKITS:
-        reason = lacking[toolkit, THEMES[0], 'after']
+        reason = lacking[toolkit, 'material-dark', 'after']
         if reason:
             lines.append(f'| {toolkit} | | not drawn: {reason} |')
             continue
         for name in THEMES:
+            if not names['before', name]:
+                lines.append(f'| {toolkit} | {name} | new |')
+                continue
             lines.append(f'| {toolkit} | {name} | {difference(*(f"{folder}/{toolkit}-{name}-{version}.png" for version in generators)) or "none"} |')
     text = '\n'.join(lines)
     print(text)

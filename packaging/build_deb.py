@@ -14,7 +14,7 @@ SHARE = 'usr/share/onecoat'
 DOC = 'usr/share/doc/onecoat'
 # Renews the copy in the home folder after an upgrade.
 AUTOSTART = 'etc/xdg/autostart/onecoat-update.desktop'
-SCRIPTS = ['apply.sh', 'restore.sh', 'migrate.sh', 'tray.sh', 'qt.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
+SCRIPTS = ['apply.sh', 'restore.sh', 'migrate.sh', 'tray.sh', 'qt.sh', 'picom.sh', 'mx-updater-icons.sh', 'theme_file.py', 'fill-icons.py', 'day_night.py', 'settings.py']
 DATA = ['onecoat.svg', 'picom.conf', 'arcticons.json', 'generator.js', 'wheel.json', 'translations.json']
 
 

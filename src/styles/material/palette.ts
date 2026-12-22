@@ -1,6 +1,7 @@
 import { DynamicScheme, Hct, MaterialDynamicColors, SchemeExpressive, SchemeTonalSpot, SchemeVibrant, TonalPalette, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
 
-export type Mode = 'light' | 'dark';
+import type { Mode } from '../../core/design.ts';
+import { normalizeSeed } from '../../core/options.ts';
 
 const schemes = { tonal: SchemeTonalSpot, vibrant: SchemeVibrant };
 export type Variant = keyof typeof schemes;
@@ -57,12 +58,6 @@ const statusTones: Record<Contrast, Record<Mode, [number, number, number, number
   standard: { dark: [80, 90, 30, 90], light: [40, 33, 90, 10] },
   high: { dark: [90, 96, 80, 0], light: [25, 20, 30, 100] },
 };
-
-export function normalizeSeed(seed: string): string {
-  const match = /^#?([0-9a-f]{6})$/i.exec(seed.trim());
-  if (!match) throw new Error(`bad colour "${seed}": use #RRGGBB`);
-  return `#${match[1]!.toUpperCase()}`;
-}
 
 export function createPalette(seed: string, mode: Mode, variant: Variant = 'tonal', contrast: Contrast = 'standard', tint: Tint = 1): Palette {
   const source = Hct.fromInt(argbFromHex(normalizeSeed(seed)));

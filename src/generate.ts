@@ -1,74 +1,59 @@
-import { checkContrast, type Report } from './contrast.ts';
-import { colors, type Theme } from './components.ts';
-import { header } from './css.ts';
-import { gtk2Rc } from './gtk2.ts';
-import { kvantumFiles } from './kvantum.ts';
-import { gtk3Css } from './gtk3.ts';
-import { adwaitaColors, gtk4Css } from './gtk4.ts';
-import { iconFiles, iconStyles, type IconStyle } from './icons.ts';
-import { tokens, type Density } from './tokens.ts';
-import { gtkAssets, xfwm4Files, type Files } from './images.ts';
-import { createPalette, normalizeSeed, type Contrast, type Mode, type Tint, type Variant } from './palette.ts';
-import { themeName } from './wheel.ts';
+import { unreadable } from './core/contrast.ts';
+import type { Mode, Theme } from './core/design.ts';
+import { complete, normalizeSeed } from './core/options.ts';
+import { override, type ThemeFile } from './core/theme-file.ts';
+import { styles } from './styles/index.ts';
+import { colourName } from './styles/wheel.ts';
+import type { Files } from './targets/images.ts';
+import { everything, targetNames, targets, type Context, type TargetName } from './targets/index.ts';
+import { version } from './version.ts';
 
-export interface Options {
-  seed: string;
-  mode: Mode;
-  variant?: Variant;
-  contrast?: Contrast;
-  tint?: Tint;
-  density?: Density;
-  name?: string;
+/** FNV-1a. It only has to differ between choices. */
+function hash(text: string): string {
+  let h = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(text)) h = Math.imul(h ^ byte, 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, '0').slice(0, 6);
 }
 
-export function themeOf(options: Options): { theme: Theme; report: Report } {
-  const seed = normalizeSeed(options.seed);
-  const { mode, variant = 'tonal', contrast = 'standard', tint = 1, density = 'compact' } = options;
-  const name = options.name ?? themeName({ seed, mode, variant, contrast, tint, density });
-  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
-    throw new Error(`bad theme name "${name}": use Latin letters, digits, ".", "_" and "-"`);
-  }
-  const palette = createPalette(seed, mode, variant, contrast, tint);
-  const report = checkContrast(palette, contrast === 'high' ? tokens.textContrastHigh : tokens.textContrast);
-  const theme: Theme = { name, seed, mode, variant, contrast, density, palette, states: report.states };
-  return { theme, report };
+export interface Made {
+  theme: Theme;
+  /** The choice as it was understood, for theme.json. */
+  file: ThemeFile;
+  warnings: string[];
 }
-
-const under = (folder: string, files: Files): Files => Object.fromEntries(Object.entries(files).map(([file, data]) => [`${folder}/${file}`, data]));
 
 /**
- * What a theme can be made for. Each target takes the parts from components.ts and writes files into the folder of
- * the theme; none of them needs another one. A new toolkit or desktop is a new line here and a file next to gtk3.ts.
+ * From a choice to a design. Every choice, and every version of the program, gives another name: GTK and Plasma
+ * read a theme again only when its name changes.
  */
-const makers = {
-  /** GTK 2, 3, 4 and libadwaita. Qt programs follow GTK 2 where the system says so, as MX Linux does. */
-  gtk: (theme) => ({
-    'gtk-2.0/gtkrc': gtk2Rc(theme),
-    'gtk-3.0/gtk.css': gtk3Css(theme),
-    'gtk-4.0/gtk.css': gtk4Css(theme),
-    // libadwaita ignores themes; apply.sh copies this file to ~/.config/gtk-4.0/gtk.css.
-    'gtk-4.0/libadwaita.css': header(theme) + adwaitaColors(colors(theme)),
-    ...under('gtk-3.0/assets', gtkAssets(theme)),
-    ...under('gtk-4.0/assets', gtkAssets(theme)),
-  }),
-  /** Window frames of Xfce; frameFiles makes the other shapes. */
-  xfwm4: (theme) => under('xfwm4', xfwm4Files(theme)),
-  /** Qt 5 and Qt 6 programs through Kvantum, which also looks for themes in ~/.themes/NAME/Kvantum. */
-  kvantum: (theme) => under('Kvantum', kvantumFiles(theme)),
-  /** Has a folder of its own, see `folders`. */
-  icons: () => ({}),
-} satisfies Record<string, (theme: Theme) => Files>;
-export type Target = keyof typeof makers;
-export const targetNames = Object.keys(makers) as Target[];
+export function make(choice: Omit<ThemeFile, 'format'>, mode: Mode, name?: string): Made {
+  const warnings: string[] = [];
+  const warn = (text: string): void => void warnings.push(text);
+  const style = styles.find((one) => one.id === choice.style);
+  if (!style) throw new Error(`unknown style "${choice.style}": use ${styles.map((one) => one.id).join(', ')}`);
+  const options = complete(style.options, choice.options, warn);
+  const design = style.design(options, mode);
+  const failed = unreadable(design);
+  if (failed.length) throw new Error(`text is hard to read\n  ${failed.join('\n  ')}`);
+  const overrides = choice.overrides ?? {};
+  const changed = override(design, overrides, warn);
+  if (changed !== design) for (const line of unreadable(changed)) warn(line);
+  const word = choice.name ?? (options.seed ? colourName(options.seed) : style.title);
+  const file: ThemeFile = { format: 1, ...(choice.name ? { name: choice.name } : {}), style: style.id, options, overrides };
+  const own = name ?? `${word}-${mode === 'dark' ? 'Dark' : 'Light'}-${hash(JSON.stringify([file, version]))}`;
+  if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(own)) throw new Error(`bad theme name "${own}": use Latin letters, digits, ".", "_" and "-"`);
+  return { theme: { ...changed, name: own }, file, warnings };
+}
 
-/** Everything but window frames of other shapes and icons. */
-function themeFiles(theme: Theme, targets: readonly Target[] = targetNames): Files {
-  const { name, seed, mode, variant, contrast } = theme;
-  const files: Files = {
-    'index.theme': `[Desktop Entry]
+/** The folders of a theme: the theme itself, window frames of other shapes and icons. */
+export function folders({ theme, file }: Made, only: readonly TargetName[] = targetNames, context: Partial<Context> = {}): Record<string, Files> {
+  const { name, mode, metrics, parts, windowButtons: { side, title } } = theme;
+  const made: Record<string, Files> = {
+    '': {
+      'index.theme': `[Desktop Entry]
 Type=X-GNOME-Metatheme
 Name=${name}
-Comment=Material 3, ${seed}, ${mode}, ${variant}, ${contrast}
+Comment=${theme.style}, ${theme.origin}
 Encoding=UTF-8
 
 [X-GNOME-Metatheme]
@@ -76,84 +61,27 @@ GtkTheme=${name}
 MetacityTheme=${name}
 IconTheme=${name}-Icons
 `,
+      // How this theme can be made again, and what else the desktop has to do for it.
+      'theme.json': `${JSON.stringify({ ...file, mode, version, window: { side, title, corners: [metrics.windowRadius, metrics.menuRadius, parts.tooltip.radius] } }, null, 1)}\n`,
+    },
   };
-  for (const target of targets) Object.assign(files, makers[target](theme));
-  return files;
-}
-
-/** Extra window frames, by the suffix apply.sh adds to the theme name. */
-const frameShapes: Record<string, [square: boolean, scale: number]> = { '-Picom': [true, 1], '-xhdpi': [false, 2], '-Picom-xhdpi': [true, 2] };
-export const frameNames = Object.keys(frameShapes);
-function frameFiles(theme: Theme, suffix: string): Files {
-  return under('xfwm4', xfwm4Files(theme, ...frameShapes[suffix]!));
-}
-
-export function generate(options: Options): { theme: Theme; report: Report; files: Files; icons: Files; frames: Record<string, Files> } {
-  const { theme, report } = themeOf(options);
-  return { theme, report, files: themeFiles(theme), icons: iconFiles(theme), frames: Object.fromEntries(frameNames.map((suffix) => [suffix, frameFiles(theme, suffix)])) };
-}
-
-export interface Choice {
-  targets?: readonly Target[];
-  styles?: readonly IconStyle[];
-  frames?: readonly string[];
-}
-
-/** The folders of a built theme: the theme, window frames and icons. */
-export function folders(theme: Theme, { targets = targetNames, styles = iconStyles, frames = frameNames }: Choice = {}): Record<string, Files> {
-  return Object.fromEntries([
-    [theme.name, themeFiles(theme, targets)],
-    ...(targets.includes('xfwm4') ? frames : []).map((suffix) => [theme.name + suffix, frameFiles(theme, suffix)]),
-    ...(targets.includes('icons') ? styles : []).map((style) => [`${theme.name}-Icons${style === 'sharp' ? '-Sharp' : ''}`, ownFolder(withoutCopies(iconFiles(theme, style)))]),
-  ]) as Record<string, Files>;
-}
-
-/** Many names share one drawing. It is written once, and tools/fill-icons.py links the other names to it. */
-export function withoutCopies(files: Files): Files {
-  const first = new Map<string | Uint8Array, string>();
-  const links: Record<string, string> = {};
-  const kept: Files = {};
-  for (const [path, data] of Object.entries(files)) {
-    const folder = dirname(path);
-    const seen = first.get(data);
-    if (seen && dirname(seen) === folder && folder !== '.') links[path] = seen.slice(folder.length + 1);
-    else {
-      first.set(data, path);
-      kept[path] = data;
-    }
+  for (const target of only) {
+    for (const [suffix, files] of Object.entries(targets[target].folders(theme, { ...everything, ...context }))) made[suffix] = { ...made[suffix], ...files };
   }
-  return { ...kept, 'links.json': JSON.stringify(links) };
+  return Object.fromEntries(Object.entries(made).map(([suffix, files]) => [name + suffix, files]));
 }
 
-const dirname = (path: string): string => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '.');
-
-/** FNV-1a over all names and contents, in two halves. It only has to differ between builds. */
-function fingerprint(files: Files): string {
-  const encoder = new TextEncoder();
-  let [a, b] = [0x811c9dc5, 0x01000193];
-  for (const path of Object.keys(files).sort()) {
-    const data = files[path]!;
-    for (const bytes of [encoder.encode(path), typeof data === 'string' ? encoder.encode(data) : data]) {
-      for (const byte of bytes) {
-        a = Math.imul(a ^ byte, 0x01000193);
-        b = Math.imul(b ^ byte, 0x85ebca6b) ^ (b >>> 13);
-      }
-      a = Math.imul(a ^ 0xff, 0x01000193);
-      b = Math.imul(b ^ 0xff, 0x85ebca6b);
-    }
-  }
-  return [a, b].map((half) => (half >>> 0).toString(16).padStart(8, '0')).join('').slice(0, 10);
+/** For tests and tools: a theme from single values. */
+export interface Options {
+  mode: Mode;
+  style?: string;
+  name?: string;
+  [option: string]: string | number | undefined;
 }
-
-/**
- * GTK merges icon themes of one name from the home folder and /usr/share, folder by folder. With fixed folder names
- * an older system copy would show up between new icons, so every build keeps its icons in a folder named after them.
- */
-export function ownFolder(files: Files): Files {
-  const build = `v${fingerprint(files)}`;
-  const index = String(files['index.theme'])
-    .replace(/^Directories=(.*)$/m, (_, dirs: string) => `Directories=${dirs.split(',').map((dir) => `${build}/${dir}`).join(',')}`)
-    .replace(/^\[((?:small|scalable|symbolic)\/.*)\]$/gm, `[${build}/$1]`);
-  const moved = Object.entries(files).map(([path, data]): [string, string | Uint8Array] => [path.includes('/') ? `${build}/${path}` : path, data]);
-  return { ...Object.fromEntries(moved), 'index.theme': index };
+export function themeOf({ mode, style = 'material', name, ...given }: Options): Made {
+  if (given.seed !== undefined) normalizeSeed(String(given.seed));
+  const options = Object.fromEntries(Object.entries(given).filter(([, value]) => value !== undefined));
+  const made = make({ style, options }, mode, name);
+  if (made.warnings.length) throw new Error(made.warnings.join('\n'));
+  return made;
 }

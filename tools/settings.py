@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Window with the settings of the M3 themes. apply.sh adds it to the XFCE settings manager.
+"""Window with the settings of the themes. apply.sh adds it to the XFCE settings manager.
 
 It only collects choices: apply.sh and picom.sh next to it do the work, so the rules stay in one place.
 """
@@ -13,6 +13,7 @@ import subprocess
 
 import cairo
 import day_night
+import theme_file
 import gi
 gi.require_version('Gdk', '3.0')
 gi.require_version('Gtk', '3.0')
@@ -24,9 +25,6 @@ LOGIN = os.path.expanduser('~/.config/autostart/onecoat-icons.desktop')
 # apply.sh keeps the choices here; the program itself may be in /usr/share.
 CHOICES = os.path.expanduser('~/.local/share/onecoat')
 MODES = {'dark': 'Dark', 'light': 'Light', 'sun': 'By the sun', 'hours': 'By the clock'}
-VARIANTS = {'tonal': 'Calm', 'vibrant': 'Vibrant'}
-DENSITIES = {'compact': 'Normal', 'comfortable': 'Large, for touch'}
-TINTS = {0: 'None', 1: 'Subtle', 2: 'Medium', 3: 'Strong'}
 
 # Titles of rows are equally wide in every section.
 COLUMN = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
@@ -63,26 +61,39 @@ def read(path):
         return ''
 
 
-class Colours:
-    """wheel.json: 24 colours, and how every theme made from them looks."""
+class Styles:
+    """wheel.json: 24 colours, the styles with their options, and how every theme made from them looks."""
     def __init__(self):
-        table = json.load(open(f'{HERE}/wheel.json', encoding='utf-8'))
-        self.wheel = table['colours']
-        self.parts = table['preview']
+        with open(f'{HERE}/wheel.json', encoding='utf-8') as file:
+            table = json.load(file)
+        self.wheel, self.parts = table['colours'], table['preview']
+        self.all = {style['id']: style for style in table['styles']}
 
-    def look(self, colour, mode, variant, contrast, tint):
-        row = colour['looks'][f'{mode} {variant} {contrast} {tint}']
+    def options(self, style):
+        """Everything but the colour, which has the wheel."""
+        return [option for option in self.all[style]['options'] if option['type'] != 'colour']
+
+    def look(self, style, index, mode, values):
+        """Colours of the preview by their names."""
+        key = [values[option['key']] for option in self.options(style) if not option.get('sizes')]
+        row = self.all[style]['looks'][' '.join([mode, *key])][index]
         return {part: rgb(row[i * 7:i * 7 + 7]) for i, part in enumerate(self.parts)}
+
+    def shape(self, style, values):
+        return self.all[style]['shapes'][' '.join(values[option['key']] for option in self.options(style) if option.get('sizes'))]
 
 
 def rgb(colour):
     return tuple(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
-def parse(name):
-    """What a theme name says, see src/wheel.ts."""
-    found = re.fullmatch(r'M3-(\w+)-(Dark|Light)(-Vibrant)?(-Contrast)?(?:-Tint(\d))?(-Comfortable)?', name)
-    return found and (found[1], found[2].lower(), 'vibrant' if found[3] else 'tonal', 'high' if found[4] else 'standard', int(found[5] or 1), 'comfortable' if found[6] else 'compact')
+def chosen_before():
+    """The choice behind the theme in use, or the beginning of a new one."""
+    try:
+        choice = theme_file.load(setting('xsettings', '/Net/ThemeName'))
+    except (OSError, ValueError):
+        choice = None
+    return choice or {'format': 1, 'style': 'material', 'options': {'seed': '#6750A4'}, 'mode': 'dark'}
 
 
 def oklab(colour):
@@ -192,7 +203,7 @@ class Wheel(Gtk.DrawingArea):
             context.arc(0, 0, outer, middle - turn / 2 + gap, middle + turn / 2 - gap)
             context.arc_negative(0, 0, inner, middle + turn / 2 - gap, middle - turn / 2 + gap)
             context.close_path()
-            context.set_source_rgb(*self.look(colour)['accent'])
+            context.set_source_rgb(*self.look(index)['accent'])
             context.fill_preserve() if chosen else context.fill()
             if chosen:
                 Gdk.cairo_set_source_rgba(context, text)
@@ -315,8 +326,12 @@ class Preview(Gtk.DrawingArea):
         context.pop_group_to_source()
         context.paint_with_alpha(1 if self.is_sensitive() else 0.38)
 
-    def desktop(self, context, c, sharp, coloured, menu_icons, smooth, large):
+    def desktop(self, context, c, shape, sharp, coloured, menu_icons, smooth):
         self.sharp = sharp
+        large = shape['control'] > 24
+        # The whole desktop is drawn smaller than it is.
+        corner = shape['window'] * 0.75
+        small = shape['row'] * 0.6
         if self.wallpaper:
             Gdk.cairo_set_source_pixbuf(context, self.wallpaper, (self.WIDTH - self.wallpaper.get_width()) / 2, (self.HEIGHT - self.wallpaper.get_height()) / 2)
         else:
@@ -338,33 +353,46 @@ class Preview(Gtk.DrawingArea):
         left, top, width, height = 42, 14, 300, 200
         if smooth:
             for i in range(6):
-                rounded(context, left - i, top + 3 - i, width + 2 * i, height + 2 * i, 12 + i)
+                rounded(context, left - i, top + 3 - i, width + 2 * i, height + 2 * i, corner + i)
                 context.set_source_rgba(0, 0, 0, 0.05)
                 context.fill()
-        rounded(context, left, top, width, height, 12)
+        rounded(context, left, top, width, height, corner)
         context.set_source_rgb(*c['window'])
         context.fill()
         context.save()
-        rounded(context, left, top, width, height, 12)
+        rounded(context, left, top, width, height, corner)
         context.clip()
         context.rectangle(left, top, width, 26)
         context.set_source_rgb(*c['raised'])
         context.fill()
         context.restore()
-        self.text(context, left + 14, top + 13, 250, tr('Files'), c['text'])
-        self.sign(context, 'close', left + width - 24, top + 6, 14, c['text'])
+        if shape['title'] == 'center':
+            self.text(context, left + width / 2, top + 13, 180, tr('Files'), c['text'], middle=True)
+        else:
+            self.text(context, left + 14, top + 13, 250, tr('Files'), c['text'])
+        if shape['side'] == 'left':
+            for i, part in enumerate(('close', 'minimize', 'maximize')):
+                context.arc(left + 16 + i * 15, top + 13, 5, 0, 2 * math.pi)
+                context.set_source_rgb(*c[part])
+                context.fill()
+        else:
+            self.sign(context, 'close', left + width - 24, top + 6, 14, c['text'])
 
         rounded(context, left + 10, top + 34, 104, 122, 6)
         context.set_source_rgb(*c['list'])
         context.fill()
         # Height of a row and of a button.
         line, tall = (32, 30) if large else (26, 24)
-        rounded(context, left + 14, top + 38, 96, line - 4, 6)
-        context.set_source_rgb(*c['tile'])
+        rounded(context, left + 14, top + 38, 96, line - 4, max(small, 0.01))
+        context.set_source_rgb(*c['row'])
         context.fill()
+        if c['marker'] != c['row']:
+            rounded(context, left + 14, top + 38 + (line - 4) / 2 - 6, 2, 12, 1)
+            context.set_source_rgb(*c['marker'])
+            context.fill()
         rows = ((tr('Documents'), 'folder'), (tr('Music'), 'play'), (tr('Terminal'), 'terminal'))
         for i, (words, kind) in enumerate(rows):
-            colour = c['mark'] if i == 0 else c['text']
+            colour = c['onRow'] if i == 0 else c['text']
             if menu_icons:
                 self.sign(context, kind, left + 19, top + 38 + (line - 4) / 2 - 7 + i * line, 14, colour)
             self.text(context, left + (39 if menu_icons else 21), top + 38 + (line - 4) / 2 + i * line, 71 if menu_icons else 89, words, colour)
@@ -372,7 +400,7 @@ class Preview(Gtk.DrawingArea):
         for i, kind in enumerate(('folder', 'sliders', 'play')):
             x, y = left + 126 + i * 56, top + 36
             rounded(context, x, y, 44, 44, 0.01 if self.sharp else 12)
-            context.set_source_rgb(*(c['accent'] if kind == 'folder' else c['tile']))
+            context.set_source_rgb(*(c['folder'] if kind == 'folder' else c['tile']))
             context.fill()
             if kind == 'play' and coloured:
                 # Stands for the logo of a program.
@@ -381,9 +409,9 @@ class Preview(Gtk.DrawingArea):
                 context.fill()
                 self.sign(context, 'play', x + 10, y + 10, 24, (1, 1, 1))
             else:
-                self.sign(context, kind, x + 10, y + 10, 24, c['onAccent'] if kind == 'folder' else c['mark'])
+                self.sign(context, kind, x + 10, y + 10, 24, c['folderMark'] if kind == 'folder' else c['mark'])
 
-        rounded(context, left + 127, top + 95, 16, 16, 4)
+        rounded(context, left + 127, top + 95, 16, 16, shape['check'])
         context.set_source_rgb(*c['accent'])
         context.fill()
         self.sign(context, 'check', left + 129, top + 97, 12, c['onAccent'])
@@ -397,15 +425,18 @@ class Preview(Gtk.DrawingArea):
         context.fill()
 
         for x, wide, words, ground, mark in ((left + 126, 74, tr('Close'), 'button', 'onButton'), (left + 206, 84, tr('Save'), 'accent', 'onAccent')):
-            rounded(context, x, top + height - 10 - tall, wide, tall, tall / 2)
+            rounded(context, x + 0.5, top + height - 9.5 - tall, wide - 1, tall - 1, min(shape['button'], (tall - 1) / 2))
             context.set_source_rgb(*c[ground])
-            context.fill()
+            context.fill_preserve()
+            context.set_source_rgb(*c['buttonLine' if ground == 'button' else ground])
+            context.set_line_width(1)
+            context.stroke()
             self.text(context, x + wide / 2, top + height - 10 - tall / 2, wide - 12, words, c[mark], middle=True)
 
 
 class Choice:
     """A row of radio buttons."""
-    def __init__(self, grid, row, title, options, chosen, changed=lambda: None):
+    def __init__(self, grid, row, title, options, chosen, changed=lambda: None, translated=True):
         label = Gtk.Label(label=title, xalign=0)
         COLUMN.add_widget(label)
         grid.attach(label, 0, row, 1, 1)
@@ -414,7 +445,7 @@ class Choice:
         self.buttons = {}
         first = None
         for value, words in options.items():
-            text = tr(words)
+            text = tr(words) if translated else words
             button = Gtk.RadioButton.new_with_label_from_widget(first, text)
             first = first or button
             button.get_accessible().set_name(f'{title} {text}')
@@ -425,6 +456,22 @@ class Choice:
 
     def get(self):
         return next(value for value, button in self.buttons.items() if button.get_active())
+
+    def set(self, value):
+        if value in self.buttons:
+            self.buttons[value].set_active(True)
+
+
+class Tick:
+    """An option with two values as a check box."""
+    def __init__(self, button, off, on):
+        self.button, self.off, self.on = button, off, on
+
+    def get(self):
+        return self.on if self.button.get_active() else self.off
+
+    def set(self, value):
+        self.button.set_active(value == self.on)
 
 
 class Window(Gtk.ApplicationWindow):
@@ -439,30 +486,36 @@ class Window(Gtk.ApplicationWindow):
         outside.add(columns)
         icons = setting('xsettings', '/Net/IconThemeName')
         self.picom_was = '-Picom' in setting('xfwm4', '/general/theme')
-        self.colours = Colours()
-        names = [colour['name'] for colour in self.colours.wheel]
-        current = parse(setting('xsettings', '/Net/ThemeName')) or ('Violet', 'dark', 'tonal', 'standard', 1, 'compact')
+        self.styles = Styles()
+        seeds = [colour['seed'] for colour in self.styles.wheel]
+        self.before = chosen_before()
+        style = self.before['style'] if self.before.get('style') in self.styles.all else 'material'
+        given = self.before.get('options', {})
         # A colour of one's own stays until another one is chosen.
-        self.own, mode, variant, contrast, tint, density = current
+        self.own, mode = given.get('seed'), self.before.get('mode', 'dark')
         self.schedule = day_night.read(day_night.CHOICE).strip()
         if self.schedule:
             mode = 'sun' if self.schedule == 'sun' else 'hours'
-        chosen = names.index(self.own) if self.own in names else None
+        chosen = seeds.index(self.own) if self.own in seeds else None
 
         looks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
         columns.add(looks)
         columns.add(page)
-        self.wheel = Wheel(self.colours.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
-        self.preview = Preview(lambda: ([self.look(self.colours.wheel[self.wheel.shown() or 0], shown) for shown in self.shown()], self.corners.get() == 'sharp', self.logos.get() == 'color', self.menus.get_active(), self.picom.get_active(), self.density.get() == 'comfortable'))
+        self.wheel = Wheel(self.styles.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
+        self.preview = Preview(lambda: (
+            [self.look(self.wheel.shown() or 0, shown) for shown in self.shown()], self.styles.shape(self.style.get(), self.values()),
+            self.corners.get() == 'sharp', self.logos.get() == 'color', self.menus.get_active(), self.picom.get_active()))
         looks.add(self.wheel)
         find = Gtk.Button(label=tr('Colour of the wallpaper'), halign=Gtk.Align.CENTER)
         find.connect('clicked', self.find_colour)
         looks.add(find)
         looks.add(self.preview)
 
-        grid = self.section(page, tr('Colours'))
-        self.mode = Choice(grid, 0, tr('Theme'), MODES, mode, self.show_choice)
+        # The first rows are for every style, the rest is what the chosen one declares.
+        grid = self.section(page, tr('Theme'))
+        self.style = Choice(grid, 0, tr('Style'), {name: one['title'] for name, one in self.styles.all.items()}, style, self.change_style, translated=False)
+        self.mode = Choice(grid, 1, tr('Colours'), MODES, mode, self.show_choice)
         if not isinstance(day_night.hours('sun'), (tuple, str)):
             self.mode.buttons['sun'].set_sensitive(False)
             self.mode.buttons['sun'].set_tooltip_text(tr('The time zone of the system has no city'))
@@ -479,11 +532,14 @@ class Window(Gtk.ApplicationWindow):
         for part in (Gtk.Label(label=tr('Light from')), self.light_from, Gtk.Label(label=tr('to')), self.light_to):
             clock.add(part)
         self.when.add_named(clock, 'hours')
-        grid.attach(self.when, 1, 1, 1, 1)
-        self.variant = Choice(grid, 2, tr('Colours'), VARIANTS, variant, self.show_choice)
-        self.tint = Choice(grid, 3, tr('Background tint'), TINTS, tint, self.show_choice)
-        self.density = Choice(grid, 4, tr('Buttons and rows'), DENSITIES, density, self.show_choice)
-        self.contrast = self.tick(grid, 5, tr('High contrast'), contrast == 'high')
+        grid.attach(self.when, 1, 2, 1, 1)
+        # A stack is as high as its highest page, so the window keeps its size.
+        self.pages, self.forms = Gtk.Stack(), {}
+        for name in self.styles.all:
+            form = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12, margin_top=8)
+            self.pages.add_named(form, name)
+            self.forms[name] = {option['key']: self.option(form, row, option, given.get(option['key'])) for row, option in enumerate(self.styles.options(name))}
+        page.add(self.pages)
 
         grid = self.section(page, tr('Icons'))
         self.corners = Choice(grid, 0, tr('Corners'), {'rounded': 'Rounded', 'sharp': 'Sharp'}, 'sharp' if icons.endswith('-Sharp') else 'rounded', self.show_choice)
@@ -512,7 +568,7 @@ class Window(Gtk.ApplicationWindow):
         bottom.pack_end(self.apply, False, False, 0)
         bottom.pack_end(close, False, False, 0)
         self.sections = [columns]
-        self.connect('show', lambda _: self.show_choice())
+        self.connect('show', lambda _: (self.pages.set_visible_child_name(self.style.get()), self.show_choice()))
         # Closing in the middle would leave the theme half switched.
         self.connect('delete-event', lambda *_: self.spinner.get_property('active'))
 
@@ -521,6 +577,28 @@ class Window(Gtk.ApplicationWindow):
         grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12)
         page.add(grid)
         return grid
+
+    def option(self, grid, row, option, value):
+        """The widget for an option of a style, by its type."""
+        value = str(value)
+        if option['type'] == 'switch':
+            return Tick(self.tick(grid, row, tr(option['title']), value == option['on']), option['off'], option['on'])
+        values = {one['value']: one['title'] for one in option['values']}
+        return Choice(grid, row, tr(option['title']), values, value if value in values else option['default'], self.show_choice)
+
+    def values(self, style=None):
+        return {key: widget.get() for key, widget in self.forms[style or self.style.get()].items()}
+
+    def change_style(self):
+        """What both styles have, such as the size of buttons, goes along."""
+        if not hasattr(self, 'status'):
+            return
+        style = self.style.get()
+        for key, value in self.values(self.pages.get_visible_child_name()).items():
+            if key in self.forms[style]:
+                self.forms[style][key].set(value)
+        self.pages.set_visible_child_name(style)
+        self.show_choice()
 
     def tick(self, grid, row, text, active):
         button = Gtk.CheckButton(label=text, active=active)
@@ -538,7 +616,7 @@ class Window(Gtk.ApplicationWindow):
 
     def find_colour(self, _):
         picture = self.preview.wallpaper
-        found = picture and main_colour(pixels(picture), self.colours.wheel)
+        found = picture and main_colour(pixels(picture), self.styles.wheel)
         if found is None:
             self.status.set_text(tr('The wallpaper has almost no colour'))
         else:
@@ -556,15 +634,22 @@ class Window(Gtk.ApplicationWindow):
     def mode_now(self):
         return day_night.wanted(self.wish()) or 'light' if self.wish() != 'off' else self.mode.get()
 
-    def look(self, colour, mode=None):
-        return self.colours.look(colour, mode or self.mode_now(), self.variant.get(), 'high' if self.contrast.get_active() else 'standard', self.tint.get())
+    def look(self, index, mode=None):
+        return self.styles.look(self.style.get(), index, mode or self.mode_now(), self.values())
 
     def theme(self):
-        """The name says how to make the theme."""
-        colour = self.own if self.wheel.chosen is None else self.colours.wheel[self.wheel.chosen]['name']
-        tint = self.tint.get()
-        return ''.join((f'M3-{colour}-{self.mode_now().title()}', '-Vibrant' if self.variant.get() == 'vibrant' else '', '-Contrast' if self.contrast.get_active() else '',
-                        '' if tint == 1 else f'-Tint{tint}', '-Comfortable' if self.density.get() == 'comfortable' else ''))
+        """Writes the choice as a theme file for apply.sh."""
+        style = self.style.get()
+        seed = self.own if self.wheel.chosen is None else self.styles.wheel[self.wheel.chosen]['seed']
+        choice = {'format': 1, 'style': style, 'options': {'seed': seed, **self.values()}, 'mode': self.mode_now()}
+        if style == self.before.get('style'):
+            # The window does not show these, so it must not lose them.
+            choice.update({key: self.before[key] for key in ('name', 'overrides') if key in self.before})
+        os.makedirs(CHOICES, exist_ok=True)
+        path = f'{CHOICES}/choice.json'
+        with open(path, 'w', encoding='utf-8') as file:
+            json.dump(choice, file, indent=1)
+        return path
 
     def show_choice(self):
         # The parts of the window call this while it is still being built.

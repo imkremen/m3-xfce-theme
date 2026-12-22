@@ -1,3 +1,4 @@
+import itertools
 import json
 import os
 import sys
@@ -16,11 +17,18 @@ class Settings(unittest.TestCase):
     with open(f'{TOOLS}/wheel.json', encoding='utf-8') as file:
         wheel = json.load(file)['colours']
 
-    def test_names(self):
-        self.assertEqual(settings.parse('M3-Violet-Dark'), ('Violet', 'dark', 'tonal', 'standard', 1, 'compact'))
-        self.assertEqual(settings.parse('M3-36618E-Light-Vibrant-Contrast-Tint0-Comfortable'), ('36618E', 'light', 'vibrant', 'high', 0, 'comfortable'))
-        for wrong in ('Adwaita', 'M3-Violet', 'M3-Violet-Dark-Icons', 'M3-Violet-Dark-Picom'):
-            self.assertIsNone(settings.parse(wrong), wrong)
+    def test_every_choice_has_a_look_and_a_shape(self):
+        styles = settings.Styles()
+        self.assertEqual(list(styles.all), ['material', 'facet', 'pearl'])
+        for name in styles.all:
+            options = styles.options(name)
+            every = [option['values'] and [one['value'] for one in option['values']] if option['type'] == 'choice' else [option['off'], option['on']] for option in options]
+            for values in itertools.product(*every):
+                chosen = dict(zip([option['key'] for option in options], values))
+                self.assertGreater(styles.shape(name, chosen)['control'], 0)
+                for mode in ('dark', 'light'):
+                    look = styles.look(name, 23, mode, chosen)
+                    self.assertEqual(len(look), len(styles.parts))
 
     def test_a_picture_of_one_colour_gives_that_colour(self):
         for index, colour in enumerate(self.wheel):

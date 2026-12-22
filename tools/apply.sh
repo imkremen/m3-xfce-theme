@@ -1,7 +1,11 @@
 #!/bin/sh
-# Make a theme for the current user and switch XFCE to it. The name says how to make it:
-# M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3], where COLOUR is one from wheel.json or RRGGBB.
-# Usage: sh tools/apply.sh M3-Violet-Dark    or, for a theme with a name of your own: sh tools/apply.sh NAME FOLDER_WITH_BUILT_THEMES
+# Make a theme for the current user and switch XFCE to it.
+# Usage: sh tools/apply.sh FILE.json         a theme file: style, colour and the other choices (docs/ARCHITECTURE.md)
+#        sh tools/apply.sh M3-Violet-Dark    the same in one word for the Material style:
+#                                            M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable],
+#                                            where COLOUR is one from wheel.json or RRGGBB
+#        sh tools/apply.sh NAME FOLDER       a theme that `npm run build` made
+# The theme gets a name of its own, such as Violet-Dark-3fa2c1, with the choice in its theme.json.
 # --picom uses the square window frame that picom rounds (see picom.sh).
 # --system also copies the theme for programs that run as root (asks for the sudo password).
 # --no-menu-icons hides the icons in menus, --menu-icons brings them back.
@@ -71,11 +75,13 @@ flock 9
 # The settings window and the login entries work from a copy, so the project folder may go away.
 copy_scripts() {
   [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ] || return 0
-  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py onecoat.svg; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf theme_file.py fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py onecoat.svg; do cp "$here/$file" "$helper/"; done
   echo "$version" > "$helper/version"
 }
 # Every theme of ours has this file with this first line; until 0.2.1 it was in Ukrainian.
 ours() { head -1 "$1" 2>/dev/null | grep -qE '^/\* .*: (generated from|згенеровано з) #'; }
+# Names that this script gives, now and before version 0.4. Only such folders may be removed.
+made_here() { case $1 in ""|*/*|.*) return 1 ;; M3-*|*-Dark-??????|*-Light-??????) return 0 ;; *) return 1 ;; esac; }
 # With the type, because the property may not exist yet.
 put() { xfconf-query -c "$1" -p "$2" -n -t string -s "$3"; }
 
@@ -93,7 +99,8 @@ else
   name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt auto|system] THEME [FOLDER]}
 fi
 from=${2:-}
-case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
+[ -z "$from" ] || case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
+[ -n "$from" ] || [ -n "$switch" ] || python3 "$here/theme_file.py" --mode "$name" >/dev/null
 if [ -z "$style" ]; then case $(xfconf-query -c xsettings -p /Net/IconThemeName) in *-Icons-Sharp) style=sharp ;; esac; fi
 suffix=-Icons
 [ "$style" != sharp ] || suffix=-Icons-Sharp
@@ -174,19 +181,21 @@ else
   made=1
   from=$(mktemp -d)
   trap 'rm -rf "${from:?}"' EXIT
+  python3 "$here/theme_file.py" "$name" > "$from/choice.json"
+  mode=$(python3 "$here/theme_file.py" --mode "$name")
   other=
   if [ -f "$helper/schedule" ]; then
-    light=$(echo "$name" | sed -E 's/^(M3-[^-]+-)(Dark|Light)/\1Light/')
-    dark=$(echo "$name" | sed -E 's/^(M3-[^-]+-)(Dark|Light)/\1Dark/')
-    case $(python3 "$here/day_night.py" --now) in light) name=$light ;; dark) name=$dark ;; esac
-    if [ "$name" = "$light" ]; then other=$dark; else other=$light; fi
-    names="$name $other"
+    case $(python3 "$here/day_night.py" --now) in light) mode=light ;; dark) mode=dark ;; esac
+    if [ "$mode" = light ]; then other=dark; else other=light; fi
   fi
+  # It prints the name of the theme.
+  generate() { gjs -m "$here/generator.js" "$from/choice.json" "$1" "$from" "${style:-rounded}" "${frame#-}"; }
   # Both halves at once: each takes several seconds.
-  if [ -n "$other" ]; then ( gjs -m "$here/generator.js" "$other" "$from" "${style:-rounded}" "${frame#-}"; install_theme "$other" "$from" ) & fi
-  gjs -m "$here/generator.js" "$name" "$from" "${style:-rounded}" "${frame#-}"
+  if [ -n "$other" ]; then ( generate "$other" > "$from/other"; install_theme "$(cat "$from/other")" "$from" ) & fi
+  name=$(generate "$mode")
   install_theme "$name" "$from"
-  [ -z "$other" ] || wait $!
+  names=$name
+  if [ -n "$other" ]; then wait $!; names="$name $(cat "$from/other")"; fi
 fi
 # Programs installed later get theirs at the next login.
 auto=$HOME/.config/autostart/onecoat-icons.desktop
@@ -217,7 +226,24 @@ fi
 put xsettings /Net/ThemeName "$name"
 put xsettings /Net/IconThemeName "$iconset"
 put xfwm4 /general/theme "$name$frame"
-put xfwm4 /general/title_alignment left
+# shellcheck disable=SC2046
+set -- $(python3 "$here/theme_file.py" --window "$name")
+put xfwm4 /general/title_alignment "$2"
+sh "$here/picom.sh" corners "$3" "$4" "$5"
+if [ "$1" = left ]; then
+  if [ ! -f "$helper/buttons" ]; then
+    remember "$helper/buttons" xfwm4 /general/button_layout string
+    remember "$helper/buttons" xsettings /Gtk/DecorationLayout string
+  fi
+  put xfwm4 /general/button_layout 'CHM|'
+  put xsettings /Gtk/DecorationLayout 'close,minimize,maximize:'
+elif [ -f "$helper/buttons" ]; then
+  # Back to the side that the user had before a style with the buttons on the left.
+  while IFS='	' read -r channel property type value; do
+    if [ -n "$value" ]; then put "$channel" "$property" "$value"; else xfconf-query -c "$channel" -p "$property" -r 2>/dev/null || true; fi
+  done < "$helper/buttons"
+  rm -f "$helper/buttons"
+fi
 [ -z "$menu_icons" ] || xfconf-query -c xsettings -p /Gtk/MenuImages -n -t bool -s "$menu_icons"
 
 [ -z "$qt" ] || sh "$here/qt.sh" "$qt"
@@ -303,7 +329,7 @@ fi
 # A new choice makes a new theme, so take the one it replaces away. Only those that this script made are in the list.
 if [ -f "$helper/made" ]; then
   while read -r old; do
-    case $old in */*) continue ;; M3-*) ;; *) continue ;; esac
+    made_here "$old" || continue
     case " $names " in *" $old "*) continue ;; esac
     for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${old:?}$part"; done
     rm -rf "${icons:?}/${old:?}-Icons" "${icons:?}/${old:?}-Icons-Sharp"
@@ -318,7 +344,7 @@ if [ -n "$system" ]; then
   gone=
   if [ -f "$helper/system" ]; then
     while read -r old; do
-      case $old in */*) continue ;; M3-*) ;; *) continue ;; esac
+      made_here "$old" || continue
       case " $names " in *" $old "*) ;; *) gone="$gone $old" ;; esac
     done < "$helper/system"
   fi

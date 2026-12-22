@@ -19,7 +19,7 @@ put_back() { # FILE: lines of CHANNEL, PROPERTY, TYPE, VALUE; an empty value mea
 }
 
 remove() { # NAME of a theme that apply.sh made
-  case $1 in */*) return ;; M3-*) ;; *) return ;; esac
+  case $1 in */*|.*) return ;; M3-*|*-Dark-??????|*-Light-??????) ;; *) return ;; esac
   for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${1:?}$part"; done
   rm -rf "${icons:?}/${1:?}-Icons" "${icons:?}/${1:?}-Icons-Sharp"
 }
@@ -55,6 +55,7 @@ main() {
   if ours "$user4"; then rm -f "$user4"; fi
 
   panel=
+  if [ -s "$helper/buttons" ]; then put_back "$helper/buttons"; fi
   if [ -s "$helper/before-panel" ]; then put_back "$helper/before-panel"; panel=1; fi
   for dock in "$HOME"/.config/xfce4/panel/docklike-*.rc; do
     [ -f "$dock.before-onecoat" ] || continue
@@ -87,7 +88,7 @@ main() {
     ${ONECOAT_ROOT:-sudo} sh -c '[ -z "$1" ] || rm -f "$1"
     shift
     for name; do
-      case $name in */*) continue ;; M3-*) ;; *) continue ;; esac
+      case $name in */*|.*) continue ;; M3-*|*-Dark-??????|*-Light-??????) ;; *) continue ;; esac
       rm -rf "/usr/share/themes/${name:?}" "/usr/share/icons/${name:?}-Icons" "/usr/share/icons/${name:?}-Icons-Sharp"
     done' sh "$updater" $(cat "$helper/system" 2>/dev/null) || { echo "the look is back, but the files in /usr stay; run this again to remove them" >&2; exit 1; }
   fi

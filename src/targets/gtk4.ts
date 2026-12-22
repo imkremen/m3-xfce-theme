@@ -1,10 +1,9 @@
-import { colors, disabledOpacity, disabledText, parts, type Colors, type Parts, type Theme } from './components.ts';
-import { commonCss, defineColors, header, namedColors } from './css.ts';
-import { box, focus, height, look, paint } from './emit.ts';
-import { sizes } from './tokens.ts';
+import { disabledText, type PartName, type Surfaces, type Theme } from '../core/design.ts';
+import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
+import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
 
 /** Colours read by libadwaita when this file is used as ~/.config/gtk-4.0/gtk.css. */
-export function adwaitaColors(c: Colors): string {
+export function adwaitaColors(c: Surfaces): string {
   const pairs: Record<string, [string, string]> = {
     window: [c.window, c.text],
     view: [c.list, c.text],
@@ -22,7 +21,7 @@ export function adwaitaColors(c: Colors): string {
     warning: [c.warning, c.onWarning],
   };
   const named: Record<string, string> = {
-    accent_color: c.accent,
+    accent_color: c.accentText,
     destructive_color: c.error,
     error_color: c.error,
     success_color: c.success,
@@ -39,10 +38,11 @@ export function adwaitaColors(c: Colors): string {
 }
 
 export function gtk4Css(theme: Theme): string {
-  const t = sizes(theme.density);
-  const c = colors(theme);
-  const part: Parts = parts(theme);
-  const mark = (selector: string, name: keyof Parts): string => focus(4, selector, part[name], c.accent);
+  const t = theme.metrics;
+  const c = theme.surfaces;
+  const part = theme.parts;
+  const mark = (selector: string, name: PartName): string => focus(4, selector, part[name], theme);
+  const titled = (name: string): string => `headerbar windowcontrols > button.${name}`;
   return `${header(theme)}${namedColors(theme)}${adwaitaColors(c)}${commonCss(theme)}
 /* Заголовки: у відсотках, щоб зростали разом із системним шрифтом */
 ${Object.entries(t.headings).map(([name, [size, weight]]) => `.${name} { font-size: ${Math.round((size / t.textSize) * 100)}%; font-weight: ${weight}; }`).join('\n')}
@@ -51,7 +51,7 @@ ${Object.entries(t.headings).map(([name, [size, weight]]) => `.${name} { font-si
 ${mark('button, link', 'button')}
 ${mark('checkbutton', 'checkRow')}
 ${mark('switch', 'switch')}
-scale:focus-visible > trough > slider { outline: ${t.focusWidth}px solid ${c.accent}; outline-offset: ${part.slider.focus}px; }
+scale:focus-visible > trough > slider { outline: ${t.focusWidth}px solid ${c.focus}; outline-offset: ${part.slider.focus}px; }
 checkbutton { border-radius: ${part.checkRow.radius}px; }
 expander-widget { border-radius: ${part.expander.radius}px; }
 ${mark('expander-widget', 'expander')}
@@ -59,7 +59,7 @@ ${mark('expander-widget', 'expander')}
 flowboxchild { border-radius: ${part.row.radius}px; }
 ${mark('row, gridview > child, flowboxchild, columnview row', 'row')}
 ${mark('notebook > header tab', 'tab')}
-notebook:focus-visible > header tab:checked { outline: ${t.focusWidth}px solid ${c.accent}; outline-offset: ${part.tab.focus}px; }
+notebook:focus-visible > header tab:checked { outline: ${t.focusWidth}px solid ${c.focus}; outline-offset: ${part.tab.focus}px; }
 ${mark('modelbutton', 'menuItem')}
 ${mark('entry, spinbutton', 'field')}
 check, radio { -gtk-icon-size: ${t.mark}px; }
@@ -80,18 +80,18 @@ ${look('combobox > box.linked > entry + button.combo', part.fieldButton)}
 
 /* Меню й підказка */
 popover > contents { ${box(part.menu)} ${paint(part.menu.rest)} box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-popover > arrow { border: 1px solid ${c.line}; background-color: ${c.raised}; }
+popover > arrow { border: 1px solid ${c.line}; background-color: ${cssColor(part.menu.rest.bg!)}; }
 popover.background { background-color: transparent; }
 popover listview, popover list { background-color: transparent; }
 ${look('modelbutton, popover.menu modelbutton', part.menuItem)}
 modelbutton { ${box(part.menuItem)} }
 modelbutton:selected { ${paint(part.menuItem.hover)} }
-modelbutton:disabled { opacity: ${disabledOpacity(theme)}; }
+modelbutton:disabled { opacity: ${t.disabled}; }
 modelbutton arrow { min-width: 16px; min-height: 16px; }
 modelbutton arrow.right { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 modelbutton arrow.left { -gtk-icon-source: -gtk-icontheme("pan-start-symbolic"); }
 modelbutton accelerator { font-size: ${t.captionSize}px; color: ${c.dim}; }
-popover.menu separator { margin: 5px 8px; }
+${hoverText(theme, 'modelbutton:hover, modelbutton:selected')}popover.menu separator { margin: 5px 8px; }
 menubar { padding: 0 6px; background-color: ${c.window}; }
 menubar > item { ${box(part.menubarItem)} }
 menubar > item:hover, menubar > item:selected { ${paint(part.menubarItem.hover)} }
@@ -104,8 +104,8 @@ window.csd.maximized, window.csd.fullscreen, window.csd.tiled { border-radius: 0
 window.solid-csd { border-radius: 0; }
 window.messagedialog { background-color: ${c.dialog}; }
 windowcontrols { border-spacing: 0; }
-windowcontrols > button { min-width: ${t.control}px; ${height(t.control)} padding: 0; }
-${look('headerbar windowcontrols > button.close', part.closeButton)}
+windowcontrols > button { ${square(part.button, t.control)} padding: 0; }
+${windowButtons(theme, 'headerbar windowcontrols > button', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') })}
 
 /* Підписи поділок відступають від кружка, який ширший за смугу. */
 scale.horizontal marks.top { margin-bottom: ${(t.mark - t.track) / 2}px; }

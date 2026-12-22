@@ -1,3 +1,5 @@
+import type { Metrics } from '../../core/design.ts';
+
 /** Design decisions from docs/DECISIONS.md and prototype/Widgets.dc.html, in CSS pixels. */
 export const tokens = {
   control: 24,
@@ -27,8 +29,8 @@ export const tokens = {
   track: 4,
   /** Visible part of the scroll bar, and with the area for the mouse. */
   scroll: { bar: 8, area: 14, length: 32 },
-  /** WCAG 2.2, 1.4.11: outlines of controls. */
-  outlineContrast: 3,
+  /** Weight of the text of buttons and tabs. */
+  weight: 500,
   textSize: 13,
   captionSize: 12,
   /** Text styles of GTK 4 and libadwaita: size in pixels and weight. */
@@ -53,16 +55,12 @@ export const tokens = {
   focusOffset: 2,
   /** Marks under window buttons on the panel, as on the ChromeOS shelf. */
   indicator: { active: 12, running: 6, thickness: 2, inset: 2 },
-  /** WCAG 2.2 AA for normal text. */
-  textContrast: 4.5,
-  /** WCAG 2.2 AAA, for the high contrast themes. */
-  textContrastHigh: 7,
 } as const;
 
 export const densities = ['compact', 'comfortable'] as const;
 export type Density = (typeof densities)[number];
 
-type Sizes = { [name in keyof typeof tokens]: (typeof tokens)[name] extends number ? number : (typeof tokens)[name] extends { bar: number } ? { bar: number; area: number; length: number } : (typeof tokens)[name] };
+type Sizes = { [name in keyof typeof tokens]: name extends keyof Metrics ? Metrics[name] : (typeof tokens)[name] extends number ? number : (typeof tokens)[name] };
 
 /** What the comfortable density changes: targets of 32 px, for touch screens and for less exact hands. */
 const comfortable: Partial<Sizes> = {

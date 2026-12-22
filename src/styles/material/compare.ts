@@ -5,7 +5,7 @@ const seeds: Record<string, string> = { фіолетовий: '#6750A4', зел�
 
 /** Read the hand-written palettes `P` from the mockup source. */
 export function readMockPalettes(): Record<string, { dark: Palette; light: Palette }> {
-  const source = readFileSync(new URL('../prototype/build.py', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../../../prototype/build.py', import.meta.url), 'utf8');
   const row = '((?:[0-9A-F]{6} ){19}[0-9A-F]{6})';
   const parse = (text: string) =>
     Object.fromEntries(text.split(' ').map((hex, i) => [roleNames[i], `#${hex}`])) as Palette;

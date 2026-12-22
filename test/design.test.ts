@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { readings, unreadable } from '../src/core/contrast.ts';
+import { complete, valuesOf } from '../src/core/options.ts';
+import { readThemeFile } from '../src/core/theme-file.ts';
+import { folders, make, themeOf } from '../src/generate.ts';
+import { styles } from '../src/styles/index.ts';
+import { version } from '../src/version.ts';
+import '../src/hosts/node.ts';
+
+const src = fileURLToPath(new URL('../src/', import.meta.url));
+const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+test('styles and targets do not know about each other', () => {
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' }).map((path) => path.replaceAll('\\', '/')).filter((path) => path.endsWith('.ts'));
+  const forbidden: [folder: string, imports: RegExp][] = [
+    ['core/', /from '\.\.\/(styles|targets|hosts)/],
+    ['styles/', /from '[./]*\/(targets|hosts)/],
+    ['targets/', /from '[./]*\/(styles|hosts)/],
+  ];
+  for (const [folder, imports] of forbidden) {
+    const mine = files.filter((path) => path.startsWith(folder));
+    assert.ok(mine.length > 1, folder);
+    for (const path of mine) assert.doesNotMatch(read(`src/${path}`), imports, path);
+  }
+  // A target that asks for the style would need a change for every new one.
+  for (const path of files.filter((one) => one.startsWith('targets/'))) assert.doesNotMatch(read(`src/${path}`), /style\s*===\s*'(?!sharp|rounded)|theme\.style\s*[!=]==/, path);
+});
+
+test('every style can be read in every colour and with every option', () => {
+  for (const style of styles) {
+    const changes = [{}, ...style.options.flatMap((option) => (option.type === 'colour' ? [] : valuesOf(option).filter((value) => value !== option.default).map((value) => ({ [option.key]: value }))))];
+    for (const seed of ['#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#000000', '#FFFFFF', '#6750A4']) {
+      for (const mode of ['dark', 'light'] as const) {
+        for (const change of changes) assert.deepEqual(unreadable(style.design(complete(style.options, { seed, ...change }), mode)), [], `${style.id} ${seed} ${mode} ${JSON.stringify(change)}`);
+      }
+    }
+  }
+});
+
+test('a design is plain data, with its colours in full', () => {
+  for (const style of styles) {
+    const design = style.design(complete(style.options, {}), 'dark');
+    // Undefined would vanish, functions too.
+    assert.deepEqual(JSON.parse(JSON.stringify(design)), JSON.parse(JSON.stringify(structuredClone(design))));
+    for (const [name, colour] of Object.entries(design.surfaces)) assert.match(colour, /^#[0-9A-F]{6}$/, `${style.id} ${name}`);
+    const { button } = design.parts;
+    // The border of a button stays when only its colours change, so everything that looks like another button has to say what becomes of it.
+    if (button.border) for (const name of ['primaryButton', 'dangerButton', 'flatButton', 'barButton', 'menuButton', 'fieldButton', 'windowButton', 'closeButton'] as const) assert.ok(design.parts[name].rest.border, `${style.id} ${name}`);
+  }
+});
+
+test('options: missing and wrong values become the default, with a warning', () => {
+  const said: string[] = [];
+  const values = complete(styles[0]!.options, { seed: '36618e', tint: 2, density: 'huge', colour: 'red' }, (text) => said.push(text));
+  assert.deepEqual(values, { seed: '#36618E', variant: 'tonal', tint: '2', density: 'compact', contrast: 'standard' });
+  assert.deepEqual(said, ['unknown option "colour"', 'density cannot be "huge", used compact']);
+});
+
+test('a theme file gives the same theme again, another choice another name', () => {
+  const file = { style: 'material', options: { seed: '#36618E', tint: 2 }, overrides: { 'metrics.menuRadius': 4 } };
+  const made = make(file, 'dark');
+  assert.match(made.theme.name, /^Blue-Dark-[0-9a-f]{6}$/);
+  assert.equal(made.theme.metrics.menuRadius, 4);
+  const stored = String(folders(made, ['kvantum'])[made.theme.name]!['theme.json']);
+  assert.equal(make(readThemeFile(stored), 'dark').theme.name, made.theme.name);
+  assert.equal(JSON.parse(stored).version, version);
+  assert.equal(make(file, 'light').theme.name, made.theme.name.replace('Dark', 'Light'));
+  for (const other of [{ ...file, overrides: {} }, { ...file, options: { seed: '#36618E' } }, { ...file, name: 'Work' }]) assert.notEqual(make(other, 'dark').theme.name, made.theme.name);
+  assert.match(make({ ...file, name: 'Work' }, 'dark').theme.name, /^Work-Dark-/);
+});
+
+test('a theme file changes only what is in the design', () => {
+  const bad = { 'metrics.nothing': 1, 'metrics.menuRadius': '4px', 'surfaces.window': 'red; }', 'parts.button.constructor.name': 'x', '__proto__.x': 1, 'style': '#FFFFFF' };
+  const { warnings, theme } = make({ style: 'material', options: {}, overrides: { ...bad, 'surfaces.text': '#777777', 'parts.button.padding.1': 20 } }, 'dark');
+  for (const path of Object.keys(bad)) assert.ok(warnings.some((line) => line.includes(`"${path}"`)), path);
+  // A change that is hard to read is the user's own choice, so there is only a warning.
+  assert.ok(warnings.some((line) => line.startsWith('text on window')));
+  assert.equal(theme.parts.button.padding[1], 20);
+  for (const text of ['[]', '{}', '{"format":2}', '{"format":1,"options":[]}', '{"format":1,"name":"../x"}', 'x']) assert.throws(() => readThemeFile(text), Error, text);
+});
+
+test('the check of contrast sees texts, lines and states', () => {
+  const { theme } = themeOf({ seed: '#6750A4', mode: 'dark' });
+  const seen = readings(theme).map(({ what }) => what);
+  for (const what of ['text on window', 'focus line on list', 'button, pressed', 'cell, selected rest', 'check, selected rest', 'menuItem, hover']) assert.ok(seen.includes(what), what);
+  theme.parts.button.hover = { bg: theme.parts.button.rest.fg! };
+  assert.deepEqual(unreadable(theme), ['button, hover: 1.00:1 instead of 4.5:1']);
+});
+
+test('one version everywhere', () => {
+  assert.equal((JSON.parse(read('package.json')) as { version: string }).version, version);
+  assert.ok(read('tools/apply.sh').includes(`\nversion=${version}\n`));
+});

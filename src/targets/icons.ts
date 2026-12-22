@@ -1,7 +1,6 @@
-import { iconLooks, type Theme } from './components.ts';
+import { type IconLooks, type Theme } from '../core/design.ts';
 import { documentRules, documents, extraFlat, extraSubjects, moreFlat, programOutlines, symbolicOnly, type Drawing } from './icon-extras.ts';
 import { png, type Files } from './images.ts';
-import { tokens as t } from './tokens.ts';
 
 /** Outline drawing on a 24x24 grid. `dim` is painted faintly, `solid` is filled. */
 interface Glyph {
@@ -350,7 +349,7 @@ const messages: [names: string, path: string, tone: 'tile' | 'error' | 'warning'
 function draw(glyph: Glyph, color: string, accent = color): string {
   const stroke = `fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`;
   return (
-    (glyph.dim ? `<path d="${glyph.dim}" ${stroke} opacity="${t.disabled}"/>` : '') +
+    (glyph.dim ? `<path d="${glyph.dim}" ${stroke} opacity="0.38"/>` : '') +
     (glyph.path ? `<path d="${glyph.path}" ${stroke}/>` : '') +
     (glyph.solid ? `<path d="${glyph.solid}" fill="${color}"/>` : '') +
     (glyph.accent ? `<path d="${glyph.accent}" fill="${accent}"/>` : '')
@@ -386,7 +385,7 @@ function pageIcon(look: { bg: string; mark: string; corner: string }, path: stri
 }
 
 /** What tools/fill-icons.py needs to bring icons of other themes into this look. */
-function fillRules(styled: (drawing: string) => string, looks: ReturnType<typeof iconLooks>): string {
+function fillRules(styled: (drawing: string) => string, looks: IconLooks): string {
   const { tile, outline, logo } = looks;
   const channel = (hex: string, i: number): number => parseInt(hex.slice(i * 2 + 1, i * 2 + 3), 16) / 255;
   const gray = '.3 .59 .11 0 0 ';
@@ -432,7 +431,7 @@ const sharpen = (drawing: string): string =>
 /** Icon theme that draws places, files, devices, programs, panel and action icons. */
 export function iconFiles(theme: Theme, style: IconStyle = 'rounded'): Files {
   const styled = style === 'sharp' ? sharpen : (drawing: string) => drawing;
-  const looks = iconLooks(theme);
+  const looks = theme.icons;
   const files: Files = {};
   const claim = (path: string, data: string | Uint8Array): void => {
     if (path in files) throw new Error(`icon ${path} is described twice`);
@@ -529,7 +528,7 @@ export function iconFiles(theme: Theme, style: IconStyle = 'rounded'): Files {
   ];
   files['index.theme'] = `[Icon Theme]
 Name=${theme.name}-Icons${style === 'sharp' ? '-Sharp' : ''}
-Comment=Material 3, ${theme.seed}, ${theme.mode}, ${theme.variant}
+Comment=${theme.style}, ${theme.origin}
 Inherits=${papirus},Papirus,hicolor
 Directories=${dirs.map((d) => d.path).join(',')}
 ${dirs.map((d) => `\n[${d.path}]\nSize=${d.size}\nMinSize=${d.min}\nMaxSize=${d.max}\nType=Scalable\nContext=${d.context}\n`).join('')}`;

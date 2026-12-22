@@ -1,7 +1,8 @@
-// The little of gjs that src/gjs.ts uses.
+// The little of gjs that gjs.ts uses.
 declare module 'gi://GLib?version=2.0' {
   const GLib: {
     mkdir_with_parents(path: string, mode: number): number;
+    file_get_contents(path: string): [boolean, Uint8Array];
     path_get_dirname(path: string): string;
     file_set_contents(path: string, data: string | Uint8Array): boolean;
   };
@@ -23,3 +24,4 @@ declare module 'system' {
   export default System;
 }
 declare function printerr(text: string): void;
+declare function print(text: string): void;

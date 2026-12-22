@@ -1,6 +1,6 @@
-import { colors, disabledText, opaque, parts, sharedSelection, visibleFrom, type Look, type Paint, type Parts, type Theme } from './components.ts';
-import { rc, rcColors } from './emit.ts';
-import { sizes } from './tokens.ts';
+import { minimum, visibleFrom } from '../core/colour.ts';
+import { disabledText, opaque, sharedSelection, type Look, type Paint, type Theme } from '../core/design.ts';
+import { rc, rcBorder, rcColors } from './emit.ts';
 
 /**
  * GTK 2 theme. On MX Linux the Qt 6 programs take their colours and widgets from it.
@@ -8,9 +8,9 @@ import { sizes } from './tokens.ts';
  * GTK widgets there. Qt has one background for lists, text areas and fields and one selection colour.
  */
 export function gtk2Rc(theme: Theme): string {
-  const t = sizes(theme.density);
-  const c = colors(theme);
-  const part: Parts = parts(theme);
+  const t = theme.metrics;
+  const c = theme.surfaces;
+  const part = theme.parts;
   const off = disabledText(theme, c.window);
   const disabled: Paint = { bg: c.window, fg: off };
   const chosen = sharedSelection(theme);
@@ -18,7 +18,7 @@ export function gtk2Rc(theme: Theme): string {
   // Murrine paints empty and disabled checkboxes with shades of bg[NORMAL], not with border_colors.
   // It can only darken, so a dark theme starts from a brighter colour than the outline has to be.
   const light = theme.mode === 'light';
-  const markBox = light ? c.track : visibleFrom(c.window, c.text, t.outlineContrast * 1.5);
+  const markBox = light ? c.track : visibleFrom(c.window, c.text, minimum.outline * 1.5);
   const scheme = Object.entries({
     bg_color: c.window,
     fg_color: c.text,
@@ -28,7 +28,7 @@ export function gtk2Rc(theme: Theme): string {
     selected_fg_color: c.onAccent,
     tooltip_bg_color: c.tooltip,
     tooltip_fg_color: c.onTooltip,
-    link_color: c.accent,
+    link_color: c.accentText,
   }).map(([name, value]) => `${name}:${value}`).join('\\n');
   const engine = (body: string, contrast = 0) => `  engine "murrine" {
     animation = FALSE
@@ -44,7 +44,7 @@ export function gtk2Rc(theme: Theme): string {
     trough_shades = {1.0, 1.0}
     ${body}
   }`;
-  return `# ${theme.name}: generated from ${theme.seed}, ${theme.mode}, ${theme.variant}. Changes made here are lost when the theme is made again.
+  return `# ${theme.name}: generated from ${theme.origin}. Changes made here are lost when the theme is made again.
 gtk-color-scheme = "${scheme}"
 gtk-auto-mnemonics = 1
 
@@ -55,8 +55,8 @@ style "default" {
   GtkButton::child-displacement-x = 0
   GtkButton::child-displacement-y = 0
   GtkWidget::focus-line-width = 1
-  GtkWidget::link-color = "${c.accent}"
-  GtkWidget::visited-link-color = "${theme.palette.t}"
+  GtkWidget::link-color = "${c.accentText}"
+  GtkWidget::visited-link-color = "${c.visited}"
   GtkCheckButton::indicator-size = ${t.mark}
   GtkCheckMenuItem::indicator-size = 14
   GtkScrollbar::has-backward-stepper = 0
@@ -84,7 +84,7 @@ ${engine(`roundness = ${part.field.radius}
     scrollbarstyle = 0
     separatorstyle = 0
     toolbarstyle = 0
-    focus_color = "${c.accent}"
+    focus_color = "${c.focus}"
     border_colors = {"${c.line}", "${c.line}"}`)}
 }
 
@@ -107,7 +107,7 @@ ${engine('arrowstyle = 2')}
 
 style "button" {
 ${rc({ ...part.button, selected: undefined }, { bg: c.raised, fg: off })}
-${engine(`roundness = ${part.button.radius}`)}
+${engine(`roundness = ${part.button.radius}${rcBorder(part.button)}`)}
 }
 
 style "toolbutton" {

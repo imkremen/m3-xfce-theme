@@ -15,7 +15,8 @@ Usage: onecoat                   open the settings window
        onecoat restore           bring back the earlier look and remove what the themes left behind
        onecoat updater-icons     outline icons for MX Updater, once (asks for the sudo password)
 
-THEME is M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;
+THEME is a theme file, such as the theme.json in the folder of any theme made here, or for the Material style
+M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;
 COLOUR is a name from the wheel in the window or RRGGBB.
 
 Options: --panel, --picom, --system, --menu-icons, --no-menu-icons, --icons rounded|sharp, --logos mono|color,

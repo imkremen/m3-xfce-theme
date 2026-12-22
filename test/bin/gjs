@@ -1,3 +1,5 @@
 #!/bin/sh
-# Stand-in for the tests: gjs -m generator.js THEME FOLDER STYLE [FRAME]; the themes are already in $BUILT.
-cp -r "$BUILT/$3"* "$4/"
+# Stand-in for the tests: gjs -m generator.js FILE.json MODE FOLDER STYLE [FRAME]; the themes are already in $BUILT.
+style=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["style"])' "$3")
+cp -r "$BUILT/$style-$4/"* "$5/"
+cat "$BUILT/$style-$4.name"

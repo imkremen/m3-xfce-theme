@@ -1,6 +1,5 @@
-import { colors, parts, sharedSelection, type Layer, type Look, type Paint, type Part, type Parts, type Theme } from './components.ts';
+import { haloOf, opaque, plainBorder, ringOf, sharedSelection, type Border, type Layer, type Look, type Paint, type Part, type Shadow, type Theme } from '../core/design.ts';
 import { chevrons, gtkMarks, windowSigns, type Files } from './images.ts';
-import { sizes } from './tokens.ts';
 
 /**
  * Theme for Kvantum, a style of Qt 5 and Qt 6. It takes sizes and text colours from NAME.kvconfig and every shape
@@ -20,6 +19,8 @@ interface Shape {
   fill?: string | Layer;
   /** Lines from the edge inwards. */
   rings?: [color: string, width: number][];
+  /** Line along the lower edge, over everything else. */
+  below?: [color: string, width: number] | undefined;
 }
 
 /** Collects shapes with their ids. Kvantum looks at one shape at a time, so their places only must not overlap. */
@@ -37,7 +38,7 @@ function sheet() {
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" ${paint(color)}/>`;
 
   /** The middle, four edges and four corners. Without a state the names have none either, as Kvantum wants for focus. */
-  const box = (id: string, { radius, inset = 0, fill, rings = [] }: Shape, middle = true): void => {
+  const box = (id: string, { radius, inset = 0, fill, rings = [], below }: Shape, middle = true): void => {
     const size = Math.max(radius + inset, 1);
     const long = 8;
     if (middle) add(id, long, long, (x, y) => (fill ? rect(x, y, long, long, fill) : ''));
@@ -52,7 +53,7 @@ function sheet() {
       add(`${id}-${side}`, flat ? long : size, flat ? size : long, (x, y) => {
         let from = inset;
         const lines = rings.map(([color, width]) => band(x, y, (from += width) - width, width, color));
-        return (fill ? band(x, y, inset, size - inset, fill) : '') + lines.join('');
+        return (fill ? band(x, y, inset, size - inset, fill) : '') + lines.join('') + (below && side === 'bottom' ? band(x, y, 0, below[1], below[0]) : '');
       });
     }
     for (const [name, right, bottom] of [['topleft', 0, 0], ['topright', 1, 0], ['bottomleft', 0, 1], ['bottomright', 1, 1]] as const) {
@@ -79,9 +80,9 @@ function sheet() {
 }
 
 export function kvantumFiles(theme: Theme): Files {
-  const t = sizes(theme.density);
-  const c = colors(theme);
-  const part: Parts = parts(theme);
+  const t = theme.metrics;
+  const c = theme.surfaces;
+  const part = theme.parts;
   const art = sheet();
   const chosen = sharedSelection(theme);
   /**
@@ -90,18 +91,25 @@ export function kvantumFiles(theme: Theme): Files {
    * also in a window without focus: MX Tools write labels in this colour, and grey ones would be hard to see.
    */
   const row: Part = { ...part.cell, radius: 0, pressed: chosen, selected: { rest: chosen, hover: {}, pressed: {} }, inactive: { rest: chosen, hover: {}, pressed: {} } };
+  const edges = (border: Border | undefined, { bg }: Paint): [string, number][] => {
+    const color = border && plainBorder(border, opaque(bg!));
+    return color ? [[color, 1]] : [];
+  };
   const line = (radius: number): Shape => ({ radius, rings: [[c.line, 1]] });
 
   /** One element in the states of Kvantum: focused is under the pointer, toggled is switched on or selected. */
-  const states = (id: string, { radius, border, rest, hover, pressed, selected, inactive }: Part, skip: string[] = []): void => {
-    const shape = (paint: Paint): Shape => ({ radius, fill: paint.bg ?? rest.bg, rings: border ? [[border, 1]] : [] });
+  const states = (id: string, { radius, border, rest, hover, pressed, selected, inactive, marker }: Part, skip: string[] = []): void => {
+    const shape = (paint: Paint): Shape => ({ radius, fill: paint.bg ?? rest.bg, rings: edges(paint.border ?? rest.border ?? border, { bg: paint.bg ?? rest.bg! }) });
     const all: [string, Paint | undefined][] = [['normal', rest], ['focused', hover], ['pressed', pressed], ['toggled', selected?.rest ?? pressed], ['toggled-inactive', inactive?.rest]];
-    for (const [state, paint] of all) if (paint && !skip.includes(state)) art.box(`${id}-${state}`, shape(paint));
+    for (const [state, paint] of all) {
+      if (!paint || skip.includes(state)) continue;
+      art.box(`${id}-${state}`, { ...shape(paint), below: marker?.side === 'bottom' && state === 'toggled' ? [marker.color, marker.thickness - 1] : undefined });
+    }
     art.rounded(`${id}-normal`);
   };
   /** The dark line keeps the ring apart from a filled part of the same colour. */
   const ring = (id: string, radius: number): void => {
-    art.box(id, { radius, rings: [[c.accent, t.focusWidth], [c.window, 1]] }, false);
+    art.box(id, { radius, rings: [[c.focus, t.focusWidth], [theme.focusInner ?? c.window, 1]] }, false);
     art.rounded(id);
   };
 
@@ -111,10 +119,12 @@ export function kvantumFiles(theme: Theme): Files {
   ring('bar-focus', part.barButton.radius);
   states('combo', part.dropdown, ['pressed']);
   // For a drop-down list, pressed means the keyboard focus.
-  art.box('combo-pressed', { radius: part.dropdown.radius, fill: part.dropdown.rest.bg!, rings: [[c.accent, t.focusWidth]] });
+  art.box('combo-pressed', { radius: part.dropdown.radius, fill: part.dropdown.rest.bg!, rings: [[c.focus, t.focusWidth]] });
   const { field } = part;
-  art.box('field-normal', { radius: field.radius, fill: field.rest.bg! });
-  art.box('field-focused', { radius: field.radius, fill: field.rest.bg!, rings: [[c.accent, t.focusWidth]] });
+  const resting = edges(field.rest.border ?? field.border, field.rest);
+  art.box('field-normal', { radius: field.radius, fill: field.rest.bg!, rings: resting });
+  const underline = field.focus === 'underline';
+  art.box('field-focused', { radius: field.radius, fill: field.rest.bg!, rings: underline ? resting : [[c.focus, t.focusWidth]], below: underline ? [c.accent, t.focusWidth] : undefined });
   art.rounded('field-normal');
   states('tab', part.tab);
   ring('tab-focus', part.tab.radius);
@@ -126,7 +136,7 @@ export function kvantumFiles(theme: Theme): Files {
   // Pressed is also the header of every column with a selected cell.
   states('header', { ...part.columnHeader, pressed: part.columnHeader.hover });
   // Kvantum draws this one 2 px wide and does not enlarge its corners.
-  art.box('focus', { radius: t.focusWidth, rings: [[c.accent, t.focusWidth]] }, false);
+  art.box('focus', { radius: t.focusWidth, rings: [[c.focus, t.focusWidth]] }, false);
 
   art.box('frame-normal', line(0));
   for (const [id, radius] of [['tabframe', t.menuRadius], ['group', t.buttonRadius]] as const) {
@@ -135,7 +145,7 @@ export function kvantumFiles(theme: Theme): Files {
   }
   // Kvantum does not enlarge the corners of a menu, so its radius cannot exceed its padding.
   const menu = t.menuPadding + 2;
-  art.box('menu-normal', { radius: menu, fill: part.menu.rest.bg!, rings: [[part.menu.border!, 1]] });
+  art.box('menu-normal', { radius: menu, fill: part.menu.rest.bg!, rings: edges(part.menu.border, part.menu.rest) });
   art.box('tooltip-normal', { radius: part.tooltip.radius, fill: part.tooltip.rest.bg! });
 
   const groove = t.track / 2;
@@ -145,8 +155,8 @@ export function kvantumFiles(theme: Theme): Files {
   for (const state of ['normal', 'disabled']) art.box(`fill-${state}`, { radius: groove, fill: c.accent });
 
   // Marks sit in a larger square, so that their glow fits in.
-  const glow = (halo: Layer | undefined, x: number, y: number, size: number, radius: number): string =>
-    halo ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius}" ${art.paint(halo)}/>` : '';
+  const glow = (shadow: Shadow | undefined, x: number, y: number, size: number, radius: number): string =>
+    shadow ? `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${radius}" ${art.paint(shadow.color)}/>` : '';
   const marks = gtkMarks(theme);
   // An empty mark has the ground of a list, or it would be lost on a selected row.
   const mark = (id: string, { radius, rest, hover, selected }: Part, drawing?: string): void => {
@@ -155,11 +165,11 @@ export function kvantumFiles(theme: Theme): Files {
       const look: Look = on ? selected! : { rest, hover, pressed: {} };
       art.add(`${id}-${state}`, 16, 16, (x, y) => {
         const w = t.markOutline * scale;
-        const ringColor = look.rest.ring;
+        const ringColor = ringOf(look.rest)?.color as string | undefined;
         const body = ringColor
           ? `<rect x="${x + w / 2}" y="${y + w / 2}" width="${16 - w}" height="${16 - w}" rx="${radius * scale - w / 2}" ${art.paint(c.list)} stroke="${over ? c.accent : ringColor}" stroke-width="${w}"/>`
           : `<rect x="${x}" y="${y}" width="16" height="16" rx="${radius * scale}" ${art.paint(look.rest.bg!)}/>`;
-        return `${over ? glow(look.hover.halo, x, y, 16, radius * scale) : ''}${body}${on && drawing ? `<g transform="translate(${x} ${y})">${drawing}</g>` : ''}`;
+        return `${over ? glow(haloOf(look.hover), x, y, 16, radius * scale) : ''}${body}${on && drawing ? `<g transform="translate(${x} ${y})">${drawing}</g>` : ''}`;
       });
     }
   };
@@ -171,9 +181,11 @@ export function kvantumFiles(theme: Theme): Files {
   mark('radio', part.radio, marks.radio);
   for (const [state, paint] of [['normal', part.slider.rest], ['focused', part.slider.hover], ['pressed', part.slider.pressed], ['disabled', { bg: c.outline }]] as [string, Paint][]) {
     const all = t.mark + 2 * t.halo;
+    const halo = haloOf(paint) ?? haloOf(part.slider.rest);
+    const core = ringOf(paint) ?? ringOf(part.slider.rest);
     art.add(`handle-${state}`, all, all, (x, y) => {
       const circle = (r: number, color: string | Layer): string => `<circle cx="${x + all / 2}" cy="${y + all / 2}" r="${r}" ${art.paint(color)}/>`;
-      return `${paint.halo ? circle(all / 2, paint.halo) : ''}${circle(t.mark / 2, paint.bg ?? part.slider.rest.bg!)}`;
+      return `${halo ? circle(t.mark / 2 + halo.spread!, halo.color) : ''}${core ? circle(t.mark / 2, core.color) : ''}${circle(t.mark / 2 - (core?.spread ?? 0), paint.bg ?? part.slider.rest.bg!)}`;
     });
   }
   const { bar, area } = t.scroll;
@@ -241,7 +253,7 @@ export function kvantumFiles(theme: Theme): Files {
   const bare = { frame: false, interior: false };
 
   section('%General', {
-    comment: `Material 3 ${theme.seed} ${theme.mode}`,
+    comment: `${theme.style}, ${theme.origin}`,
     x11drag: 'none',
     alt_mnemonic: true,
     left_tabs: true,
@@ -289,7 +301,7 @@ export function kvantumFiles(theme: Theme): Files {
     'highlight.text.color': chosen.fg,
     'tooltip.base.color': c.tooltip,
     'tooltip.text.color': c.onTooltip,
-    'link.color': c.accent,
+    'link.color': c.accentText,
     'link.visited.color': c.dim,
   });
   section('Hacks', { respect_darkness: true, no_selection_tint: true, transparent_ktitle_label: true });
