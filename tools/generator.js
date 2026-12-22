@@ -1061,7 +1061,7 @@ XfdesktopIconView.view { background-color: transparent; color: #FFFFFF; text-sha
 XfdesktopIconView.view:selected, XfdesktopIconView.view:active, XfdesktopIconView.view:selected:backdrop { ${flood(chosen.rest.bg)} color: ${chosen.rest.fg}; text-shadow: none; }
 #XfceNotifyWindow { padding: 12px; border: 1px solid ${c.line}; border-radius: ${t.windowRadius}px; background-color: ${c.raised}; color: ${c.text}; }
 #XfceNotifyWindow label#summary { font-weight: 500; }
-`}function gtk3Css(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,mark=(selector,name)=>focus(3,selector,part[name],theme),titled2=name=>`headerbar button.titlebutton.${name}, .titlebar button.titlebutton.${name}`;return`${header(theme)}${namedColors(theme)}
+`}function gtk3Css(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,mark=(selector,name)=>focus(3,selector,part[name],theme),titled2=name=>`headerbar button.titlebutton.${name}, .titlebar button.titlebutton.${name}`,accents=defineColors({accent_color:c.accentText,accent_bg_color:c.accent,accent_fg_color:c.onAccent});return`${header(theme)}${namedColors(theme)}${accents}
 /* GTK 3 малює контур лише під час керування з клавіатури. */
 * {
   outline-color: ${c.focus};

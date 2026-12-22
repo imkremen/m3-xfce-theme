@@ -80,6 +80,7 @@
 - Колір смуги прокручування в murrine бере `bg[SELECTED]` за `colorize_scrollbar = TRUE`.
 - Правила для GTK 2 швидко пробувати без збірки: `GTK2_RC_FILES=<gtkrc теми>:<файл із правилами> програма`.
 - GTK 3 не враховує `margin` числа й поділок повзунка, відступ дає `trough`; у GTK 4 діє `margin` самого числа.
+- GTK 3 теж має `accent_color`, `accent_bg_color` і `accent_fg_color` з тими самими значеннями, що в GTK 4 (перевіряє тест): Firefox бере акцент із двох останніх, портал Xfce з першого. Самі віджети GTK 3 їх не вживають.
 - libadwaita не читає тем: `apply.sh` копіює `gtk-4.0/libadwaita.css` у `~/.config/gtk-4.0/gtk.css` і перемикає `color-scheme`.
 - Symbolic-значки є PNG (`*-symbolic.symbolic.png`): у SVG GTK 3 перефарбовує лише заливку, і контури псуються.
 - GTK 3 обирає теку значків за `Size`, а не лише за `MinSize` і `MaxSize`.

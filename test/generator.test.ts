@@ -601,3 +601,14 @@ test('every tweak of the window changes its places in every style, and only them
     }
   }
 });
+
+test('GTK 3 names the accent as GTK 4 does, for Firefox and the portal of Xfce', () => {
+  for (const style of styles) {
+    const made = themeOf({ style: style.id, mode: 'light' });
+    const files = foldersOf(made, ['gtk'])[made.theme.name]!;
+    const defined = (file: string) => Object.fromEntries([...String(files[file]).matchAll(/^@define-color (accent_(?:bg_|fg_)?color) (\S+);$/gm)].map(([, name, value]) => [name, value]));
+    const gtk3 = defined('gtk-3.0/gtk.css');
+    assert.deepEqual(Object.keys(gtk3).sort(), ['accent_bg_color', 'accent_color', 'accent_fg_color']);
+    assert.deepEqual(gtk3, defined('gtk-4.0/gtk.css'));
+  }
+});

@@ -1,5 +1,5 @@
 import { disabledText, type PartName, type Theme } from '../core/design.ts';
-import { commonCss, header, hoverText, namedColors } from './css.ts';
+import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { gtk3Programs } from './gtk3-programs.ts';
 import { gtk3Xfce } from './gtk3-xfce.ts';
 import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
@@ -10,7 +10,9 @@ export function gtk3Css(theme: Theme): string {
   const part = theme.parts;
   const mark = (selector: string, name: PartName): string => focus(3, selector, part[name], theme);
   const titled = (name: string): string => `headerbar button.titlebutton.${name}, .titlebar button.titlebutton.${name}`;
-  return `${header(theme)}${namedColors(theme)}
+  // The names of libadwaita, as GTK 4 has them: Firefox takes the accent from the last two, the portal of Xfce from the first.
+  const accents = defineColors({ accent_color: c.accentText, accent_bg_color: c.accent, accent_fg_color: c.onAccent });
+  return `${header(theme)}${namedColors(theme)}${accents}
 /* GTK 3 малює контур лише під час керування з клавіатури. */
 * {
   outline-color: ${c.focus};
