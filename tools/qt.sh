@@ -26,7 +26,10 @@ set_theme() { # NAME, or nothing to take the line away
 $rest}" ;; esac
   printf '%s\n' "$rest" | awk -v name="$1" '{ print } $0 == "[General]" && name != "" { print "theme=" name }' > "$config.new"
   mv "$config.new" "$config"
-  if [ "$(cat "$config")" = '[General]' ]; then rm -f "$config"; fi
+  if [ "$(cat "$config")" = '[General]' ]; then
+    rm -f "$config"
+    rmdir "$(dirname "$config")" 2>/dev/null || true
+  fi
 }
 
 set_line() { # LINE, or nothing to take ours away
