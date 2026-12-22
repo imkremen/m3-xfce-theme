@@ -1,10 +1,10 @@
 #!/bin/sh
 # Bring back the look from before the M3 themes and remove everything they left in the home folder.
-# Usage: sh tools/restore.sh    with the package: m3-xfce-theme restore (before removing the package)
+# Usage: sh tools/restore.sh    with the package: onecoat restore (before removing the package)
 # Asks for the sudo password only if apply.sh --system or mx-updater-icons.sh changed something outside of it.
 # apply.sh writes the earlier settings down; where it could not, the setting goes back to the default of the system.
 set -e
-helper=$HOME/.local/share/m3-xfce-theme
+helper=$HOME/.local/share/onecoat
 icons=$HOME/.local/share/icons
 login=$HOME/.config/autostart
 
@@ -26,6 +26,7 @@ remove() { # NAME of a theme that apply.sh made
 
 # In a function, because this file may be in the folder that it removes.
 main() {
+  sh "$here/migrate.sh"
   mkdir -p "$helper"
   exec 9>"$helper/lock"
   flock 9
@@ -33,14 +34,14 @@ main() {
   trap 'rm -f "$defaults"' EXIT
 
   # Nothing may turn the theme on again.
-  pkill -u "$(id -u)" -f 'm3-xfce-theme/day_night[.]py' || true
-  rm -f "$login/m3-day-night.desktop" "$login/m3-icons.desktop" "$helper/schedule"
-  if grep -qs 'm3-xfce-theme/picom.sh' "$login/picom.desktop"; then
+  pkill -u "$(id -u)" -f '(onecoat|m3-xfce-theme)/day_night[.]py' || true
+  rm -f "$login/onecoat-day-night.desktop" "$login/onecoat-icons.desktop" "$helper/schedule"
+  if grep -qs 'onecoat/picom.sh' "$login/picom.desktop"; then
     sh "$here/picom.sh" off
     # "off" leaves an entry that hides the one of the picom package. Without that one there is nothing to hide.
     [ -e /etc/xdg/autostart/picom.desktop ] || rm -f "$login/picom.desktop"
   fi
-  rm -f "$HOME/.config/picom/m3.conf"
+  rm -f "$HOME/.config/picom/onecoat.conf" "$HOME/.config/picom/m3.conf"
   sh "$here/qt.sh" off
 
   # If another theme is on already, that was a choice of the user.
@@ -56,18 +57,18 @@ main() {
   panel=
   if [ -s "$helper/before-panel" ]; then put_back "$helper/before-panel"; panel=1; fi
   for dock in "$HOME"/.config/xfce4/panel/docklike-*.rc; do
-    [ -f "$dock.before-m3" ] || continue
+    [ -f "$dock.before-onecoat" ] || continue
     # Only our lines: the programs pinned since then stay.
     keys='^(forceIconSize|iconSize|indicatorColor|inactiveColor|indicatorColorFromTheme)='
-    new=$(grep -vE "$keys" "$dock"; grep -E "$keys" "$dock.before-m3" || true)
+    new=$(grep -vE "$keys" "$dock"; grep -E "$keys" "$dock.before-onecoat" || true)
     printf '%s\n' "$new" > "$dock"
-    rm -f "$dock.before-m3"
+    rm -f "$dock.before-onecoat"
     panel=1
   done
   user3=$HOME/.config/gtk-3.0/xfce4-panel-tweaks.css
-  if [ -f "$user3.before-m3" ]; then
-    if [ "$(sed -E 's/gtk-icon-transform: scale\(0?\.8\)/gtk-icon-transform: scale(1)/' "$user3.before-m3")" = "$(cat "$user3")" ]; then mv "$user3.before-m3" "$user3"
-    else echo "you changed $user3 since then, so it stays; the earlier one is $user3.before-m3" >&2
+  if [ -f "$user3.before-onecoat" ]; then
+    if [ "$(sed -E 's/gtk-icon-transform: scale\(0?\.8\)/gtk-icon-transform: scale(1)/' "$user3.before-onecoat")" = "$(cat "$user3")" ]; then mv "$user3.before-onecoat" "$user3"
+    else echo "you changed $user3 since then, so it stays; the earlier one is $user3.before-onecoat" >&2
     fi
     panel=1
   fi
@@ -77,13 +78,13 @@ main() {
   fi
 
   if [ -f "$helper/made" ]; then while read -r name; do remove "$name"; done < "$helper/made"; fi
-  rm -f "$HOME/.local/share/applications/m3-theme-settings.desktop"
+  rm -f "$HOME/.local/share/applications/onecoat-settings.desktop"
   # Written by mx-updater-icons.sh.
   updater=/usr/local/etc/mx-updater.conf
   grep -qs mx-updater-icons "$updater" || updater=
   if [ -s "$helper/system" ] || [ -n "$updater" ]; then
     # shellcheck disable=SC2046
-    ${M3_ROOT:-sudo} sh -c '[ -z "$1" ] || rm -f "$1"
+    ${ONECOAT_ROOT:-sudo} sh -c '[ -z "$1" ] || rm -f "$1"
     shift
     for name; do
       case $name in */*) continue ;; M3-*) ;; *) continue ;; esac
@@ -93,6 +94,8 @@ main() {
   rm -rf "${HOME:?}/.local/share/mx-updater-icons"
   sh "$here/tray.sh"
   rm -rf "${helper:?}"
+  # Left by migrate.sh.
+  [ ! -L "$HOME/.local/share/m3-xfce-theme" ] || rm -f "$HOME/.local/share/m3-xfce-theme"
   echo "the earlier look is back; a tray icon that still looks different changes at the next login"
 }
 # The same line as in apply.sh: the first one of a file of ours, in Ukrainian until 0.2.1.

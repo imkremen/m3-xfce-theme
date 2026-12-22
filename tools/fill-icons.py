@@ -23,7 +23,7 @@ SIZES = ('48x48', '64x64', '32x32', '24x24', '22x22', '16x16')
 # Where programs put their menu entries and pictures: the system, Flatpak, the user.
 SHARES = [os.path.expanduser(path) for path in (
     '/usr/share', '/usr/local/share', '/var/lib/flatpak/exports/share', '~/.local/share/flatpak/exports/share', '~/.local/share')]
-SETTINGS = os.path.expanduser('~/.local/share/m3-xfce-theme')
+SETTINGS = os.path.expanduser('~/.local/share/onecoat')
 # A settings or system name without a drawing of its own gets this one.
 GROUPS = [
     ('^preferences-|^cinnamon-|^cs-|-settings$|-preferences$', 'preferences-system'),

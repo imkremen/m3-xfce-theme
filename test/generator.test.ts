@@ -483,7 +483,7 @@ test('the package holds every file that apply.sh copies', () => {
   const copied = /for file in ([^;]+); do cp/.exec(read('tools/apply.sh'))![1]!.split(' ');
   const builder = read('packaging/build_deb.py');
   for (const file of copied) assert.ok(builder.includes(`'${file}'`), file);
-  assert.ok(read('packaging/changelog').startsWith(`m3-xfce-theme (${JSON.parse(read('package.json')).version})`));
+  assert.ok(read('packaging/changelog').startsWith(`onecoat (${JSON.parse(read('package.json')).version})`));
 });
 
 test('every language has every text of the program', () => {
@@ -496,7 +496,7 @@ test('every language has every text of the program', () => {
   for (const [, row] of window.matchAll(/^(?:MODES|VARIANTS|DENSITIES|TINTS) = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, row] of window.matchAll(/, \{('[a-z]+': '[^}]+)\}, /g)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
-  for (const [, text] of read('packaging/m3-theme-settings.desktop').matchAll(/^(?:Name|Comment)=(.+)$/gm)) texts.add(text!);
+  for (const [, text] of read('packaging/onecoat-settings.desktop').matchAll(/^Comment=(.+)$/gm)) texts.add(text!);
   assert.ok(Object.keys(table).length >= 48);
   for (const [code, words] of Object.entries(table)) {
     assert.deepEqual(Object.keys(words).sort(), [...texts].sort(), code);

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=M3 Theme
+Name=Onecoat
 Comment=Colours, icons and window corners of the M3 themes
-Exec=m3-xfce-theme
+Exec=onecoat
 Icon=preferences-desktop-theme
 StartupNotify=true
-StartupWMClass=m3-theme-settings
+StartupWMClass=onecoat-settings
 OnlyShowIn=XFCE;
 Categories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;

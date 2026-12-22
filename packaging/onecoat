@@ -1,6 +1,7 @@
 #!/bin/sh
-# M3 themes for XFCE: opens the settings window, or does the same from the command line.
-share=/usr/share/m3-xfce-theme
+# Themes for XFCE: opens the settings window, or does the same from the command line.
+share=/usr/share/onecoat
+sh "$share/migrate.sh"
 case ${1:-} in
   "") exec python3 "$share/settings.py" ;;
   picom) shift; exec sh "$share/picom.sh" "$@" ;;
@@ -8,11 +9,11 @@ case ${1:-} in
   updater-icons) exec sh "$share/mx-updater-icons.sh" ;;
   -h|--help)
     cat <<'HELP'
-Usage: m3-xfce-theme                    open the settings window
-       m3-xfce-theme [OPTIONS] THEME    make a theme for the current user and turn it on
-       m3-xfce-theme picom on|off       smooth window corners; then add --picom to the options
-       m3-xfce-theme restore            bring back the earlier look and remove what the themes left behind
-       m3-xfce-theme updater-icons      outline icons for MX Updater, once (asks for the sudo password)
+Usage: onecoat                   open the settings window
+       onecoat [OPTIONS] THEME   make a theme for the current user and turn it on
+       onecoat picom on|off      smooth window corners; then add --picom to the options
+       onecoat restore           bring back the earlier look and remove what the themes left behind
+       onecoat updater-icons     outline icons for MX Updater, once (asks for the sudo password)
 
 THEME is M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;
 COLOUR is a name from the wheel in the window or RRGGBB.
@@ -20,7 +21,7 @@ COLOUR is a name from the wheel in the window or RRGGBB.
 Options: --panel, --picom, --system, --menu-icons, --no-menu-icons, --icons rounded|sharp, --logos mono|color,
          --login-icons, --no-login-icons, --schedule off|sun|HH:MM-HH:MM,
          --qt auto|system (Qt programs: with Kvantum where it is installed, or never)
-They are explained in /usr/share/doc/m3-xfce-theme/README.md.
+They are explained in /usr/share/doc/onecoat/README.md.
 HELP
     ;;
   *) exec sh "$share/apply.sh" "$@" ;;

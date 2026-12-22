@@ -20,9 +20,9 @@ gi.require_version('PangoCairo', '1.0')
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOGIN = os.path.expanduser('~/.config/autostart/m3-icons.desktop')
+LOGIN = os.path.expanduser('~/.config/autostart/onecoat-icons.desktop')
 # apply.sh keeps the choices here; the program itself may be in /usr/share.
-CHOICES = os.path.expanduser('~/.local/share/m3-xfce-theme')
+CHOICES = os.path.expanduser('~/.local/share/onecoat')
 MODES = {'dark': 'Dark', 'light': 'Light', 'sun': 'By the sun', 'hours': 'By the clock'}
 VARIANTS = {'tonal': 'Calm', 'vibrant': 'Vibrant'}
 DENSITIES = {'compact': 'Normal', 'comfortable': 'Large, for touch'}
@@ -429,7 +429,7 @@ class Choice:
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
-        super().__init__(application=application, title=tr('M3 Theme'), icon_name='preferences-desktop-theme', resizable=False)
+        super().__init__(application=application, title='Onecoat', icon_name='preferences-desktop-theme', resizable=False)
         outside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=16)
         self.add(outside)
         # Two columns, so that the window fits a screen 768 px high.
@@ -603,7 +603,7 @@ class Window(Gtk.ApplicationWindow):
     def run(self, steps):
         launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
         # There is no terminal for sudo to ask in.
-        launcher.setenv('M3_ROOT', 'pkexec', True)
+        launcher.setenv('ONECOAT_ROOT', 'pkexec', True)
 
         def done(process, result):
             try:
@@ -640,7 +640,7 @@ if __name__ == '__main__':
         locale.setlocale(locale.LC_ALL, '')
     except locale.Error:
         pass
-    GLib.set_prgname('m3-theme-settings')
+    GLib.set_prgname('onecoat-settings')
     # GTK took the name of the file when it was imported; the panel finds the menu entry by this class.
-    Gdk.set_program_class('m3-theme-settings')
-    Settings(application_id='local.m3.ThemeSettings').run()
+    Gdk.set_program_class('onecoat-settings')
+    Settings(application_id='local.onecoat.Settings').run()

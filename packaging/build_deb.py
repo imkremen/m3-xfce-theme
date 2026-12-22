@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build dist/m3-xfce-theme_VERSION_all.deb. Works on any system, dpkg is not needed. The same sources give the same file."""
+"""Build dist/onecoat_VERSION_all.deb. Works on any system, dpkg is not needed. The same sources give the same file."""
 import email.utils
 import gzip
 import hashlib
@@ -10,11 +10,11 @@ import re
 import tarfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARE = 'usr/share/m3-xfce-theme'
-DOC = 'usr/share/doc/m3-xfce-theme'
+SHARE = 'usr/share/onecoat'
+DOC = 'usr/share/doc/onecoat'
 # Renews the copy in the home folder after an upgrade.
-AUTOSTART = 'etc/xdg/autostart/m3-xfce-theme-update.desktop'
-SCRIPTS = ['apply.sh', 'restore.sh', 'tray.sh', 'qt.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
+AUTOSTART = 'etc/xdg/autostart/onecoat-update.desktop'
+SCRIPTS = ['apply.sh', 'restore.sh', 'migrate.sh', 'tray.sh', 'qt.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
 DATA = ['picom.conf', 'arcticons.json', 'generator.js', 'wheel.json', 'translations.json']
 
 
@@ -51,14 +51,15 @@ def entry(name):
     table = json.loads(read('tools/translations.json'))
     for line in re.findall(r'^(?:Name|Comment)=.+$', text, re.M):
         key, words = line.split('=', 1)
-        text = text.replace(line, '\n'.join([line, *(f'{key}[{code}]={translated[words]}' for code, translated in table.items())]))
+        # The name of the project is the same everywhere.
+        text = text.replace(line, '\n'.join([line, *(f'{key}[{code}]={translated[words]}' for code, translated in table.items() if words in translated)]))
     return text.encode()
 
 
 def main():
     version = json.loads(read('package.json'))['version']
     changelog = read('packaging/changelog')
-    newest = re.match(rb'm3-xfce-theme \((.+?)\)', changelog).group(1).decode()
+    newest = re.match(rb'onecoat \((.+?)\)', changelog).group(1).decode()
     if newest != version:
         raise SystemExit(f'package.json has version {version}, packaging/changelog {newest}')
     # apply.sh compares it with the copy in the home folder.
@@ -67,9 +68,9 @@ def main():
     time = int(email.utils.parsedate_to_datetime(re.search(rb'^ -- .*>  (.+)$', changelog, re.M).group(1).decode()).timestamp())
     files = {f'{SHARE}/{name}': (read(f'tools/{name}'), 0o755) for name in SCRIPTS}
     files.update({f'{SHARE}/{name}': (read(f'tools/{name}'), 0o644) for name in DATA})
-    files['usr/bin/m3-xfce-theme'] = read('packaging/m3-xfce-theme'), 0o755
-    files['usr/share/applications/m3-theme-settings.desktop'] = entry('m3-theme-settings.desktop'), 0o644
-    files[AUTOSTART] = entry('m3-xfce-theme-update.desktop'), 0o644
+    files['usr/bin/onecoat'] = read('packaging/onecoat'), 0o755
+    files['usr/share/applications/onecoat-settings.desktop'] = entry('onecoat-settings.desktop'), 0o644
+    files[AUTOSTART] = entry('onecoat-update.desktop'), 0o644
     files[f'{DOC}/copyright'] = read('packaging/copyright'), 0o644
     files[f'{DOC}/changelog.gz'] = gzip.compress(changelog, 9, mtime=0), 0o644
     files[f'{DOC}/README.md'] = read('README.md'), 0o644
@@ -82,7 +83,7 @@ def main():
                ('control.tar.gz', archive({'control': (control, 0o644), 'md5sums': (sums, 0o644), 'conffiles': (f'/{AUTOSTART}\n'.encode(), 0o644)}, time)),
                ('data.tar.gz', archive(files, time))]
     os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
-    target = os.path.join(ROOT, 'dist', f'm3-xfce-theme_{version}_all.deb')
+    target = os.path.join(ROOT, 'dist', f'onecoat_{version}_all.deb')
     with open(target, 'wb') as deb:
         deb.write(b'!<arch>\n')
         for name, content in members:

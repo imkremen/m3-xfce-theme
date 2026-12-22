@@ -35,8 +35,8 @@ class Scripts(unittest.TestCase):
         self.home = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.home)
         self.store = f'{self.home}/.store'
-        self.helper = f'{self.home}/.local/share/m3-xfce-theme'
-        self.env = {'HOME': self.home, 'PATH': f'{ROOT}/test/bin:{os.environ["PATH"]}', 'STORE': self.store, 'BUILT': self.built, 'LANG': 'C.UTF-8', 'M3_ROOT': 'false', 'PYTHONDONTWRITEBYTECODE': '1'}
+        self.helper = f'{self.home}/.local/share/onecoat'
+        self.env = {'HOME': self.home, 'PATH': f'{ROOT}/test/bin:{os.environ["PATH"]}', 'STORE': self.store, 'BUILT': self.built, 'LANG': 'C.UTF-8', 'ONECOAT_ROOT': 'false', 'PYTHONDONTWRITEBYTECODE': '1'}
         for name, value in EARLIER.items():
             self.set(name, value)
 
@@ -144,6 +144,46 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', '--update')
         self.assertEqual(self.get('xsettings/Net/ThemeName'), 'Adwaita')
         self.assertTrue(os.path.exists(f'{self.helper}/version'))
+
+    def test_everything_moves_from_the_earlier_name(self):
+        self.run_script('apply.sh', '--logos', 'color', '--no-login-icons', '--schedule', '07:00-20:00', DARK)
+        theme = self.get('xsettings/Net/ThemeName')
+        old = f'{self.home}/.local/share/m3-xfce-theme'
+        login = f'{self.home}/.config/autostart'
+        # The home folder as version 0.2.1 left it.
+        os.rename(self.helper, old)
+        os.remove(f'{old}/version')
+        os.remove(f'{old}/migrate.sh')
+        for new, name in (('onecoat-icons', 'm3-icons'), ('onecoat-day-night', 'm3-day-night')):
+            text = read(f'{login}/{new}.desktop').replace('/onecoat/', '/m3-xfce-theme/')
+            os.remove(f'{login}/{new}.desktop')
+            with open(f'{login}/{name}.desktop', 'w') as file:
+                file.write(text)
+        with open(f'{login}/picom.desktop', 'w') as file:
+            file.write(f'Exec=sh "{old}/picom.sh" watch\n')
+        with open(f'{self.home}/.xsessionrc', 'w') as file:
+            file.write('export MINE=m3-xfce-theme\nexport OURS="$HOME/.local/share/m3-xfce-theme/qml" # m3-xfce-theme\n')
+
+        self.run_script('migrate.sh')
+        self.assertEqual(os.readlink(old), 'onecoat')
+        self.assertEqual(sorted(os.listdir(login)), ['onecoat-day-night.desktop', 'onecoat-icons.desktop', 'picom.desktop'])
+        for name in os.listdir(login):
+            self.assertIn('/.local/share/onecoat/', read(f'{login}/{name}'), name)
+        self.assertIn('Hidden=true', read(f'{login}/onecoat-icons.desktop'))
+        self.assertEqual(read(f'{self.home}/.xsessionrc'), 'export MINE=m3-xfce-theme\nexport OURS="$HOME/.local/share/onecoat/qml" # onecoat\n')
+        self.run_script('migrate.sh')
+        self.assertEqual(os.listdir(f'{self.home}/.local/share').count('onecoat'), 1)
+        self.assertFalse(os.path.lexists(f'{self.helper}/onecoat'))
+
+        self.run_script('apply.sh', '--update')
+        self.assertTrue(os.path.exists(f'{self.helper}/version'))
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), theme)
+        self.assertEqual(read(f'{self.helper}/logos'), 'color\n')
+        self.assertEqual(read(f'{self.helper}/schedule'), '07:00-20:00\n')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+        self.assertFalse(os.path.lexists(old))
+        self.assertFalse(os.path.exists(self.helper))
 
     def test_qt_choice_stays(self):
         kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'

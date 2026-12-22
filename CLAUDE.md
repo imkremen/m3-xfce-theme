@@ -1,4 +1,4 @@
-# m3-xfce-theme
+# Onecoat
 
 Генератор теми в стилі Material 3 (TypeScript): GTK 2/3/4, xfwm4, Kvantum, значки. Спілкування українською.
 

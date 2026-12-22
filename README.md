@@ -1,10 +1,10 @@
-# m3-xfce-theme
+# Onecoat
 
 English | [Українська](README.uk.md)
 
 A Material 3 theme generator for Xfce. You give it one colour and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4, xfwm4 and Kvantum (Qt) theme and an icon set.
 
-![The dark theme and the M3 Theme window](docs/dark.png)
+![The dark theme and the Onecoat window](docs/dark.png)
 
 ![The same theme, light](docs/light.png)
 
@@ -23,24 +23,26 @@ When you choose another theme, `apply.sh` removes the previous one that it made.
 
 ## Package for MX Linux and Debian
 
-Download the `.deb` from [Releases](https://github.com/imkremen/m3-xfce-theme/releases), then:
+Download the `.deb` from [Releases](https://github.com/imkremen/onecoat/releases), then:
 
 ```sh
-sudo apt install ./m3-xfce-theme_0.2.1_all.deb
-m3-xfce-theme --panel M3-Violet-Dark
+sudo apt install ./onecoat_0.3.0_all.deb
+onecoat --panel M3-Violet-Dark
 ```
 
-The package installs the generator, the M3 Theme window in Settings and the `m3-xfce-theme` command; it does not change the look of the system by itself. Without options the command opens the window; with options it does the same as `sh tools/apply.sh` below. `m3-xfce-theme picom on` and `off` stand for `tools/picom.sh`, and `m3-xfce-theme updater-icons` for `tools/mx-updater-icons.sh`.
+Until 0.3.0 is released, Releases has version 0.2.1 under the earlier name of the project, `m3-xfce-theme`: that is also the name of its file and of its command.
+
+The package installs the generator, the Onecoat window in Settings and the `onecoat` command; it does not change the look of the system by itself. Without options the command opens the window; with options it does the same as `sh tools/apply.sh` below. `onecoat picom on` and `off` stand for `tools/picom.sh`, and `onecoat updater-icons` for `tools/mx-updater-icons.sh`.
 
 ### Upgrade
 
-Install the newer `.deb` over the old one, then log out and in: shortly after the login the theme in use is made again with the new version, and the panel blinks for a second. The choices stay. Copies for administrator programs (`--system`) need the password, so apply the theme once more with that option. A theme that you no longer use is not turned on.
+Install the newer `.deb` over the old one (`onecoat` replaces the package `m3-xfce-theme`, so `apt` asks to remove that one), then log out and in: shortly after the login the theme in use is made again with the new version, and the panel blinks for a second. The choices stay. Copies for administrator programs (`--system`) need the password, so apply the theme once more with that option. A theme that you no longer use is not turned on.
 
 ### Bring back the earlier look
 
 ```sh
-m3-xfce-theme restore
-sudo apt remove m3-xfce-theme
+onecoat restore
+sudo apt remove onecoat
 ```
 
 The first command (`sh tools/restore.sh` without the package) brings back the theme, icons, window frames and panel settings from before the first run, turns off picom and the schedule, and removes the themes and autostart entries it made. Programs pinned to the panel stay. It asks for the password only if something was copied to `/usr` (`--system` or `updater-icons`). If you have already chosen another theme yourself, the command leaves it alone. `picom` itself stays installed.
@@ -97,16 +99,16 @@ On a screen with 2× window scaling, `apply.sh` chooses the `-xhdpi` frames by i
 `--panel` does three things:
 
 - sets the panel icons to 24 px. This includes the program icons in `docklike`, which otherwise grow with the panel and turn into tiles. The theme draws the marks of open windows there; with another theme they are not visible until you run `restore`;
-- removes the shrinking of the volume and battery icons to 80% that MX sets (a copy of the file is kept in `~/.config/gtk-3.0/xfce4-panel-tweaks.css.before-m3`);
+- removes the shrinking of the volume and battery icons to 80% that MX sets (a copy of the file is kept in `~/.config/gtk-3.0/xfce4-panel-tweaks.css.before-onecoat`);
 - replaces the logo on the menu button.
 
 Without it the panel is not changed.
 
-### The M3 Theme window
+### The Onecoat window
 
-After the first run of `apply.sh` you can change all of this without commands: Settings → M3 Theme. It has a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, colour strength, background tint, high contrast, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
+After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, colour strength, background tint, high contrast, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
 
-It works from a copy of the generator and the scripts in `~/.local/share/m3-xfce-theme` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour (`apply.sh M3-RRGGBB-Dark`) until you choose another one on the wheel.
+It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour (`apply.sh M3-RRGGBB-Dark`) until you choose another one on the wheel.
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
@@ -118,7 +120,7 @@ The window and the menu entries are in English and 48 other languages; the windo
 
 ### Day and night
 
-Off by default. In the M3 Theme window you can choose, instead of Dark or Light:
+Off by default. In the Onecoat window you can choose, instead of Dark or Light:
 
 - By the sun: a light theme from sunrise to sunset. The coordinates come from the time zone of the system (for Ukraine this is Kyiv), without the internet or location services, so the difference from your city can be up to half an hour;
 - By the clock: you set from what time to what time the theme is light.
@@ -171,7 +173,7 @@ The generator draws every name for which Papirus has a symbolic icon, every item
 - an unknown file type gets a page by the `documentRules` in `src/icon-extras.ts`;
 - any other program keeps its logo on the common tile, as an outline from Arcticons or from `programOutlines` in `src/icon-extras.ts`. If there is no outline, an installed program takes the drawing of its purpose from the `Categories` of its menu entry (editor, calculator, mail). If the purpose is unknown too, the logo is turned into one colour; the tray uses the one-colour Papirus icons.
 
-Programs that Papirus knows are ready in advance and have the right icon as soon as you install them. If a new program comes with a picture of its own, its icon becomes the same style after the next login (Flatpak programs are included). For this, `apply.sh` adds the autostart entry M3 icons for new programs and copies `fill-icons.py` and `arcticons.json` to `~/.local/share/m3-xfce-theme`. To turn it off, clear the tick in the M3 Theme window or in Session and Startup (or use `--no-login-icons`): running `apply.sh` again does not turn it back on. If you do not want to wait for a login, run `apply.sh` again. Only `--system` updates the copy in `/usr/share` for administrator programs. Papirus must be installed (MX Linux has it).
+Programs that Papirus knows are ready in advance and have the right icon as soon as you install them. If a new program comes with a picture of its own, its icon becomes the same style after the next login (Flatpak programs are included). For this, `apply.sh` adds the autostart entry M3 icons for new programs and copies `fill-icons.py` and `arcticons.json` to `~/.local/share/onecoat`. To turn it off, clear the tick in the Onecoat window or in Session and Startup (or use `--no-login-icons`): running `apply.sh` again does not turn it back on. If you do not want to wait for a login, run `apply.sh` again. Only `--system` updates the copy in `/usr/share` for administrator programs. Papirus must be installed (MX Linux has it).
 
 `--icons sharp` turns on icons with square corners and sharp line ends, `--icons rounded` goes back to rounded ones (default). Without the option the current choice stays.
 

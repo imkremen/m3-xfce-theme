@@ -17,7 +17,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHOICE = os.path.expanduser('~/.local/share/m3-xfce-theme/schedule')
+CHOICE = os.path.expanduser('~/.local/share/onecoat/schedule')
 ZONES = '/usr/share/zoneinfo'
 SECONDS = 30
 

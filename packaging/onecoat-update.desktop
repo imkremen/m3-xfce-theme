@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
-Name=M3 Theme
+Name=Onecoat
 Comment=Colours, icons and window corners of the M3 themes
-Exec=sh /usr/share/m3-xfce-theme/apply.sh --update
-TryExec=/usr/share/m3-xfce-theme/apply.sh
+Exec=sh /usr/share/onecoat/apply.sh --update
+TryExec=/usr/share/onecoat/apply.sh
 OnlyShowIn=XFCE;

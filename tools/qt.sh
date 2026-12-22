@@ -5,7 +5,7 @@
 # qt.sh auto        takes `system` back; the next `theme` prepares Kvantum again
 # qt.sh off         what the system had before, without remembering it as a choice
 set -e
-helper=$HOME/.local/share/m3-xfce-theme
+helper=$HOME/.local/share/onecoat
 earlier=$helper/qt
 refused=$helper/qt-system
 config=$HOME/.config/Kvantum/kvantum.kvconfig
@@ -15,8 +15,8 @@ module=$helper/qml/kvantum
 # matter whether Kvantum is installed before the theme, after it or removed later. A bare `test && export` at the end
 # of the file would stop the login: the script that reads it runs with `set -e`.
 session=$HOME/.xsessionrc
-mark='# m3-xfce-theme'
-line='if [ -z "$QT_STYLE_OVERRIDE" ] && ls /usr/lib/*/qt[56]/plugins/styles/libkvantum.so >/dev/null 2>&1; then export QT_STYLE_OVERRIDE=kvantum QML_IMPORT_PATH="$HOME/.local/share/m3-xfce-theme/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"; fi '$mark
+mark='# onecoat'
+line='if [ -z "$QT_STYLE_OVERRIDE" ] && ls /usr/lib/*/qt[56]/plugins/styles/libkvantum.so >/dev/null 2>&1; then export QT_STYLE_OVERRIDE=kvantum QML_IMPORT_PATH="$HOME/.local/share/onecoat/qml${QML_IMPORT_PATH:+:$QML_IMPORT_PATH}"; fi '$mark
 
 set_theme() { # NAME, or nothing to take the line away
   mkdir -p "$(dirname "$config")"

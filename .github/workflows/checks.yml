@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: shellcheck --severity=error tools/*.sh packaging/m3-xfce-theme
+      - run: shellcheck --severity=error tools/*.sh packaging/onecoat
       - run: npm test
       # The system's Python has GTK; setup-python would not.
       - run: xvfb-run -a /usr/bin/python3 -m unittest discover -s test -v

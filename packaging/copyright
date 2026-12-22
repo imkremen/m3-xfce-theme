@@ -1,18 +1,18 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: m3-xfce-theme
+Upstream-Name: onecoat
 
 Files: *
 Copyright: 2026 Volodymyr Hrebnov
 License: GPL-3.0-or-later
 
-Files: usr/share/m3-xfce-theme/arcticons.json
+Files: usr/share/onecoat/arcticons.json
 Copyright: Arcticons project and contributors, https://github.com/Arcticons-Team
 License: CC-BY-SA-4.0
 Comment: Outlines of program logos from Arcticons and Arcticons-Linux, converted to
  one file. The theme changes their colour, line width and line ends. The logos
  themselves are trademarks of their owners.
 
-Files: usr/share/m3-xfce-theme/generator.js
+Files: usr/share/onecoat/generator.js
 Copyright: 2026 Volodymyr Hrebnov
  2021-2025 Google LLC
 License: GPL-3.0-or-later and Apache-2.0
@@ -35,5 +35,5 @@ License: Apache-2.0
  On Debian systems the full text is in /usr/share/common-licenses/Apache-2.0.
 
 License: CC-BY-SA-4.0
- The full text is in /usr/share/doc/m3-xfce-theme/CC-BY-SA-4.0.txt and at
+ The full text is in /usr/share/doc/onecoat/CC-BY-SA-4.0.txt and at
  https://creativecommons.org/licenses/by-sa/4.0/legalcode

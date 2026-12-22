@@ -3,9 +3,9 @@
 # Usage: sh picom.sh on|off    then: sh apply.sh [--picom] THEME
 #        sh picom.sh watch     (the autostart entry: runs picom and gives compositing back to xfwm4 if it ends)
 set -e
-conf=$HOME/.config/picom/m3.conf
+conf=$HOME/.config/picom/onecoat.conf
 auto=$HOME/.config/autostart/picom.desktop
-helper=$HOME/.local/share/m3-xfce-theme
+helper=$HOME/.local/share/onecoat
 previews=/general/cycle_preview
 compositor() { # xfwm4|picom
   if [ "$1" = picom ]; then
@@ -35,6 +35,7 @@ stop() {
 }
 case $1 in
   on)
+    sh "$(dirname "$0")/migrate.sh"
     command -v picom >/dev/null || { echo "picom is not installed: sudo apt install picom" >&2; exit 1; }
     mkdir -p "$(dirname "$conf")" "$(dirname "$auto")"
     # picom works in real pixels, so 2x window scaling needs twice the radius and shadow.
@@ -46,7 +47,7 @@ case $1 in
     fi
     # The project folder may go away, so the login entry works from a copy.
     mkdir -p "$helper"
-    cmp -s "$0" "$helper/picom.sh" || cp "$0" "$helper/picom.sh"
+    cmp -s "$0" "$helper/picom.sh" || cp "$0" "$(dirname "$0")/migrate.sh" "$helper/"
     printf '[Desktop Entry]\nType=Application\nName=picom\nExec=sh "%s/picom.sh" watch\nOnlyShowIn=XFCE;\n' "$helper" > "$auto"
     # Only one compositor can run at a time.
     stop
@@ -63,6 +64,7 @@ case $1 in
     fi
     echo "picom is on" ;;
   off)
+    sh "$(dirname "$0")/migrate.sh"
     stop
     # The package has its own autostart entry; this one hides it.
     printf '[Desktop Entry]\nType=Application\nName=picom\nHidden=true\n' > "$auto"

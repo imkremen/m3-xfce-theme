@@ -30,7 +30,7 @@ class Settings(unittest.TestCase):
         self.assertIsNone(settings.main_colour([(0.5, 0.5, 0.5)] * 50, self.wheel))
 
     def test_choices_are_read_where_apply_writes_them(self):
-        self.assertEqual(settings.CHOICES, os.path.expanduser('~/.local/share/m3-xfce-theme'))
+        self.assertEqual(settings.CHOICES, os.path.expanduser('~/.local/share/onecoat'))
 
 
 if __name__ == '__main__':

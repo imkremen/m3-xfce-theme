@@ -7,7 +7,7 @@
 # --no-menu-icons hides the icons in menus, --menu-icons brings them back.
 # It also adds a login entry that gives the icons of newly installed programs the common look. To stop that,
 # use --no-login-icons or untick "M3 icons for new programs" in Session and Startup; it then stays off until --login-icons.
-# All of this is also in the settings window "M3 Theme", which this script adds to the XFCE settings manager.
+# All of this is also in the settings window "Onecoat", which this script adds to the XFCE settings manager.
 # --icons rounded or --icons sharp picks the corners of the icons; without it the current choice stays.
 # --logos color keeps the colours of large program logos, --logos mono (the default) draws them in one colour;
 # without it the choice stays.
@@ -54,7 +54,8 @@ while :; do
 done
 here=$(dirname "$0")
 icons=$HOME/.local/share/icons
-helper=$HOME/.local/share/m3-xfce-theme
+helper=$HOME/.local/share/onecoat
+sh "$here/migrate.sh"
 if [ -n "$update" ]; then
   # Version 0.2.1 and older wrote none. A newer copy, from the project folder, stays.
   was=$(cat "$helper/version" 2>/dev/null || true)
@@ -70,7 +71,7 @@ flock 9
 # The settings window and the login entries work from a copy, so the project folder may go away.
 copy_scripts() {
   [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ] || return 0
-  for file in apply.sh restore.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
   echo "$version" > "$helper/version"
 }
 # Every theme of ours has this file with this first line; until 0.2.1 it was in Ukrainian.
@@ -156,7 +157,7 @@ if [ -z "$switch" ]; then # up to the switch itself
 if [ -n "$from" ]; then
   case $schedule in ""|off) schedule=off ;; *) echo "--schedule works only for themes without FOLDER" >&2; exit 1 ;; esac
 fi
-auto=$HOME/.config/autostart/m3-day-night.desktop
+auto=$HOME/.config/autostart/onecoat-day-night.desktop
 case $schedule in
   "") ;;
   off) rm -f "$helper/schedule" "$auto" ;;
@@ -188,7 +189,7 @@ else
   [ -z "$other" ] || wait $!
 fi
 # Programs installed later get theirs at the next login.
-auto=$HOME/.config/autostart/m3-icons.desktop
+auto=$HOME/.config/autostart/onecoat-icons.desktop
 mkdir -p "$(dirname "$auto")"
 if [ -n "$login" ] || ! grep -q '^Hidden=true' "$auto" 2>/dev/null; then
   printf '[Desktop Entry]\nType=Application\n%s\nExec=python3 "%s/fill-icons.py" --login\nOnlyShowIn=XFCE;\n' "$(words Name 'M3 icons for new programs')" "$helper" > "$auto"
@@ -261,7 +262,7 @@ if [ -n "$panel" ]; then
   # MX Linux shrinks the volume and battery icons to 80 % here.
   user3=$HOME/.config/gtk-3.0/xfce4-panel-tweaks.css
   if grep -qE 'gtk-icon-transform: scale\(0?\.8\)' "$user3" 2>/dev/null; then
-    [ -e "$user3.before-m3" ] || cp "$user3" "$user3.before-m3"
+    [ -e "$user3.before-onecoat" ] || cp "$user3" "$user3.before-onecoat"
     sed -i -E 's/gtk-icon-transform: scale\(0?\.8\)/gtk-icon-transform: scale(1)/' "$user3"
   fi
   for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/panels/\(panel-[0-9]*\)/size$#\1#p'); do
@@ -279,7 +280,7 @@ if [ -n "$panel" ]; then
         new=$(sed -E -e '/^(forceIconSize|iconSize|indicatorColor|inactiveColor|indicatorColorFromTheme)=/d' \
           -e 's/^\[user\]$/&\nforceIconSize=true\niconSize=24\nindicatorColor=rgba(0,0,0,0)\ninactiveColor=rgba(0,0,0,0)\nindicatorColorFromTheme=false/' "$dock")
         if [ "$new" != "$(cat "$dock")" ]; then
-          [ -e "$dock.before-m3" ] || cp "$dock" "$dock.before-m3"
+          [ -e "$dock.before-onecoat" ] || cp "$dock" "$dock.before-onecoat"
           printf '%s\n' "$new" > "$dock"
           restart=1
         fi ;;
@@ -290,11 +291,11 @@ if [ -n "$panel" ]; then
 fi
 copy_scripts
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
-  entry=$HOME/.local/share/applications/m3-theme-settings.desktop
+  entry=$HOME/.local/share/applications/onecoat-settings.desktop
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
-  if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else
+  if [ "$(cd "$here" && pwd -P)" = /usr/share/onecoat ]; then rm -f "$entry"; else
   mkdir -p "$HOME/.local/share/applications"
-  printf '[Desktop Entry]\nType=Application\n%s\n%s\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=m3-theme-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' "$(words Name 'M3 Theme')" "$(words Comment 'Colours, icons and window corners of the M3 themes')" "$helper" > "$entry"
+  printf '[Desktop Entry]\nType=Application\n%s\n%s\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=onecoat-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' Name=Onecoat "$(words Comment 'Colours, icons and window corners of the M3 themes')" "$helper" > "$entry"
   fi
 fi
 # A new choice makes a new theme, so take the one it replaces away. Only those that this script made are in the list.
@@ -319,7 +320,7 @@ if [ -n "$system" ]; then
       case " $names " in *" $old "*) ;; *) gone="$gone $old" ;; esac
     done < "$helper/system"
   fi
-  ${M3_ROOT:-sudo} sh -c 'themes=${1:?} icons=${2:?} suffix=${3:?} gone=$4; shift 4
+  ${ONECOAT_ROOT:-sudo} sh -c 'themes=${1:?} icons=${2:?} suffix=${3:?} gone=$4; shift 4
     for old in $gone; do rm -rf "/usr/share/themes/${old:?}" "/usr/share/icons/${old:?}-Icons" "/usr/share/icons/${old:?}-Icons-Sharp"; done
     for name; do
       rm -rf "/usr/share/themes/${name:?}" "/usr/share/icons/${name:?}${suffix:?}"

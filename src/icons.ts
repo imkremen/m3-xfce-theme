@@ -310,7 +310,7 @@ const subjects: [names: string, path: string][] = [
   ['mx-tools', 'M15.500 4a5 5 0 0 0-6 6.500L4 16a2.500 2.500 0 0 0 4 4l5.500-5.500a5 5 0 0 0 6.500-6L17 11l-3-1-1-3Z'],
   ['mx-qsi org.xfce.about', info],
   ['mx-tweak', 'M6 4v7M6 15v5M4 15h4M12 4v3M12 11v9M10 7h4M18 4v9M18 17v3M16 17h4'],
-  ['mx-theme-colors', 'M21 3l-9 9M11.500 12.500a3.500 3.500 0 0 0-5.500 3c0 2-1 3.500-3 4 4 2 10 1 10-4a3.500 3.500 0 0 0-1.500-3Z'],
+  ['mx-theme-colors kvantum', 'M21 3l-9 9M11.500 12.500a3.500 3.500 0 0 0-5.500 3c0 2-1 3.500-3 4 4 2 10 1 10-4a3.500 3.500 0 0 0-1.500-3Z'],
   ['papirus-folder-colors', `${folder}M12 10c1.800 2 2.500 3 2.500 4a2.500 2.500 0 0 1-5 0c0-1 .700-2 2.500-4Z`],
   ['org.xfce.appfinder xfce4-appfinder org.xfce.catfish', lens],
   ['org.xfce.webbrowser web-browser internet-web-browser', globe],
