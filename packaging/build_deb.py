@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = 'usr/share/m3-xfce-theme'
 DOC = 'usr/share/doc/m3-xfce-theme'
 SCRIPTS = ['apply.sh', 'restore.sh', 'tray.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
-DATA = ['picom.conf', 'arcticons.json', 'generator.js', 'wheel.json']
+DATA = ['picom.conf', 'arcticons.json', 'generator.js', 'wheel.json', 'translations.json']
 
 
 def read(path):
@@ -53,7 +53,11 @@ def main():
     files = {f'{SHARE}/{name}': (read(f'tools/{name}'), 0o755) for name in SCRIPTS}
     files.update({f'{SHARE}/{name}': (read(f'tools/{name}'), 0o644) for name in DATA})
     files['usr/bin/m3-xfce-theme'] = read('packaging/m3-xfce-theme'), 0o755
-    files['usr/share/applications/m3-theme-settings.desktop'] = read('packaging/m3-theme-settings.desktop'), 0o644
+    entry = read('packaging/m3-theme-settings.desktop').decode()
+    for line in re.findall(r'^(?:Name|Comment)=.+$', entry, re.M):
+        key, text = line.split('=', 1)
+        entry = entry.replace(line, '\n'.join([line, *(f'{key}[{code}]={words[text]}' for code, words in json.loads(read('tools/translations.json')).items())]))
+    files['usr/share/applications/m3-theme-settings.desktop'] = entry.encode(), 0o644
     files[f'{DOC}/copyright'] = read('packaging/copyright'), 0o644
     files[f'{DOC}/changelog.gz'] = gzip.compress(changelog, 9, mtime=0), 0o644
     files[f'{DOC}/README.md'] = read('README.md'), 0o644

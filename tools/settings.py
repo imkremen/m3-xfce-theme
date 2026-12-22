@@ -17,21 +17,36 @@ import gi
 gi.require_version('Gdk', '3.0')
 gi.require_version('Gtk', '3.0')
 gi.require_version('PangoCairo', '1.0')
-from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, PangoCairo  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGIN = os.path.expanduser('~/.config/autostart/m3-icons.desktop')
-MODES = {'dark': ('Темна', 'Dark'), 'light': ('Світла', 'Light'), 'sun': ('За сонцем', 'By the sun'), 'hours': ('За годинами', 'By the clock')}
-VARIANTS = {'tonal': ('Спокійні', 'Calm'), 'vibrant': ('Насичені', 'Vibrant')}
-DENSITIES = {'compact': ('Звичайні', 'Normal'), 'comfortable': ('Просторі, для дотику', 'Large, for touch')}
-TINTS = {0: ('Немає', 'None'), 1: ('Легке', 'Light'), 2: ('Помітне', 'Medium'), 3: ('Сильне', 'Strong')}
+MODES = {'dark': 'Dark', 'light': 'Light', 'sun': 'By the sun', 'hours': 'By the clock'}
+VARIANTS = {'tonal': 'Calm', 'vibrant': 'Vibrant'}
+DENSITIES = {'compact': 'Normal', 'comfortable': 'Large, for touch'}
+TINTS = {0: 'None', 1: 'Subtle', 2: 'Medium', 3: 'Strong'}
 
 # Titles of rows are equally wide in every section.
 COLUMN = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
 
 
-def tr(uk, en):
-    return uk if UKRAINIAN else en
+def language():
+    """What translations.json has for the first language of the user that it knows; nothing for English."""
+    table = json.load(open(f'{HERE}/translations.json', encoding='utf-8'))
+    for name in GLib.get_language_names():
+        name = {'zh_HK': 'zh_TW', 'nn': 'nb', 'no': 'nb', 'tl': 'fil'}.get(name, name)
+        if name in table:
+            return table[name]
+        if name in ('en', 'C'):
+            break
+    return {}
+
+
+WORDS = language()
+
+
+def tr(text):
+    return WORDS.get(text, text)
 
 
 def setting(channel, name):
@@ -121,11 +136,11 @@ class Wheel(Gtk.DrawingArea):
 
     def name(self, index):
         colour = self.colours[index]
-        return tr(colour['uk'], colour['name'])
+        return tr(colour['name'])
 
     def tell(self):
         """For screen readers."""
-        self.get_accessible().set_name(tr('Колір', 'Colour') + (f' {self.name(self.chosen)}' if self.chosen is not None else ''))
+        self.get_accessible().set_name(tr('Colour') + (f' {self.name(self.chosen)}' if self.chosen is not None else ''))
 
     def choose(self, index):
         self.chosen = index % len(self.colours)
@@ -186,9 +201,9 @@ class Wheel(Gtk.DrawingArea):
             context.set_line_width(2)
             context.arc(0, 0, self.INNER - 9, 0, 2 * math.pi)
             context.stroke()
-        layout = self.create_pango_layout(self.name(self.shown()) if self.shown() is not None else tr('Власний', 'Custom'))
-        _, size = layout.get_pixel_extents()
-        context.move_to(-size.width / 2, -size.height / 2)
+        layout = self.create_pango_layout(self.name(self.shown()) if self.shown() is not None else tr('Custom'))
+        size = fit(layout, 2 * self.INNER - 24)
+        context.move_to(-size.width / 2 - size.x, -size.height / 2)
         Gdk.cairo_set_source_rgba(context, text)
         PangoCairo.show_layout(context, layout)
         context.pop_group_to_source()
@@ -209,6 +224,14 @@ def wallpaper(width, height):
     return None
 
 
+def fit(layout, room):
+    """Some languages need more room than a drawing has: cut the text with dots. Returns the size."""
+    if layout.get_pixel_extents()[1].width > room:
+        layout.set_width(int(room * Pango.SCALE))
+        layout.set_ellipsize(Pango.EllipsizeMode.END)
+    return layout.get_pixel_extents()[1]
+
+
 def rounded(context, x, y, width, height, radius):
     context.new_sub_path()
     for cx, cy, start in ((x + width - radius, y + radius, -90), (x + width - radius, y + height - radius, 0), (x + radius, y + height - radius, 90), (x + radius, y + radius, 180)):
@@ -225,15 +248,15 @@ class Preview(Gtk.DrawingArea):
         self.set_size_request(self.WIDTH, self.HEIGHT)
         self.look = look
         self.wallpaper = wallpaper(self.WIDTH, self.HEIGHT)
-        self.get_accessible().set_name(tr('Попередній перегляд', 'Preview'))
+        self.get_accessible().set_name(tr('Preview'))
         self.connect('draw', self.draw)
         self.connect('state-flags-changed', lambda *_: self.queue_draw())
 
-    def text(self, context, x, y, words, colour, bold=False, middle=False):
+    def text(self, context, x, y, room, words, colour, bold=False, middle=False):
         layout = self.create_pango_layout('')
         layout.set_markup(f'<span size="8500"{" weight=" + chr(34) + "bold" + chr(34) if bold else ""}>{GLib.markup_escape_text(words)}</span>')
-        _, size = layout.get_pixel_extents()
-        context.move_to(x - size.width / 2 if middle else x, y - size.height / 2)
+        size = fit(layout, room)
+        context.move_to((x - size.width / 2 if middle else x) - size.x, y - size.height / 2)
         context.set_source_rgb(*colour)
         PangoCairo.show_layout(context, layout)
 
@@ -326,7 +349,7 @@ class Preview(Gtk.DrawingArea):
         context.set_source_rgb(*c['raised'])
         context.fill()
         context.restore()
-        self.text(context, left + 14, top + 13, tr('Файли', 'Files'), c['text'])
+        self.text(context, left + 14, top + 13, 250, tr('Files'), c['text'])
         self.sign(context, 'close', left + width - 24, top + 6, 14, c['text'])
 
         rounded(context, left + 10, top + 34, 104, 122, 6)
@@ -337,12 +360,12 @@ class Preview(Gtk.DrawingArea):
         rounded(context, left + 14, top + 38, 96, line - 4, 6)
         context.set_source_rgb(*c['tile'])
         context.fill()
-        rows = ((tr('Документи', 'Documents'), 'folder'), (tr('Музика', 'Music'), 'play'), (tr('Термінал', 'Terminal'), 'terminal'))
+        rows = ((tr('Documents'), 'folder'), (tr('Music'), 'play'), (tr('Terminal'), 'terminal'))
         for i, (words, kind) in enumerate(rows):
             colour = c['mark'] if i == 0 else c['text']
             if menu_icons:
                 self.sign(context, kind, left + 19, top + 38 + (line - 4) / 2 - 7 + i * line, 14, colour)
-            self.text(context, left + (39 if menu_icons else 21), top + 38 + (line - 4) / 2 + i * line, words, colour)
+            self.text(context, left + (39 if menu_icons else 21), top + 38 + (line - 4) / 2 + i * line, 71 if menu_icons else 89, words, colour)
 
         for i, kind in enumerate(('folder', 'sliders', 'play')):
             x, y = left + 126 + i * 56, top + 36
@@ -362,8 +385,8 @@ class Preview(Gtk.DrawingArea):
         context.set_source_rgb(*c['accent'])
         context.fill()
         self.sign(context, 'check', left + 129, top + 97, 12, c['onAccent'])
-        self.text(context, left + 150, top + 103, tr('Звичайний текст', 'Plain text'), c['text'])
-        self.text(context, left + 150, top + 120, tr('Другорядний текст', 'Secondary text'), c['dim'])
+        self.text(context, left + 150, top + 103, 144, tr('Plain text'), c['text'])
+        self.text(context, left + 150, top + 120, 144, tr('Secondary text'), c['dim'])
         rounded(context, left + 126, top + 140, 160, 4, 2)
         context.set_source_rgb(*c['line'])
         context.fill()
@@ -371,11 +394,11 @@ class Preview(Gtk.DrawingArea):
         context.set_source_rgb(*c['accent'])
         context.fill()
 
-        for x, wide, words, ground, mark in ((left + 126, 74, tr('Закрити', 'Close'), 'button', 'onButton'), (left + 206, 84, tr('Зберегти', 'Save'), 'accent', 'onAccent')):
+        for x, wide, words, ground, mark in ((left + 126, 74, tr('Close'), 'button', 'onButton'), (left + 206, 84, tr('Save'), 'accent', 'onAccent')):
             rounded(context, x, top + height - 10 - tall, wide, tall, tall / 2)
             context.set_source_rgb(*c[ground])
             context.fill()
-            self.text(context, x + wide / 2, top + height - 10 - tall / 2, words, c[mark], middle=True)
+            self.text(context, x + wide / 2, top + height - 10 - tall / 2, wide - 12, words, c[mark], middle=True)
 
 
 class Choice:
@@ -389,7 +412,7 @@ class Choice:
         self.buttons = {}
         first = None
         for value, words in options.items():
-            text = tr(*words)
+            text = tr(words)
             button = Gtk.RadioButton.new_with_label_from_widget(first, text)
             first = first or button
             button.get_accessible().set_name(f'{title} {text}')
@@ -404,7 +427,7 @@ class Choice:
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
-        super().__init__(application=application, title=tr('Тема M3', 'M3 Theme'), icon_name='preferences-desktop-theme', resizable=False)
+        super().__init__(application=application, title=tr('M3 Theme'), icon_name='preferences-desktop-theme', resizable=False)
         outside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=16)
         self.add(outside)
         # Two columns, so that the window fits a screen 768 px high.
@@ -429,19 +452,19 @@ class Window(Gtk.ApplicationWindow):
         self.wheel = Wheel(self.colours.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
         self.preview = Preview(lambda: ([self.look(self.colours.wheel[self.wheel.shown() or 0], shown) for shown in self.shown()], self.corners.get() == 'sharp', self.logos.get() == 'color', self.menus.get_active(), self.picom.get_active(), self.density.get() == 'comfortable'))
         looks.add(self.wheel)
-        find = Gtk.Button(label=tr('Колір зі шпалер', 'Colour of the wallpaper'), halign=Gtk.Align.CENTER)
+        find = Gtk.Button(label=tr('Colour of the wallpaper'), halign=Gtk.Align.CENTER)
         find.connect('clicked', self.find_colour)
         looks.add(find)
         looks.add(self.preview)
 
-        grid = self.section(page, tr('Кольори', 'Colours'))
-        self.mode = Choice(grid, 0, tr('Тема', 'Theme'), MODES, mode, self.show_choice)
+        grid = self.section(page, tr('Colours'))
+        self.mode = Choice(grid, 0, tr('Theme'), MODES, mode, self.show_choice)
         if not isinstance(day_night.hours('sun'), (tuple, str)):
             self.mode.buttons['sun'].set_sensitive(False)
-            self.mode.buttons['sun'].set_tooltip_text(tr('Часовий пояс системи не має міста', 'The time zone of the system has no city'))
+            self.mode.buttons['sun'].set_tooltip_text(tr('The time zone of the system has no city'))
         # Always there, so that the window does not jump.
         self.when = Gtk.Stack(hhomogeneous=False, margin_start=8)
-        fixed = Gtk.Label(label=tr('Сама не змінюється', 'Never changes by itself'), xalign=0)
+        fixed = Gtk.Label(label=tr('Never changes by itself'), xalign=0)
         fixed.get_style_context().add_class('dim-label')
         self.when.add_named(fixed, 'fixed')
         self.today = Gtk.Label(xalign=0)
@@ -449,36 +472,36 @@ class Window(Gtk.ApplicationWindow):
         clock = Gtk.Box(spacing=8)
         found = re.fullmatch(r'(\d\d:\d\d)-(\d\d:\d\d)', self.schedule)
         self.light_from, self.light_to = self.time(found[1] if found else '07:00'), self.time(found[2] if found else '20:00')
-        for part in (Gtk.Label(label=tr('Світла з', 'Light from')), self.light_from, Gtk.Label(label=tr('до', 'to')), self.light_to):
+        for part in (Gtk.Label(label=tr('Light from')), self.light_from, Gtk.Label(label=tr('to')), self.light_to):
             clock.add(part)
         self.when.add_named(clock, 'hours')
         grid.attach(self.when, 1, 1, 1, 1)
-        self.variant = Choice(grid, 2, tr('Кольори', 'Colours'), VARIANTS, variant, self.show_choice)
-        self.tint = Choice(grid, 3, tr('Тонування фонів', 'Background tint'), TINTS, tint, self.show_choice)
-        self.density = Choice(grid, 4, tr('Кнопки й рядки', 'Buttons and rows'), DENSITIES, density, self.show_choice)
-        self.contrast = self.tick(grid, 5, tr('Високий контраст', 'High contrast'), contrast == 'high')
+        self.variant = Choice(grid, 2, tr('Colours'), VARIANTS, variant, self.show_choice)
+        self.tint = Choice(grid, 3, tr('Background tint'), TINTS, tint, self.show_choice)
+        self.density = Choice(grid, 4, tr('Buttons and rows'), DENSITIES, density, self.show_choice)
+        self.contrast = self.tick(grid, 5, tr('High contrast'), contrast == 'high')
 
-        grid = self.section(page, tr('Значки', 'Icons'))
-        self.corners = Choice(grid, 0, tr('Кути', 'Corners'), {'rounded': ('Заокруглені', 'Rounded'), 'sharp': ('Прямі', 'Sharp')}, 'sharp' if icons.endswith('-Sharp') else 'rounded', self.show_choice)
-        self.logos = Choice(grid, 1, tr('Великі логотипи', 'Large logos'), {'mono': ('Одноколірні', 'One colour'), 'color': ('Кольорові', 'Full colour')}, 'color' if read(f'{HERE}/logos').strip() == 'color' else 'mono', self.show_choice)
-        self.menus = self.tick(grid, 2, tr('Значки в меню', 'Icons in menus'), setting('xsettings', '/Gtk/MenuImages') != 'false')
-        self.login = self.tick(grid, 3, tr('Оформлювати нові програми під час входу', 'Give new programs the common look at login'), os.path.exists(LOGIN) and 'Hidden=true' not in read(LOGIN))
+        grid = self.section(page, tr('Icons'))
+        self.corners = Choice(grid, 0, tr('Corners'), {'rounded': 'Rounded', 'sharp': 'Sharp'}, 'sharp' if icons.endswith('-Sharp') else 'rounded', self.show_choice)
+        self.logos = Choice(grid, 1, tr('Large logos'), {'mono': 'One colour', 'color': 'Full colour'}, 'color' if read(f'{HERE}/logos').strip() == 'color' else 'mono', self.show_choice)
+        self.menus = self.tick(grid, 2, tr('Icons in menus'), setting('xsettings', '/Gtk/MenuImages') != 'false')
+        self.login = self.tick(grid, 3, tr('Give new programs the common look at login'), os.path.exists(LOGIN) and 'Hidden=true' not in read(LOGIN))
 
-        grid = self.section(page, tr('Вікна', 'Windows'))
-        self.picom = self.tick(grid, 0, tr('Згладжені кути й м\'які тіні (picom)', 'Smooth corners and soft shadows (picom)'), self.picom_was)
+        grid = self.section(page, tr('Windows'))
+        self.picom = self.tick(grid, 0, tr('Smooth corners and soft shadows (picom)'), self.picom_was)
         if not shutil.which('picom') and not self.picom_was:
             self.picom.set_sensitive(False)
-            self.picom.set_label(tr('Згладжені кути: спершу встановіть пакет picom', 'Smooth corners: install the picom package first'))
-        self.system = self.tick(grid, 1, tr('Також для програм адміністратора (попросить пароль)', 'Also for administrator programs (asks for the password)'), False)
+            self.picom.set_label(tr('Smooth corners: install the picom package first'))
+        self.system = self.tick(grid, 1, tr('Also for administrator programs (asks for the password)'), False)
 
         bottom = Gtk.Box(spacing=8)
         outside.pack_end(bottom, False, False, 0)
         self.spinner = Gtk.Spinner()
         self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=40)
-        self.apply = Gtk.Button(label=tr('Застосувати', 'Apply'))
+        self.apply = Gtk.Button(label=tr('Apply'))
         self.apply.get_style_context().add_class('suggested-action')
         self.apply.connect('clicked', self.start)
-        close = Gtk.Button(label=tr('Закрити', 'Close'))
+        close = Gtk.Button(label=tr('Close'))
         close.connect('clicked', lambda _: self.close())
         bottom.pack_start(self.spinner, False, False, 0)
         bottom.pack_start(self.status, True, True, 0)
@@ -513,7 +536,7 @@ class Window(Gtk.ApplicationWindow):
         picture = self.preview.wallpaper
         found = picture and main_colour(pixels(picture), self.colours.wheel)
         if found is None:
-            self.status.set_text(tr('Шпалери майже без кольору', 'The wallpaper has almost no colour'))
+            self.status.set_text(tr('The wallpaper has almost no colour'))
         else:
             self.wheel.choose(found)
 
@@ -547,11 +570,11 @@ class Window(Gtk.ApplicationWindow):
         self.when.set_visible_child_name(mode if mode in ('sun', 'hours') else 'fixed')
         light = day_night.hours('sun') if mode == 'sun' else None
         self.today.set_text(
-            tr('Сьогодні світла з {} до {}', 'Today light from {} to {}').format(*(time.strftime('%H:%M') for time in light)) if isinstance(light, tuple)
-            else tr('Сонце сьогодні не заходить', 'The sun does not set today') if light == 'light' else tr('Сонце сьогодні не сходить', 'The sun does not rise today'))
+            tr('Today light from {} to {}').format(*(time.strftime('%H:%M') for time in light)) if isinstance(light, tuple)
+            else tr('The sun does not set today') if light == 'light' else tr('The sun does not rise today'))
         possible = mode != 'hours' or self.light_from.get_active_id() != self.light_to.get_active_id()
         self.apply.set_sensitive(possible)
-        self.status.set_text('' if possible else tr('Початок і кінець однакові', 'The start and the end are the same'))
+        self.status.set_text('' if possible else tr('The start and the end are the same'))
         self.wheel.queue_draw()
         self.preview.queue_draw()
 
@@ -572,7 +595,7 @@ class Window(Gtk.ApplicationWindow):
             self.theme(),
         ])
         self.busy(True)
-        self.status.set_text(tr('Застосовую…', 'Applying…'))
+        self.status.set_text(tr('Applying…'))
         self.run(steps)
 
     def run(self, steps):
@@ -590,15 +613,15 @@ class Window(Gtk.ApplicationWindow):
                     self.picom_was = steps[0][2] == 'on'
                 return self.run(steps[1:]) if steps[1:] else self.finish(True, '')
             if process.get_if_exited() and process.get_exit_status() in (126, 127) and '--system' in steps[0]:
-                output = tr('Тему застосовано, але пароль не введено: програми адміністратора лишилися зі старою.', 'The theme is on, but without the password administrator programs keep the old one.')
+                output = tr('The theme is on, but without the password administrator programs keep the old one.')
             self.finish(False, output)
         launcher.spawnv(steps[0]).communicate_utf8_async(None, None, done)
 
     def finish(self, good, text):
         self.busy(False)
-        self.status.set_text(tr('Готово', 'Done') if good else tr('Не все вдалося', 'Not everything worked'))
+        self.status.set_text(tr('Done') if good else tr('Not everything worked'))
         if not good:
-            box = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.CLOSE, text=tr('Не все вдалося', 'Not everything worked'), secondary_text=text.strip()[-600:])
+            box = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.CLOSE, text=tr('Not everything worked'), secondary_text=text.strip()[-600:])
             box.run()
             box.destroy()
 
@@ -615,7 +638,6 @@ if __name__ == '__main__':
         locale.setlocale(locale.LC_ALL, '')
     except locale.Error:
         pass
-    UKRAINIAN = (locale.getlocale(locale.LC_MESSAGES)[0] or '').startswith('uk')
     GLib.set_prgname('m3-theme-settings')
     # GTK took the name of the file when it was imported; the panel finds the menu entry by this class.
     Gdk.set_program_class('m3-theme-settings')

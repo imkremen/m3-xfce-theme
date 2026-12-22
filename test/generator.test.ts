@@ -401,3 +401,24 @@ test('the package holds every file that apply.sh copies', () => {
   for (const file of copied) assert.ok(builder.includes(`'${file}'`), file);
   assert.ok(read('packaging/changelog').startsWith(`m3-xfce-theme (${JSON.parse(read('package.json')).version})`));
 });
+
+test('every language has every text of the program', () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const table = JSON.parse(read('tools/translations.json')) as Record<string, Record<string, string>>;
+  const window = read('tools/settings.py');
+  const texts = new Set<string>(wheel.map((colour) => colour.name));
+  for (const [, text] of window.matchAll(/\btr\('([^']+)'\)/g)) texts.add(text!);
+  // Tables of choices, whose texts go through tr() later.
+  for (const [, row] of window.matchAll(/^(?:MODES|VARIANTS|DENSITIES|TINTS) = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
+  for (const [, row] of window.matchAll(/, \{('[a-z]+': '[^}]+)\}, /g)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
+  for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
+  for (const [, text] of read('packaging/m3-theme-settings.desktop').matchAll(/^(?:Name|Comment)=(.+)$/gm)) texts.add(text!);
+  assert.ok(Object.keys(table).length >= 48);
+  for (const [code, words] of Object.entries(table)) {
+    assert.deepEqual(Object.keys(words).sort(), [...texts].sort(), code);
+    for (const [text, word] of Object.entries(words)) {
+      assert.ok(word.trim(), `${code}: ${text}`);
+      assert.equal(word.split('{}').length, text.split('{}').length, `${code}: ${text}`);
+    }
+  }
+});

@@ -3,9 +3,8 @@ import { densities, type Density } from './tokens.ts';
 import { tints, type Contrast, type Mode, type Tint, type Variant } from './palette.ts';
 
 export interface WheelColour {
-  /** Part of the theme name. */
+  /** Part of the theme name; tools/translations.json has it in other languages. */
   name: string;
-  uk: string;
   hue: number;
   seed: string;
 }
@@ -15,13 +14,13 @@ const fixed: Record<string, string> = { Green: '#3A6A20', Blue: '#36618E', Viole
 
 /** 24 hues, 15 degrees apart: neighbours still look different, and a part of the ring is large enough to click. */
 export const wheel: WheelColour[] = ([
-  ['Raspberry', 'Малиновий'], ['Crimson', 'Карміновий'], ['Red', 'Червоний'], ['Brick', 'Цегляний'],
-  ['Orange', 'Помаранчевий'], ['Amber', 'Бурштиновий'], ['Gold', 'Золотий'], ['Yellow', 'Жовтий'],
-  ['Olive', 'Оливковий'], ['Green', 'Зелений'], ['Emerald', 'Смарагдовий'], ['Jade', 'Нефритовий'],
-  ['Turquoise', 'Бірюзовий'], ['Lagoon', 'Морський'], ['Cyan', 'Ціановий'], ['Azure', 'Блакитний'],
-  ['Sky', 'Небесний'], ['Blue', 'Синій'], ['Cobalt', 'Кобальтовий'], ['Indigo', 'Індиго'],
-  ['Violet', 'Фіолетовий'], ['Purple', 'Пурпуровий'], ['Magenta', 'Маджента'], ['Pink', 'Рожевий'],
-] as const).map(([name, uk], i) => ({ name, uk, hue: i * 15, seed: fixed[name] ?? hexFromArgb(Hct.from(i * 15, 48, 40).toInt()).toUpperCase() }));
+  'Raspberry', 'Crimson', 'Red', 'Brick',
+  'Orange', 'Amber', 'Gold', 'Yellow',
+  'Olive', 'Green', 'Emerald', 'Jade',
+  'Turquoise', 'Lagoon', 'Cyan', 'Azure',
+  'Sky', 'Blue', 'Cobalt', 'Indigo',
+  'Violet', 'Purple', 'Magenta', 'Pink',
+] as const).map((name, i) => ({ name, hue: i * 15, seed: fixed[name] ?? hexFromArgb(Hct.from(i * 15, 48, 40).toInt()).toUpperCase() }));
 
 export interface Choice {
   seed: string;

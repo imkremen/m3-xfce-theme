@@ -65,6 +65,12 @@ suffix=-Icons
 # Window frames are images, so screens with 2x window scaling need their own set.
 [ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" = 2 ] && frame=$frame-xhdpi || true
 
+# A line of a desktop entry in every language: words Name TEXT.
+words() {
+  python3 -c 'import json, sys
+_, table, key, text = sys.argv
+print(f"{key}={text}", *(f"{key}[{code}]={words[text]}" for code, words in json.load(open(table, encoding="utf-8")).items()), sep="\n")' "$here/translations.json" "$1" "$2"
+}
 # What restore.sh puts back later.
 remember() { # FILE CHANNEL PROPERTY TYPE
   printf '%s\t%s\t%s\t%s\n' "$2" "$3" "$4" "$(xfconf-query -c "$2" -p "$3" 2>/dev/null || true)" >> "$1"
@@ -107,7 +113,7 @@ case $schedule in
   off) rm -f "$helper/schedule" "$auto" ;;
   *) echo "$schedule" > "$helper/schedule"
     mkdir -p "$(dirname "$auto")"
-    printf '[Desktop Entry]\nType=Application\nName=M3 light and dark theme by time\nName[uk]=Світла й темна тема M3 за часом\nExec=python3 "%s/day_night.py"\nOnlyShowIn=XFCE;\n' "$helper" > "$auto" ;;
+    printf '[Desktop Entry]\nType=Application\n%s\nExec=python3 "%s/day_night.py"\nOnlyShowIn=XFCE;\n' "$(words Name 'M3 light and dark theme by time')" "$helper" > "$auto" ;;
 esac
 names=$name
 made=
@@ -136,7 +142,7 @@ fi
 auto=$HOME/.config/autostart/m3-icons.desktop
 mkdir -p "$(dirname "$auto")"
 if [ -n "$login" ] || ! grep -q '^Hidden=true' "$auto" 2>/dev/null; then
-  printf '[Desktop Entry]\nType=Application\nName=M3 icons for new programs\nName[uk]=Значки M3 для нових програм\nExec=python3 "%s/fill-icons.py" --login\nOnlyShowIn=XFCE;\n' "$helper" > "$auto"
+  printf '[Desktop Entry]\nType=Application\n%s\nExec=python3 "%s/fill-icons.py" --login\nOnlyShowIn=XFCE;\n' "$(words Name 'M3 icons for new programs')" "$helper" > "$auto"
   [ "$login" != off ] || echo Hidden=true >> "$auto"
 fi
 # Programs that run as root see only the system copy.
@@ -232,12 +238,12 @@ if [ -n "$panel" ]; then
 fi
 # The settings window and the login entry work from a copy, so the project folder may go away.
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
-  for file in apply.sh restore.sh tray.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json day_night.py; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh tray.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
   entry=$HOME/.local/share/applications/m3-theme-settings.desktop
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
   if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else
   mkdir -p "$HOME/.local/share/applications"
-  printf '[Desktop Entry]\nType=Application\nName=M3 Theme\nName[uk]=Тема M3\nComment=Colours, icons and window corners of the M3 themes\nComment[uk]=Кольори, значки й кути вікон тем M3\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=m3-theme-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' "$helper" > "$entry"
+  printf '[Desktop Entry]\nType=Application\n%s\n%s\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=m3-theme-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' "$(words Name 'M3 Theme')" "$(words Comment 'Colours, icons and window corners of the M3 themes')" "$helper" > "$entry"
   fi
 fi
 # A new choice makes a new theme, so take the one it replaces away. Only those that this script made are in the list.

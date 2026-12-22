@@ -107,6 +107,10 @@ To install a theme with any name, built with `npm run build`, run `sh tools/appl
 
 The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture.
 
+### Languages
+
+The window and the menu entries are in English and 48 other languages; the window follows the language of the system. All the texts are in `tools/translations.json`. Claude, an AI assistant, made the translations, and most of them have not been checked by native speakers, so corrections are welcome. Messages in the terminal are in English.
+
 ### Day and night
 
 Off by default. In the M3 Theme window you can choose, instead of Dark or Light:
