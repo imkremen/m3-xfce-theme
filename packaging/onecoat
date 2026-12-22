@@ -19,7 +19,8 @@ THEME is a theme file, such as the theme.json in the folder of any theme made he
 M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;
 COLOUR is a name from the wheel in the window or RRGGBB.
 
-Options: --panel, --picom, --system, --menu-icons, --no-menu-icons, --icons rounded|sharp, --logos mono|color,
+Options: --panel, --picom, --system, --menu-icons, --no-menu-icons, --icons rounded|sharp, --icon-set own|NAME,
+         --logos mono|color,
          --login-icons, --no-login-icons, --schedule off|sun|HH:MM-HH:MM,
          --qt auto|system (Qt programs: with Kvantum where it is installed, or never)
 They are explained in /usr/share/doc/onecoat/README.md.

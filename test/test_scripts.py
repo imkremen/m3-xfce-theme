@@ -233,6 +233,20 @@ class Scripts(unittest.TestCase):
         self.assertEqual((self.get(layout), self.get('xsettings/Gtk/DecorationLayout')), ('O|HMC', None))
         self.assertEqual(self.settings(), EARLIER)
 
+    def test_icons_of_the_system_follow_dark_and_light(self):
+        for name in ('Some', 'Some-Dark', 'Plain'):
+            os.makedirs(f'{self.home}/.icons/{name}')
+            open(f'{self.home}/.icons/{name}/index.theme', 'w').close()
+        shown = lambda: self.get('xsettings/Net/IconThemeName')
+        self.run_script('apply.sh', '--icons', 'sharp', '--icon-set', 'Some', DARK)
+        self.assertEqual(shown(), 'Some-Dark')
+        self.run_script('apply.sh', DARK.replace('Dark', 'Light'))
+        self.assertEqual(shown(), 'Some')
+        self.run_script('apply.sh', '--icon-set', 'Plain', DARK)
+        self.assertEqual(shown(), 'Plain')
+        self.run_script('apply.sh', '--icon-set', 'own', DARK)
+        self.assertTrue(shown().endswith('-Icons-Sharp'), shown())
+
     def test_themes_of_earlier_versions_go_away(self):
         for name in ('M3-Violet-Dark', 'M3-Violet-Dark-Picom', 'Mine'):
             os.makedirs(f'{self.home}/.themes/{name}')

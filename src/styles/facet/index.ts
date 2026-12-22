@@ -12,7 +12,7 @@ import type { Style } from '../style.ts';
 
 /** The number is the name of the step there. */
 const grey = {
-  8: '#141414', 12: '#1F1F1F', 14: '#242424', 16: '#292929', 18: '#2E2E2E', 22: '#383838', 24: '#3D3D3D', 32: '#525252', 38: '#616161', 40: '#666666',
+  8: '#141414', 12: '#1F1F1F', 14: '#242424', 16: '#292929', 22: '#383838', 24: '#3D3D3D', 32: '#525252', 38: '#616161', 40: '#666666',
   68: '#ADADAD', 82: '#D1D1D1', 84: '#D6D6D6', 88: '#E0E0E0', 92: '#EBEBEB', 96: '#F5F5F5', 98: '#FAFAFA',
 } as const;
 const touch: [number, number] = [0.06, 0.12];
@@ -63,7 +63,7 @@ function design(values: Values, mode: Mode): Design {
     primary: bordered(solid(accent, onAccent, readable, [0.1, 0.2], window), 'transparent'),
     danger: bordered(solid(surfaces.error, surfaces.onError, readable, [0.1, 0.2], surfaces.onError), 'transparent'),
     field: bordered(solid(card, text, readable, [0.03, 0.03]), under),
-    chosen, unfocused: solid(dark ? grey[18] : grey[96], text, readable, [0.04, 0.08]), toggled: quiet,
+    chosen, unfocused: chosen, toggled: quiet,
     menuGround: card, border, focus: metrics.focusOffset, fieldFocus: 'underline',
   });
   const mark = { side: 'left', color: accentText, thickness: 3, length: 16 } as const;

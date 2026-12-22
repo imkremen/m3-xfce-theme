@@ -113,6 +113,7 @@ export const partTitles = {
   tab: 'Вкладка',
   row: 'Рядок списку',
   cell: 'Клітинка таблиці',
+  sidebarRow: 'Рядок бічної панелі',
   columnHeader: 'Заголовок стовпця',
   menuItem: 'Пункт меню',
   menubarItem: 'Пункт рядка меню',

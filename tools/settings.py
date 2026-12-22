@@ -87,6 +87,21 @@ def rgb(colour):
     return tuple(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
 
 
+def icon_sets():
+    """Icon themes of the system that are not ours. A set with a light and a dark half counts once."""
+    found = {}
+    for folder in ('/usr/share/icons', os.path.expanduser('~/.icons'), os.path.expanduser('~/.local/share/icons')):
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            index = read(f'{folder}/{name}/index.theme')
+            # Those without folders for icons hold only mouse pointers.
+            if 'Directories=' not in index or 'Hidden=true' in index or name in ('hicolor', 'default') or os.path.exists(f'{folder}/{name}/fill.json'):
+                continue
+            base = re.sub('-(dark|light)$', '', name, flags=re.I)
+            if base not in found or name == base:
+                found[base] = name
+    return sorted(found.values(), key=str.lower)
+
+
 def chosen_before():
     """The choice behind the theme in use, or the beginning of a new one."""
     try:
@@ -484,7 +499,6 @@ class Window(Gtk.ApplicationWindow):
         # Two columns, so that the window fits a screen 768 px high.
         columns = Gtk.Box(spacing=32)
         outside.add(columns)
-        icons = setting('xsettings', '/Net/IconThemeName')
         self.picom_was = '-Picom' in setting('xfwm4', '/general/theme')
         self.styles = Styles()
         seeds = [colour['seed'] for colour in self.styles.wheel]
@@ -513,9 +527,9 @@ class Window(Gtk.ApplicationWindow):
         looks.add(self.preview)
 
         # The first rows are for every style, the rest is what the chosen one declares.
-        grid = self.section(page, tr('Theme'))
+        grid = self.section(page, tr('Colours'))
         self.style = Choice(grid, 0, tr('Style'), {name: one['title'] for name, one in self.styles.all.items()}, style, self.change_style, translated=False)
-        self.mode = Choice(grid, 1, tr('Colours'), MODES, mode, self.show_choice)
+        self.mode = Choice(grid, 1, tr('Theme'), MODES, mode, self.show_choice)
         if not isinstance(day_night.hours('sun'), (tuple, str)):
             self.mode.buttons['sun'].set_sensitive(False)
             self.mode.buttons['sun'].set_tooltip_text(tr('The time zone of the system has no city'))
@@ -542,10 +556,25 @@ class Window(Gtk.ApplicationWindow):
         page.add(self.pages)
 
         grid = self.section(page, tr('Icons'))
-        self.corners = Choice(grid, 0, tr('Corners'), {'rounded': 'Rounded', 'sharp': 'Sharp'}, 'sharp' if icons.endswith('-Sharp') else 'rounded', self.show_choice)
-        self.logos = Choice(grid, 1, tr('Large logos'), {'mono': 'One colour', 'color': 'Full colour'}, 'color' if read(f'{CHOICES}/logos').strip() == 'color' else 'mono', self.show_choice)
-        self.menus = self.tick(grid, 2, tr('Icons in menus'), setting('xsettings', '/Gtk/MenuImages') != 'false')
-        self.login = self.tick(grid, 3, tr('Give new programs the common look at login'), os.path.exists(LOGIN) and 'Hidden=true' not in read(LOGIN))
+        self.set = Gtk.ComboBoxText(margin_start=8)
+        self.set.append('own', 'Onecoat')
+        for name in icon_sets():
+            self.set.append(name, name)
+        if not self.set.set_active_id(read(f'{CHOICES}/icon-set').strip() or 'own'):
+            self.set.set_active_id('own')
+        grid.attach(Gtk.Label(label=tr('Icon set'), xalign=0), 0, 0, 1, 1)
+        grid.attach(self.set, 1, 0, 1, 1)
+        self.corners = Choice(grid, 1, tr('Corners'), {'rounded': 'Rounded', 'sharp': 'Sharp'}, 'sharp' if os.path.isdir(os.path.expanduser('~/.local/share/icons/') + (setting('xsettings', '/Net/ThemeName') or '?') + '-Icons-Sharp') else 'rounded', self.show_choice)
+        self.logos = Choice(grid, 2, tr('Large logos'), {'mono': 'One colour', 'color': 'Full colour'}, 'color' if read(f'{CHOICES}/logos').strip() == 'color' else 'mono', self.show_choice)
+        # These two are only about ours.
+        def own_icons(*_):
+            for choice in (self.corners, self.logos):
+                for button in choice.buttons.values():
+                    button.set_sensitive(self.set.get_active_id() == 'own')
+        self.set.connect('changed', own_icons)
+        own_icons()
+        self.menus = self.tick(grid, 3, tr('Icons in menus'), setting('xsettings', '/Gtk/MenuImages') != 'false')
+        self.login = self.tick(grid, 4, tr('Give new programs the common look at login'), os.path.exists(LOGIN) and 'Hidden=true' not in read(LOGIN))
 
         grid = self.section(page, tr('Windows'))
         self.picom = self.tick(grid, 0, tr('Smooth corners and soft shadows (picom)'), self.picom_was)
@@ -676,7 +705,7 @@ class Window(Gtk.ApplicationWindow):
         picom = self.picom.get_active()
         steps = [['sh', f'{HERE}/picom.sh', 'on' if picom else 'off']] if picom != self.picom_was else []
         steps.append([
-            'sh', f'{HERE}/apply.sh', '--icons', self.corners.get(), '--logos', self.logos.get(),
+            'sh', f'{HERE}/apply.sh', '--icons', self.corners.get(), '--icon-set', self.set.get_active_id(), '--logos', self.logos.get(),
             '--menu-icons' if self.menus.get_active() else '--no-menu-icons',
             '--login-icons' if self.login.get_active() else '--no-login-icons',
             '--schedule', self.wish(),

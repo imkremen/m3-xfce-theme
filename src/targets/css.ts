@@ -1,3 +1,4 @@
+import { contrast } from '../core/colour.ts';
 import { disabledText, opaque, unfocusedSelection, type Surfaces, type Theme } from '../core/design.ts';
 import { box, each, edge, fade, height, look, marker, paint, square } from './emit.ts';
 
@@ -63,6 +64,9 @@ export function commonCss(theme: Theme): string {
   const t = theme.metrics;
   const border = `1px solid ${c.line}`;
   const { side, offset } = theme.windowButtons;
+  // The usual outline of a check mark can disappear on the colour of a selected row.
+  const chosen = part.cell.selected!.rest;
+  const lostMarks = contrast(c.outline, opaque(chosen.bg!)) < 2 && part.check.selected!.rest.bg === chosen.bg;
   return `
 /* Поверхні */
 .background { background-color: ${c.window}; color: ${c.text}; }
@@ -217,7 +221,7 @@ treeview.view:selected:hover { ${paint(part.cell.selected!.hover)} }
 check.view:checked:selected, check.view:indeterminate:selected, .view check:checked:selected, .view check:indeterminate:selected,
 check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, .view check:checked:selected:backdrop, .view check:indeterminate:selected:backdrop { ${paint(part.check.selected!.rest)} }
 check.view:selected:not(:checked):not(:indeterminate), radio.view:selected { background-color: transparent; }
-/* Вимкнене блідне один раз: написи всередині вже блідих частин мають повну непрозорість. */
+${lostMarks ? `check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }\n` : ''}/* Вимкнене блідне один раз: написи всередині вже блідих частин мають повну непрозорість. */
 label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${t.disabled}; }
 ${['checkbutton', 'radiobutton', 'entry', 'spinbutton', 'scale', 'menuitem', 'modelbutton', 'switch', 'label', 'progressbar'].map((n) => `${n}:disabled label, ${n}:disabled image`).join(', ')} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme, c.list)}; }
@@ -225,7 +229,7 @@ rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha
 /* Прапорець у клітинці теж має клас .view, але зберігає власне тло. */
 .sidebar, placessidebar { background-color: ${c.window}; border: none; }
 .sidebar list, .sidebar .view:not(check):not(radio), placessidebar list { background-color: ${c.window}; }
-.sidebar .view:not(check):not(radio):selected { ${paint(part.cell.selected!.rest)} }
+.sidebar .view:not(check):not(radio):selected { ${paint(part.sidebarRow.selected!.rest)} }
 /* У вікні без фокуса вибране сіре. Пара кольорів та сама, що в полі, тому її контраст перевірено. */
 row:selected:backdrop, row.activatable:selected:backdrop, listview > row:selected:backdrop,
 .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:not(check):not(radio):selected:backdrop { ${paint(part.cell.inactive!.rest)} }
@@ -243,7 +247,7 @@ spinner:checked { opacity: 1; animation: m3-spin 1s linear infinite; }
 spinner:checked:disabled { opacity: ${t.disabled}; }
 
 /* Повідомлення */
-infobar { ${paint(part.row.selected!.rest)} }
+infobar { ${paint(part.barButton.selected!.rest)} }
 infobar.warning { background-color: ${c.warningBand}; color: ${c.onWarningBand}; }
 infobar.error { background-color: ${c.error}; color: ${c.onError}; }
 infobar > revealer > box { padding: 6px 12px; background-color: transparent; color: inherit; }

@@ -13,6 +13,8 @@
 # use --no-login-icons or untick "M3 icons for new programs" in Session and Startup; it then stays off until --login-icons.
 # All of this is also in the settings window "Onecoat", which this script adds to the XFCE settings manager.
 # --icons rounded or --icons sharp picks the corners of the icons; without it the current choice stays.
+# --icon-set NAME uses icons that are installed in the system, such as Papirus, instead of ours; if the set has a dark and a
+# light half, the one for the theme. --icon-set own goes back. Without it the choice stays.
 # --logos color keeps the colours of large program logos, --logos mono (the default) draws them in one colour;
 # without it the choice stays.
 # --schedule sun makes a light and a dark theme and switches between them at sunrise and sunset,
@@ -30,6 +32,7 @@ panel=
 frame=
 system=
 menu_icons=
+icon_set=
 style=
 logos=
 login=
@@ -44,6 +47,7 @@ while :; do
     --system) system=1 ;;
     --menu-icons) menu_icons=true ;;
     --no-menu-icons) menu_icons=false ;;
+    --icon-set) shift; icon_set=$1; case $icon_set in ""|-*|.*|*/*) echo "--icon-set takes own or the name of an icon theme" >&2; exit 1;; esac ;;
     --login-icons) login=on ;;
     --no-login-icons) login=off ;;
     --icons) shift; style=$1; case $style in rounded|sharp) ;; *) echo "--icons takes rounded or sharp" >&2; exit 1;; esac ;;
@@ -96,12 +100,24 @@ if [ -n "$switch" ]; then
   [ -n "$name" ] || exit 0
   case $(xfconf-query -c xfwm4 -p /general/theme) in *-Picom*) frame=-Picom ;; esac
 else
-  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt auto|system] THEME [FOLDER]}
+  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--icon-set own|NAME] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt auto|system] THEME [FOLDER]}
 fi
 from=${2:-}
 [ -z "$from" ] || case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
 [ -n "$from" ] || [ -n "$switch" ] || python3 "$here/theme_file.py" --mode "$name" >/dev/null
 if [ -z "$style" ]; then case $(xfconf-query -c xsettings -p /Net/IconThemeName) in *-Icons-Sharp) style=sharp ;; esac; fi
+# Ours are made even where another set is on, so their corners say what the choice was.
+if [ -z "$style" ] && [ -d "$icons/$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null)-Icons-Sharp" ]; then style=sharp; fi
+installed() { [ -f "$icons/$1/index.theme" ] || [ -f "$HOME/.icons/$1/index.theme" ] || [ -f "${ONECOAT_ICONS:-/usr/share/icons}/$1/index.theme" ]; }
+# The half of an icon set for a dark or a light theme, or the set itself.
+half() { # NAME dark|light
+  base=${1%-[Dd]ark}
+  base=${base%-[Ll]ight}
+  if [ "$2" = dark ]; then set -- "$1" "$base-Dark" "$base-dark" "$base"; else set -- "$1" "$base-Light" "$base-light" "$base"; fi
+  for one in "$2" "$3" "$4"; do if installed "$one"; then echo "$one"; return; fi; done
+  echo "$1"
+}
+[ -z "$icon_set" ] || [ "$icon_set" = own ] || installed "$icon_set" || { echo "no icon theme $icon_set in this system" >&2; exit 1; }
 suffix=-Icons
 [ "$style" != sharp ] || suffix=-Icons-Sharp
 # Window frames are images, so screens with 2x window scaling need their own set.
@@ -130,7 +146,7 @@ if ! ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css"; then
   printf 'gsettings\torg.gnome.desktop.interface color-scheme\tstring\t%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")" >> "$before.new"
   # Who changed only the GTK theme still has our icons or frames: for them the earlier notes count, or the default without any.
   kept=
-  [ ! -f "$icons/$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)/fill.json" ] || kept='/Net/IconThemeName|/Gtk/MenuImages|color-scheme'
+  [ ! -f "$icons/$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)/fill.json" ] && [ ! -f "$helper/icon-set" ] || kept='/Net/IconThemeName|/Gtk/MenuImages|color-scheme'
   border=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null || true)
   border=${border%-xhdpi}
   if ours "$HOME/.themes/${border%-Picom}/gtk-4.0/libadwaita.css"; then kept="${kept:+$kept|}/general/|color-scheme"; fi
@@ -160,6 +176,7 @@ install_theme() { # NAME FOLDER
 
 if [ -z "$switch" ]; then # up to the switch itself
 [ -z "$logos" ] || echo "$logos" > "$helper/logos"
+case $icon_set in "") ;; own) rm -f "$helper/icon-set" ;; *) echo "$icon_set" > "$helper/icon-set" ;; esac
 # A theme from a folder has no other half to switch to.
 if [ -n "$from" ]; then
   case $schedule in ""|off) schedule=off ;; *) echo "--schedule works only for themes without FOLDER" >&2; exit 1 ;; esac
@@ -224,7 +241,14 @@ if [ "$(xfconf-query -c xsettings -p /Net/ThemeName)" = "$name" ]; then
   sleep 1
 fi
 put xsettings /Net/ThemeName "$name"
-put xsettings /Net/IconThemeName "$iconset"
+shown=$iconset
+if [ -f "$helper/icon-set" ]; then
+  if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then shown=dark; else shown=light; fi
+  shown=$(half "$(cat "$helper/icon-set")" "$shown")
+  # The set may have been removed from the system.
+  installed "$shown" || shown=$iconset
+fi
+put xsettings /Net/IconThemeName "$shown"
 put xfwm4 /general/theme "$name$frame"
 # shellcheck disable=SC2046
 set -- $(python3 "$here/theme_file.py" --window "$name")

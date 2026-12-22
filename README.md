@@ -4,7 +4,7 @@
 
 English | [Українська](README.uk.md)
 
-A Material 3 theme generator for Xfce. You give it one colour and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4, xfwm4 and Kvantum (Qt) theme and an icon set.
+A theme generator for Xfce with several styles. You give it one colour, a style and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4, xfwm4 and Kvantum (Qt) theme and an icon set.
 
 ![The dark theme and the Onecoat window](docs/dark.png)
 
@@ -12,7 +12,23 @@ A Material 3 theme generator for Xfce. You give it one colour and light or dark 
 
 ## How it works
 
-There are no ready-made themes in the project. The name says which theme to make, and `apply.sh` makes it on your computer in a few seconds (it needs `gjs`, which MX Linux has):
+There are no ready-made themes in the project: `apply.sh` makes the one you chose on your computer in a few seconds (it needs `gjs`, which MX Linux has). There are three styles:
+
+- **Material**, after Material 3: round buttons, backgrounds with a touch of the colour. The default.
+- **Facet**, after Fluent 2: small corners, thin borders, a short line beside what is selected.
+- **Pearl**, after macOS: capsules, the accent under what is selected, round window buttons on the left.
+
+Facet and Pearl only follow these systems in shapes and colours; they are not made or approved by Microsoft or Apple and contain none of their fonts, icons or files. Blurred and see-through backgrounds are not reproduced.
+
+The easiest way to choose is the Onecoat window (below). The choice is kept in a small theme file, which you can also write yourself, share, and give to `apply.sh`:
+
+```json
+{ "format": 1, "style": "pearl", "options": { "seed": "#36618E", "contrast": "high" }, "mode": "light" }
+```
+
+`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has `variant` (`tonal`, `vibrant`) and `tint` (`0` to `3`). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
+
+For Material there is also a short form, a name:
 
 `M3-<Colour>-<Dark|Light>[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable]`
 
@@ -59,10 +75,10 @@ You need this only to change the generator itself. After changes in `src/`, run 
 
 ```sh
 npm install
-npm run build -- --seed "#6750A4" --mode dark --name M3-Violet-Dark
+npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--mode`: `light` or `dark`. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -109,9 +125,9 @@ Without it the panel is not changed.
 
 ### The Onecoat window
 
-After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, colour strength, background tint, high contrast, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
+After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has the styles, a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, the options of the chosen style, the icon set, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
 
-It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour (`apply.sh M3-RRGGBB-Dark`) until you choose another one on the wheel.
+It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour and the `overrides` of your theme file until you choose another colour or style.
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
@@ -166,6 +182,8 @@ Then log out and in. It does not matter whether you install it before the theme 
 
 ## Icons
 
+The icon set does not depend on the style. Besides ours you can choose any set installed in the system, in the window or with `--icon-set Papirus`; if it has a dark and a light half, such as `Papirus-Dark` and `Papirus-Light`, the right one is used. `--icon-set own` goes back. The rest of this section is about our set.
+
 Large program logos (desktop, window switcher, Thunar in icon view) have one colour by default: an outline on a tile or, where there is no outline, the logo itself in shades of one colour. `sh tools/apply.sh --logos color M3-Violet-Dark` keeps the logos' own colours, `--logos mono` goes back to one colour. Without the option the previous choice stays; it applies to all themes.
 
 Icons up to 24 px are outlines, larger ones are tiles of one colour. Only folders are darker, and only error and warning signs have colours of their own. Files are pages with a sign of their type.
@@ -173,8 +191,8 @@ Icons up to 24 px are outlines, larger ones are tiles of one colour. Only folder
 The generator draws every name for which Papirus has a symbolic icon, every item of the Settings window and the MX Linux tools. `tools/fill-icons.py` adds the other names during installation:
 
 - a name that is a link in Papirus gets our drawing;
-- an unknown file type gets a page by the `documentRules` in `src/icon-extras.ts`;
-- any other program keeps its logo on the common tile, as an outline from Arcticons or from `programOutlines` in `src/icon-extras.ts`. If there is no outline, an installed program takes the drawing of its purpose from the `Categories` of its menu entry (editor, calculator, mail). If the purpose is unknown too, the logo is turned into one colour; the tray uses the one-colour Papirus icons.
+- an unknown file type gets a page by the `documentRules` in `src/targets/icon-extras.ts`;
+- any other program keeps its logo on the common tile, as an outline from Arcticons or from `programOutlines` in `src/targets/icon-extras.ts`. If there is no outline, an installed program takes the drawing of its purpose from the `Categories` of its menu entry (editor, calculator, mail). If the purpose is unknown too, the logo is turned into one colour; the tray uses the one-colour Papirus icons.
 
 Programs that Papirus knows are ready in advance and have the right icon as soon as you install them. If a new program comes with a picture of its own, its icon becomes the same style after the next login (Flatpak programs are included). For this, `apply.sh` adds the autostart entry M3 icons for new programs and copies `fill-icons.py` and `arcticons.json` to `~/.local/share/onecoat`. To turn it off, clear the tick in the Onecoat window or in Session and Startup (or use `--no-login-icons`): running `apply.sh` again does not turn it back on. If you do not want to wait for a login, run `apply.sh` again. Only `--system` updates the copy in `/usr/share` for administrator programs. Papirus must be installed (MX Linux has it).
 
@@ -188,7 +206,9 @@ The log-out button on the panel and in Whisker Menu has a power sign, because it
 
 ## One source for the look
 
-`src/components.ts` describes each element once: colours, sizes, radii, states and the look of icons. `src/emit.ts` translates the description into CSS for GTK 3 and GTK 4 and into gtkrc for GTK 2 and Qt; `src/kvantum.ts` draws the same description as a Kvantum theme. `makers` in `src/generate.ts` lists the targets. The `gtk*.ts` and `css.ts` files only say which selector draws which element and work around the peculiarities of the libraries. They have no colours of their own; a test checks this.
+A style (`src/styles/`) is a function that turns the options into a design: plain data about each element, its colours, sizes, corners and states (`src/core/design.ts`). Targets (`src/targets/`) only translate a design: `emit.ts` into CSS for GTK 3 and GTK 4 and into gtkrc for GTK 2 and Qt, `kvantum.ts`, `xfwm4.ts` and `icons.ts` into pictures. A style does not know about toolkits, and a target does not know which style it draws; tests check this, and also that every text of every style can be read. A new style is a folder in `src/styles/` and a word in `src/styles/index.ts`; the window shows its options by itself.
+
+The files of the targets say which selector draws which element and work around the peculiarities of the libraries. They have no colours of their own.
 
 State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.py` save a picture, `tools/states/gtk4.py` shows a window.
 
@@ -223,6 +243,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 - Code, icon drawings and design: © 2026 Volodymyr Hrebnov, [GPL-3.0-or-later](LICENSE).
 - Outlines of program logos in `tools/arcticons.json`: the [Arcticons](https://github.com/Arcticons-Team/Arcticons) project, [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Colour, thickness and line ends were changed. The logos themselves are trademarks of their owners.
+- The greys, corners and durations of the Facet style: [microsoft/fluentui](https://github.com/microsoft/fluentui), Microsoft Corporation, [MIT](LICENSES/MIT-fluentui.txt).
 - `@material/material-color-utilities` (built into `tools/generator.js`): Google LLC, [Apache-2.0](LICENSES/Apache-2.0.txt).
 
 The Papirus icons are not part of the project: the theme refers to the set installed in the system.

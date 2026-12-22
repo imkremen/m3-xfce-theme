@@ -157,6 +157,7 @@ export function parts(theme: Material): Record<PartName, Part> {
     row: { ...inList, padding: [0, 0, 0], ...layered('item', look.list), ...selection },
     /** Row of a table or an icon in a view: the toolkit paints it without rounding. */
     cell: { ...inList, padding: [0, 0, 0], radius: t.menuItemRadius, ...layered('item', look.list), ...selection },
+    sidebarRow: { ...inList, padding: [0, 0, 0], radius: t.menuItemRadius, ...layered('item', look.list), ...selection },
     columnHeader: { height: t.control, padding: [3, t.itemPadding, t.itemPadding], radius: 0, ...flattened(layered('item', look.window, look.dim)), focus: -t.focusWidth },
     menuItem: { ...inList, padding: [3, t.itemPadding, t.itemPadding], radius: t.menuItemRadius, ...layered('item', look.raised), selected: tonal },
     menubarItem: { ...inList, padding: [3, t.itemPadding, t.itemPadding], ...layered('item', look.window) },

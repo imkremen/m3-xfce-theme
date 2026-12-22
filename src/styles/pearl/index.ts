@@ -49,11 +49,13 @@ function design(values: Values, mode: Mode): Design {
   };
   const primary = solid(accent, onAccent, readable, [0.08, 0.18], '#000000');
   const grey = solid(fill!, text, readable);
+  // Has to be seen inside a group of grey buttons too.
+  const toggled = solid(reach(dark ? '#66666C' : '#C4C4CC', [text], readable, window!), text, readable);
   const parts = flatParts({
     surfaces, metrics, readable, touch,
     button: grey, primary, danger: solid(surfaces.error, surfaces.onError, readable, [0.08, 0.18], surfaces.onError === '#FFFFFF' ? '#000000' : '#FFFFFF'),
     field: solid(list!, text, readable, [0.03, 0.03]),
-    chosen: primary, unfocused: grey, toggled: grey, menuGround: menu!, focus: metrics.focusOffset, fieldFocus: 'glow',
+    chosen: primary, unfocused: grey, toggled, menuGround: menu!, focus: metrics.focusOffset, fieldFocus: 'glow',
   });
   const soft: Shadow[] = [{ spread: 1, color: { color: '#000000', alpha: 0.14, over: window! } }, { y: 1, blur: 3, color: { color: '#000000', alpha: 0.3, over: window! } }];
   // The three lights. Their signs show only under the pointer.

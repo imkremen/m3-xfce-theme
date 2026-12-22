@@ -142,6 +142,7 @@ export function flatParts(kit: Kit): Parts {
     tab: { ...list, padding: [0, t.buttonPadding, t.buttonPadding], radius: t.buttonRadius, ...clear(c.window, c.text, c.text, readable, touch), selected: kit.toggled },
     row: { ...list, radius: t.fieldRadius, ...clear(c.list, c.text, c.text, readable, touch), selected: kit.chosen, inactive: kit.unfocused },
     cell: { ...list, radius: t.fieldRadius, ...clear(c.list, c.text, c.text, readable, touch), selected: kit.chosen, inactive: kit.unfocused },
+    sidebarRow: { ...list, radius: t.fieldRadius, ...clear(c.window, c.text, c.text, readable, touch), selected: kit.toggled, inactive: kit.unfocused },
     columnHeader: { ...control, padding: [y, t.itemPadding, t.itemPadding], radius: 0, ...bare(solid(c.window, c.dim, readable, [touch[0] / 2, touch[0]], c.text)), focus: inside },
     menuItem: { ...list, padding: [3, t.itemPadding, t.itemPadding], radius: t.fieldRadius, ...clear(kit.menuGround, c.text, c.text, readable, touch), selected: kit.toggled },
     menubarItem: { ...list, padding: [3, t.itemPadding, t.itemPadding], radius: t.fieldRadius, ...clear(c.window, c.text, c.text, readable, touch) },

@@ -11,7 +11,7 @@ Suggests: qt5-gtk2-platformtheme
 Conflicts: m3-xfce-theme
 Replaces: m3-xfce-theme
 Provides: m3-xfce-theme
-Description: Material 3 themes for XFCE, made from one colour
+Description: Desktop themes for XFCE, made from one colour
  Makes a matching theme for GTK 2, 3 and 4, libadwaita colours, xfwm4 window
  frames and an icon set from one colour, and turns it on. The settings window
  has a wheel of 24 colours, light and dark mode, high contrast, a day and night
