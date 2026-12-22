@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { iconFiles } from '../src/icons.ts';
@@ -459,6 +460,17 @@ test('a target writes only its own files', () => {
   assert.deepEqual(Object.keys(only), [theme.name]);
   assert.deepEqual(Object.keys(only[theme.name]!).sort(), [`Kvantum/${theme.name}.kvconfig`, `Kvantum/${theme.name}.svg`, 'index.theme'].sort());
   assert.ok(!Object.keys(foldersOf(theme, { targets: ['gtk'] })[theme.name]!).some((path) => /^(Kvantum|xfwm4)/.test(path)));
+});
+
+test('the line for Kvantum never stops a login, with Kvantum or without it', () => {
+  const script = readFileSync(new URL('../tools/qt.sh', import.meta.url), 'utf8');
+  const line = /^line='(.+)'\$mark$/m.exec(script)![1]!;
+  const login = (found: string, style = ''): string => execFileSync('sh', ['-ec', `ls() { ${found}; }\n${line}\necho "[$QT_STYLE_OVERRIDE]"`], { encoding: 'utf8', env: { PATH: process.env['PATH'], HOME: '/home/x', QT_STYLE_OVERRIDE: style } }).trim();
+  assert.equal(login('true'), '[kvantum]');
+  assert.equal(login('false'), '[]');
+  assert.equal(login('true', 'fusion'), '[fusion]');
+  // The last command of the file decides whether `set -e` stops the script that reads it.
+  execFileSync('sh', ['-ec', `ls() { false; }\n${line}`]);
 });
 
 test('the package holds every file that apply.sh copies', () => {

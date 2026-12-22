@@ -144,14 +144,15 @@ MX programs are written in Qt 6 and take their look from the GTK 2 theme (`gtk-2
 
 ### Qt programs with Kvantum
 
-Instead of the GTK 2 theme, Qt 5 and Qt 6 programs can be drawn by Kvantum, which knows more states and does not need GTK 2:
+Kvantum knows more states than the GTK 2 theme and also draws Qt 5 programs. Where it is installed, it draws Qt programs with this theme by itself:
 
 ```sh
 sudo apt install qt-style-kvantum
-sh tools/apply.sh --qt kvantum M3-Violet-Dark
 ```
 
-Log out and in once afterwards. Later theme changes also reach Kvantum; restart open Qt programs to see them. `--qt system` goes back to the earlier look and the earlier Kvantum theme. The choice is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself.
+Then log out and in. It does not matter whether you install it before the theme or after: each login checks. Without Kvantum, Qt programs keep the look of the GTK 2 theme. After a theme change, restart open Qt programs.
+
+`sh tools/apply.sh --qt system M3-Violet-Dark` never uses Kvantum and brings back its earlier theme, `--qt auto` returns to the usual behaviour. The check is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself. If you already set this variable to another style, it stays.
 
 ## Icons
 
