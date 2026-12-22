@@ -134,6 +134,7 @@ def main():
     window.set_child(page)
     window.present()
     settle()
+    window.set_focus(None)
     for widget, state in states:
         put(widget, state)
     settle()

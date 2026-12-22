@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Draws the same windows with two versions of the generator and tells what looks different.
 
-xvfb-run -a python3 test/pictures/compare.py [BEFORE] [FOLDER]
+python3 test/pictures/compare.py [BEFORE] [FOLDER]
 BEFORE is a commit (default: origin/main) or a path to its generator.js. The pictures stay in FOLDER
 (default: dist/pictures); nothing is sent anywhere. A difference is not an error: look whether you meant it.
-Needs gjs, python3-gi, python3-cairo and, for each toolkit, its library; toolkits that are missing are named and left out.
+Needs xvfb, gjs, python3-gi, python3-cairo and, for each toolkit, its library; toolkits that are missing are named and left out.
 """
 import concurrent.futures
+import contextlib
 import os
 import shutil
 import subprocess
@@ -37,11 +38,30 @@ def make(generator, home, name):
         file.write(f'[General]\ntheme={name}\n')
 
 
+@contextlib.contextmanager
+def screen():
+    """A display of its own: windows that share one take the focus from each other, and that changes how they look."""
+    reading, writing = os.pipe()
+    server = subprocess.Popen(['Xvfb', '-displayfd', str(writing), '-screen', '0', '1920x2400x24', '-nolisten', 'tcp'],
+                              pass_fds=[writing], stderr=subprocess.DEVNULL)
+    os.close(writing)
+    try:
+        with os.fdopen(reading) as answer:
+            number = answer.readline().strip()
+        if not number:
+            raise SystemExit('Xvfb did not start')
+        yield f':{number}'
+    finally:
+        server.terminate()
+        server.wait()
+
+
 def draw(toolkit, home, name, picture):
     env = {**os.environ, 'HOME': home, 'XDG_CONFIG_HOME': f'{home}/.config', 'XDG_DATA_HOME': f'{home}/.local/share', 'THEME': name,
            'GTK_THEME': name, 'GTK2_RC_FILES': f'{home}/.gtkrc-2.0', 'QT_STYLE_OVERRIDE': 'kvantum', 'QT_QPA_PLATFORM': 'xcb', 'GDK_BACKEND': 'x11',
            'LC_ALL': 'C.UTF-8', 'NO_AT_BRIDGE': '1', 'GTK_A11Y': 'none', 'GSETTINGS_BACKEND': 'memory', 'PYTHONDONTWRITEBYTECODE': '1'}
-    done = subprocess.run([sys.executable, f'{HERE}/{toolkit}.py', picture], env=env, capture_output=True, text=True, timeout=60)
+    with screen() as display:
+        done = subprocess.run([sys.executable, f'{HERE}/{toolkit}.py', picture], env={**env, 'DISPLAY': display}, capture_output=True, text=True, timeout=60)
     if done.returncode == MISSING:
         return done.stderr.strip().splitlines()[-1]
     if done.returncode or not os.path.exists(picture):
