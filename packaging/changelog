@@ -1,3 +1,15 @@
+m3-xfce-theme (0.2.1) unstable; urgency=medium
+
+  * About a hundred programs were taken through their states in the dark and
+    in the light theme, and what looked wrong was corrected.
+  * Qt programs: no box or second outline behind the focused button, lists of
+    one colour, visible text and icons on the selected row, lines in menus.
+  * Calendars mark the chosen day; labels of sliders keep off the handle.
+  * Icons on filled buttons are no longer pale; ticked boxes in the side list
+    of Catfish have a background.
+
+ -- Volodymyr Hrebnov <noreply@localhost>  Tue, 22 Dec 2026 18:48:00 +0200
+
 m3-xfce-theme (0.2.0) unstable; urgency=medium
 
   * The settings window and the menu entries are in 48 more languages.
