@@ -4,12 +4,14 @@ share=/usr/share/m3-xfce-theme
 case ${1:-} in
   "") exec python3 "$share/settings.py" ;;
   picom) shift; exec sh "$share/picom.sh" "$@" ;;
+  restore) exec sh "$share/restore.sh" ;;
   updater-icons) exec sh "$share/mx-updater-icons.sh" ;;
   -h|--help)
     cat <<'HELP'
 Usage: m3-xfce-theme                    open the settings window
        m3-xfce-theme [OPTIONS] THEME    make a theme for the current user and turn it on
        m3-xfce-theme picom on|off       smooth window corners; then add --picom to the options
+       m3-xfce-theme restore            bring back the earlier look and remove what the themes left behind
        m3-xfce-theme updater-icons      outline icons for MX Updater, once (asks for the sudo password)
 
 THEME is M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;

@@ -12,7 +12,7 @@ import tarfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = 'usr/share/m3-xfce-theme'
 DOC = 'usr/share/doc/m3-xfce-theme'
-SCRIPTS = ['apply.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
+SCRIPTS = ['apply.sh', 'restore.sh', 'tray.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
 DATA = ['picom.conf', 'arcticons.json', 'generator.js', 'wheel.json']
 
 

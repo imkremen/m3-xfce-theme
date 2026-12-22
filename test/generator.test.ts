@@ -385,7 +385,8 @@ test('only messages have a ground of their own: settings dialogs embed parts in 
 });
 
 test('the scripts never remove a folder whose name could be empty', () => {
-  for (const line of readFileSync(new URL('../tools/apply.sh', import.meta.url), 'utf8').split('\n').filter((one) => /\brm -rf\b/.test(one))) {
+  const scripts = ['apply.sh', 'restore.sh'].map((name) => readFileSync(new URL(`../tools/${name}`, import.meta.url), 'utf8')).join('\n');
+  for (const line of scripts.split('\n').filter((one) => /\brm -rf\b/.test(one))) {
     for (const [path] of line.slice(line.indexOf('rm -rf')).matchAll(/"[^"]*"/g)) {
       const named = path.replace(/\$\{\w+:\?\}/g, '').replace('$part', '');
       assert.ok(!named.includes('$'), `${path} in ${line.trim()}`);

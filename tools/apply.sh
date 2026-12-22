@@ -65,6 +65,20 @@ suffix=-Icons
 # Window frames are images, so screens with 2x window scaling need their own set.
 [ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" = 2 ] && frame=$frame-xhdpi || true
 
+# What restore.sh puts back later.
+remember() { # FILE CHANNEL PROPERTY TYPE
+  printf '%s\t%s\t%s\t%s\n' "$2" "$3" "$4" "$(xfconf-query -c "$2" -p "$3" 2>/dev/null || true)" >> "$1"
+}
+current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
+# Every theme of ours has this file. After one of ours there is nothing to write down.
+if [ ! -f "$HOME/.themes/$current/gtk-4.0/libadwaita.css" ]; then
+  rm -f "$helper/before"
+  for property in ThemeName IconThemeName; do remember "$helper/before" xsettings "/Net/$property" string; done
+  remember "$helper/before" xsettings /Gtk/MenuImages bool
+  for property in theme title_alignment; do remember "$helper/before" xfwm4 "/general/$property" string; done
+  printf 'gsettings\torg.gnome.desktop.interface color-scheme\tstring\t%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")" >> "$helper/before"
+fi
+
 install_theme() { # NAME FOLDER
   new=${1:?} source=${2:?}
   [ -f "$source/$new/index.theme" ] || { echo "no theme $new in $source" >&2; return 1; }
@@ -167,24 +181,25 @@ fi
 mkdir -p "$HOME/.local/share/mx-updater-icons"
 cp "$icons/$iconset"/*/scalable/status/mx-updater-some.svg "$icons/$iconset"/*/scalable/status/mx-updater-none.svg "$HOME/.local/share/mx-updater-icons/"
 
-# Running tray programs keep the icon they once drew. MX Updater draws it again when its choice of icons is set,
-# so set the same one, as its settings window does; the clipboard manager does when the size changes, so change it for a moment.
-look=$(sed -n 's/^icon_look=\(icon_set_[0-9]*\)$/\1/p' "$HOME/.config/MX-Linux/mx-updater.conf" 2>/dev/null || true)
-tray=org.mxlinux.UpdaterSystemTrayIcon
-[ -z "$look" ] || gdbus call --session --timeout 3 --dest $tray --object-path /org/mxlinux/UpdaterSystemTrayIcon --method $tray.SetValue icon_look "$look" >/dev/null 2>&1 || true
-for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/plugins/\(plugin-[0-9]*\)$#\1#p'); do
-  [ "$(xfconf-query -c xfce4-panel -p "/plugins/$p")" = systray ] || continue
-  size=$(xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" 2>/dev/null) || continue
-  [ "$size" -gt 16 ] || continue
-  xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" -s $((size - 2))
-  sleep 1
-  xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" -s "$size"
-done
+sh "$here/tray.sh"
 
 [ -z "$switch" ] || exit 0
 
 if [ -n "$panel" ]; then
   restart=
+  # Only the first time: later these are our own values.
+  if [ ! -f "$helper/before-panel" ]; then
+    : > "$helper/before-panel"
+    for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/panels/\(panel-[0-9]*\)/size$#\1#p'); do
+      remember "$helper/before-panel" xfce4-panel "/panels/$p/icon-size" uint
+    done
+    for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/plugins/\(plugin-[0-9]*\)$#\1#p'); do
+      case $(xfconf-query -c xfce4-panel -p "/plugins/$p") in
+        systray) remember "$helper/before-panel" xfce4-panel "/plugins/$p/icon-size" int ;;
+        whiskermenu) remember "$helper/before-panel" xfce4-panel "/plugins/$p/button-icon" string ;;
+      esac
+    done
+  fi
   # MX Linux shrinks the volume and battery icons to 80 % here.
   user3=$HOME/.config/gtk-3.0/xfce4-panel-tweaks.css
   if grep -qE 'gtk-icon-transform: scale\(0?\.8\)' "$user3" 2>/dev/null; then
@@ -217,7 +232,7 @@ if [ -n "$panel" ]; then
 fi
 # The settings window and the login entry work from a copy, so the project folder may go away.
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
-  for file in apply.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json day_night.py; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh tray.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json day_night.py; do cp "$here/$file" "$helper/"; done
   entry=$HOME/.local/share/applications/m3-theme-settings.desktop
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
   if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else

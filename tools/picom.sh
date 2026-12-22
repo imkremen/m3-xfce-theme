@@ -26,6 +26,12 @@ stop() {
   # The watcher first, or it would take the end of picom for a crash.
   pkill -u "$(id -u)" -f 'picom[.]sh watch' || true
   pkill -x -u "$(id -u)" picom || true
+  # xfwm4 tries to take over only once and fails while picom is still on its way out.
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    pgrep -x -u "$(id -u)" picom >/dev/null || break
+    sleep 0.5
+  done
+  sleep 0.5
 }
 case $1 in
   on)
