@@ -36,8 +36,8 @@ export function namedColors(theme: Theme): string {
   return defineColors(names);
 }
 
-export function defineColors(colors: Record<string, string>): string {
-  return `${Object.entries(colors).map(([k, v]) => `@define-color ${k} ${v};`).join('\n')}\n`;
+export function defineColors(named: Record<string, string>): string {
+  return `${Object.entries(named).map(([k, v]) => `@define-color ${k} ${v};`).join('\n')}\n`;
 }
 
 /** Outlines for controls that otherwise differ from the window only by their fill. */

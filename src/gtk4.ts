@@ -21,7 +21,7 @@ export function adwaitaColors(c: Colors): string {
     success: [c.success, c.onSuccess],
     warning: [c.warning, c.onWarning],
   };
-  const colors: Record<string, string> = {
+  const named: Record<string, string> = {
     accent_color: c.accent,
     destructive_color: c.error,
     error_color: c.error,
@@ -32,10 +32,10 @@ export function adwaitaColors(c: Colors): string {
     sidebar_backdrop_color: c.base,
   };
   for (const [name, [bg, fg]] of Object.entries(pairs)) {
-    colors[`${name}_bg_color`] = bg;
-    colors[`${name}_fg_color`] = fg;
+    named[`${name}_bg_color`] = bg;
+    named[`${name}_fg_color`] = fg;
   }
-  return defineColors(colors);
+  return defineColors(named);
 }
 
 export function gtk4Css(theme: Theme): string {

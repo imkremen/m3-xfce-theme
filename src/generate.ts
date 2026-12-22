@@ -90,8 +90,8 @@ export function withoutCopies(files: Files): Files {
   const kept: Files = {};
   for (const [path, data] of Object.entries(files)) {
     const folder = dirname(path);
-    const seen = [...(first.has(data) ? [first.get(data)!] : [])].find((other) => dirname(other) === folder);
-    if (seen && folder !== '.') links[path] = seen.slice(folder.length + 1);
+    const seen = first.get(data);
+    if (seen && dirname(seen) === folder && folder !== '.') links[path] = seen.slice(folder.length + 1);
     else {
       first.set(data, path);
       kept[path] = data;

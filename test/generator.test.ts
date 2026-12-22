@@ -360,8 +360,8 @@ test('spinners turn while something runs and are hidden otherwise', () => {
 
 test('every colour of the wheel is readable in every style and tint, and its name leads back to it', () => {
   assert.equal(new Set(wheel.map((colour) => colour.name)).size, 24);
-  for (const { seed } of wheel) for (const mode of ['dark', 'light'] as const) for (const variant of variantNames) for (const contrast of contrastNames) for (const tint of tints) {
-    const choice = { seed, mode, variant, contrast, tint };
+  for (const { seed } of wheel) for (const mode of ['dark', 'light'] as const) for (const variant of variantNames) for (const level of contrastNames) for (const tint of tints) {
+    const choice = { seed, mode, variant, contrast: level, tint };
     for (const density of densities) assert.deepEqual(parseName(themeName({ ...choice, density })), { ...choice, density });
     themeOf(choice); // throws when a pair of colours is hard to read
   }

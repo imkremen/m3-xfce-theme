@@ -2,7 +2,7 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkContrast, contrast, overlay } from '../src/contrast.ts';
+import { checkContrast, contrast } from '../src/contrast.ts';
 import '../src/node.ts';
 import type { Theme } from '../src/components.ts';
 import { iconFiles } from '../src/icons.ts';
@@ -20,9 +20,9 @@ const write = (path: string, data: string): void => {
 const json = (value: unknown): string => `${JSON.stringify(value, null, 1)}\n`;
 
 const seeds = [['violet', 'Фіолетова', '#6750A4'], ['green', 'Зелена', '#3A6A20'], ['blue', 'Синя', '#36618E']] as const;
-const makeTheme = (seed: string, mode: Mode, variant: Variant, contrast: Contrast, name: string): Theme => {
-  const palette = createPalette(seed, mode, variant, contrast);
-  return { name, seed, mode, variant, contrast, palette, states: checkContrast(palette, contrast === 'high' ? t.textContrastHigh : t.textContrast).states };
+const makeTheme = (seed: string, mode: Mode, variant: Variant, level: Contrast, name: string): Theme => {
+  const palette = createPalette(seed, mode, variant, level);
+  return { name, seed, mode, variant, contrast: level, palette, states: checkContrast(palette, level === 'high' ? t.textContrastHigh : t.textContrast).states };
 };
 const all = (['tonal', 'vibrant'] as const).flatMap((variant) =>
   seeds.flatMap(([id, title, seed]) =>
