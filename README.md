@@ -32,7 +32,7 @@ sudo apt install ./onecoat_0.3.0_all.deb
 onecoat --panel M3-Violet-Dark
 ```
 
-Until 0.3.0 is released, Releases has version 0.2.1 under the earlier name of the project, `m3-xfce-theme`: that is also the name of its file and of its command.
+Until version 0.2.1 the project was called `m3-xfce-theme`. The new package replaces the old one, and your theme and choices stay.
 
 The package installs the generator, the Onecoat window in Settings and the `onecoat` command; it does not change the look of the system by itself. Without options the command opens the window; with options it does the same as `sh tools/apply.sh` below. `onecoat picom on` and `off` stand for `tools/picom.sh`, and `onecoat updater-icons` for `tools/mx-updater-icons.sh`.
 
@@ -198,7 +198,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 ## Limits
 
-- Version 0.2.1 was tested only on MX Linux 25.4 in a virtual machine, not on a real HiDPI screen.
+- Version 0.3.0 was tested on MX Linux 25.4 in a virtual machine and, more briefly, in a live session of Xubuntu 26.04; not on a real HiDPI screen.
 - The FeatherPad text area, the galculator display and the Geany editor take colours from their own settings. Firefox has its own look and follows only the dark or light mode.
 - Programs that use libhandy (dconf Editor, Passwords and Keys, Print Settings, PDF Arranger, GNOME Help) always use Adwaita: the library does not read GTK 3 themes.
 - VLC and luckyBackup are written in Qt 5 and stay light until `qt5-gtk2-platformtheme` is installed (`sudo apt install qt5-gtk2-platformtheme`). luckyBackup sets the colours of its labels itself, and some are hard to see on a dark background.
