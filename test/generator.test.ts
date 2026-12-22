@@ -4,9 +4,10 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
 import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
-import { folders as foldersOf, themeOf } from '../src/generate.ts';
+import { answer, folders as foldersOf, themeOf } from '../src/generate.ts';
 import { bundle } from '../src/hosts/bundle.ts';
 import { targetNames, targetsFor } from '../src/targets/index.ts';
+import { previewColours, previewFlags, previewWords, scene, signs, type Step } from '../src/targets/preview.ts';
 import { compare, readMockPalettes } from '../src/styles/material/compare.ts';
 import { contrastNames, createPalette, tints, variantNames } from '../src/styles/material/palette.ts';
 import { checkContrast } from '../src/styles/material/states.ts';
@@ -502,6 +503,8 @@ test('every language has every text of the program', () => {
   for (const [, row] of window.matchAll(/^MODES = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, row] of window.matchAll(/, \{('[a-z]+': '[^}]+)\}, /g)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
+  // The preview comes from the generator, which leaves the words to the window.
+  for (const text of previewWords) texts.add(text);
   for (const [, text] of read('packaging/onecoat-settings.desktop').matchAll(/^Comment=(.+)$/gm)) texts.add(text!);
   assert.ok(Object.keys(table).length >= 48);
   for (const [code, words] of Object.entries(table)) {
@@ -552,4 +555,32 @@ test('colours.json has every surface of the theme by its name', () => {
     assert.deepEqual(Object.keys(file.colours), [...surfaceNames]);
     for (const [key, value] of Object.entries(file.colours)) assert.match(value, /^#[0-9A-F]{6}$/i, `${style} ${key}`);
   }
+});
+
+test('the preview comes from the design, with every colour, word and sign known to the window', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    for (const step of scene(made.theme)) {
+      const colours = Object.entries(step).filter(([key]) => ['colour', 'fill', 'line'].includes(key)).map(([, value]) => String(value));
+      for (const colour of colours) assert.ok((previewColours as readonly string[]).includes(colour) || /^#[0-9A-F]{6}$/.test(colour), `${style.id}: ${colour}`);
+      if (step.do === 'text') assert.ok((previewWords as readonly string[]).includes(step.words), step.words);
+      if (step.do === 'sign') assert.ok(step.kind in signs, step.kind);
+      if (step.when) assert.ok((previewFlags as readonly string[]).includes(step.when.replace('!', '')), step.when);
+    }
+  }
+});
+
+test('the running generator shows exactly the choice, with overrides and a colour of one\'s own', () => {
+  type Answer = { colours: Record<string, string>; scene: Step[]; warnings: string[]; error?: string };
+  const ask = (choice: object, mode = 'dark'): Answer => JSON.parse(answer(`${JSON.stringify({ choice, mode })}\n`)) as Answer;
+  const plain = ask({ format: 1, style: 'material', options: { seed: '#C08A2B' } });
+  assert.deepEqual(Object.keys(plain.colours), [...previewColours]);
+  assert.equal(plain.colours['accent'], themeOf({ seed: '#C08A2B', mode: 'dark' }).theme.surfaces.accent);
+  const buttonOf = (one: Answer) => one.scene.find((step) => step.do === 'rect' && step.fill === 'button') as Extract<Step, { do: 'rect' }>;
+  const round = ask({ format: 1, style: 'material', options: { seed: '#C08A2B' }, overrides: { 'parts.button.radius': 3 } });
+  assert.equal(buttonOf(round).radius, 3);
+  assert.notEqual(buttonOf(plain).radius, 3);
+  assert.match(ask({ format: 1, style: 'nothing', options: {} }).error!, /unknown style/);
+  assert.match(ask({ format: 1, style: 'material', options: {} }, 'grey').error!, /mode/);
+  assert.ok(JSON.parse(answer('not json')).error);
 });

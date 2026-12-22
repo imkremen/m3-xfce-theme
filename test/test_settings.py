@@ -1,6 +1,7 @@
 import itertools
 import json
 import os
+import shutil
 import sys
 import unittest
 
@@ -25,7 +26,7 @@ class Settings(unittest.TestCase):
             every = [option['values'] and [one['value'] for one in option['values']] if option['type'] == 'choice' else [option['off'], option['on']] for option in options]
             for values in itertools.product(*every):
                 chosen = dict(zip([option['key'] for option in options], values))
-                self.assertGreater(styles.shape(name, chosen)['control'], 0)
+                self.assertTrue(any(step['do'] == 'rect' and step['fill'] == 'button' for step in styles.scene(name, chosen)))
                 for mode in ('dark', 'light'):
                     look = styles.look(name, 23, mode, chosen)
                     self.assertEqual(len(look), len(styles.parts))
@@ -36,6 +37,43 @@ class Settings(unittest.TestCase):
 
     def test_a_grey_picture_gives_none(self):
         self.assertIsNone(settings.main_colour([(0.5, 0.5, 0.5)] * 50, self.wheel))
+
+    def test_the_preview_paints_every_step(self):
+        styles = settings.Styles()
+        preview = settings.Preview(lambda: None, styles.signs)
+        surface = settings.cairo.ImageSurface(settings.cairo.FORMAT_RGB24, preview.WIDTH, preview.HEIGHT)
+        for name in styles.all:
+            values = {option['key']: option.get('default', option.get('off')) for option in styles.options(name)}
+            for flags in ({}, {'sharp': True, 'coloured': True, 'menuIcons': True, 'smooth': True}):
+                preview.paint(settings.cairo.Context(surface), styles.look(name, 3, 'dark', values), styles.scene(name, values), flags)
+        # The window of the preview lies in its middle, in the colour of a window.
+        x, y = 338, 60
+        pixel = surface.get_data()[(y * surface.get_stride() + x * 4):][:3]
+        window = styles.look(name, 3, 'dark', values)['window']
+        self.assertEqual(tuple(pixel[::-1]), tuple(round(part * 255) for part in window))
+
+    def test_the_generator_answers_a_line_for_a_line(self):
+        script = 'import json, sys\nfor line in sys.stdin:\n q = json.loads(line)\n print(json.dumps({"error": "x"} if q["mode"] == "grey" else {"colours": {}, "scene": [], "mode": q["mode"]}), flush=True)'
+        generator = settings.Generator([sys.executable, '-c', script])
+        self.addCleanup(generator.stop)
+        self.assertEqual(generator.preview({'style': 'material'}, 'dark')['mode'], 'dark')
+        self.assertIsNone(generator.preview({'style': 'material'}, 'grey'))
+        self.assertEqual(generator.preview({'style': 'material'}, 'light')['mode'], 'light')
+        generator.process.kill()
+        generator.process.wait()
+        # Once it is gone, the window draws from the tables.
+        self.assertIsNone(generator.preview({'style': 'pearl'}, 'dark'))
+        self.assertIsNone(settings.Generator(['/nothing/at/all']).preview({}, 'dark'))
+
+    @unittest.skipUnless(shutil.which('gjs'), 'needs gjs')
+    def test_the_real_generator_shows_an_own_colour(self):
+        generator = settings.Generator()
+        self.addCleanup(generator.stop)
+        answer = generator.preview({'format': 1, 'style': 'material', 'options': {'seed': '#C08A2B'}, 'overrides': {'parts.button.radius': 3}}, 'light')
+        self.assertIsNotNone(answer)
+        button = next(step for step in answer['scene'] if step['do'] == 'rect' and step['fill'] == 'button')
+        self.assertEqual(button['radius'], 3)
+        self.assertEqual(set(answer['colours']), set(settings.Styles().parts))
 
     def test_choices_are_read_where_apply_writes_them(self):
         self.assertEqual(settings.CHOICES, os.path.expanduser('~/.local/share/onecoat'))

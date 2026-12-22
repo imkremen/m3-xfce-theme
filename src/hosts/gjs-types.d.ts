@@ -6,6 +6,8 @@ declare module 'gi://GLib?version=2.0' {
     path_get_dirname(path: string): string;
     file_set_contents(path: string, data: string | Uint8Array): boolean;
     getenv(name: string): string | null;
+    IOStatus: { NORMAL: number };
+    IOChannel: { unix_new(fd: number): { set_encoding(encoding: null): number; read_line(): [status: number, line: string | null, length: number, end: number] } };
   };
   export default GLib;
 }

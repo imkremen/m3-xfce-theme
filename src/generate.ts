@@ -1,11 +1,12 @@
 import { unreadable } from './core/contrast.ts';
 import type { Mode, Theme } from './core/design.ts';
 import { complete, normalizeSeed } from './core/options.ts';
-import { override, type ThemeFile } from './core/theme-file.ts';
+import { override, readThemeFile, type ThemeFile } from './core/theme-file.ts';
 import { styles } from './styles/index.ts';
 import { colourName } from './styles/wheel.ts';
 import type { Files } from './targets/images.ts';
 import { everything, targetNames, targets, type Context, type Place, type TargetName } from './targets/index.ts';
+import { preview } from './targets/preview.ts';
 import { version } from './version.ts';
 
 /** FNV-1a. It only has to differ between choices. */
@@ -91,4 +92,20 @@ export function themeOf({ mode, style = 'material', name, ...given }: Options): 
   const made = make({ style, options }, mode, name);
   if (made.warnings.length) throw new Error(made.warnings.join('\n'));
   return made;
+}
+
+/**
+ * One answer of the running generator to the window: the preview of a choice, exactly as its theme will look, with
+ * its overrides and a colour of one's own. A question is a line of JSON, `{"choice": THEME FILE, "mode": "dark"}`;
+ * the answer is one line too, with `error` instead when the choice cannot be made.
+ */
+export function answer(line: string): string {
+  try {
+    const { choice, mode } = JSON.parse(line) as { choice: unknown; mode: unknown };
+    if (mode !== 'dark' && mode !== 'light') throw new Error('mode must be dark or light');
+    const made = make(readThemeFile(JSON.stringify(choice)), mode);
+    return JSON.stringify({ ...preview(made.theme), warnings: made.warnings });
+  } catch (error) {
+    return JSON.stringify({ error: error instanceof Error ? error.message : String(error) });
+  }
 }
