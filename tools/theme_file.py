@@ -5,6 +5,10 @@ theme_file.py THEME            the choice as JSON, for generator.js
 theme_file.py --mode THEME     light or dark
 theme_file.py --window THEME   on which side its windows have their buttons, where the title is, and how round windows, menus
                                and tooltips are
+theme_file.py --folders FOLDER FRAME ICONS
+                               where the folders of a made theme go, one line each: themes or icons, and the suffix after the
+                               name. FOLDER is the theme folder; the other two are for themes of earlier versions, which do
+                               not say it: the suffix of the window frames (may be empty) and of the icons.
 
 THEME is a JSON file, the name of a theme in ~/.themes, or a name of the kind that versions before 0.4 had:
 M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], where COLOUR is one from wheel.json or RRGGBB.
@@ -57,7 +61,25 @@ def other_mode(theme):
     return re.sub(r'-(Dark|Light)(?=-|$)', lambda found: {'Dark': '-Light', 'Light': '-Dark'}[found[1]], theme, count=1)
 
 
+def folders(folder, frame, icons):
+    """Pairs of a place and a suffix. A suffix is checked, because apply.sh puts it into paths."""
+    try:
+        listed = read(f'{folder}/theme.json').get('folders')
+    except (OSError, ValueError, AttributeError):
+        listed = None
+    if not isinstance(listed, dict):
+        listed = {'': 'themes', **({frame: 'themes'} if frame else {}), icons: 'icons'}
+    return [(place, suffix) for suffix, place in listed.items()
+            if place in ('themes', 'icons') and re.fullmatch(r'(-[A-Za-z0-9][A-Za-z0-9_-]*)?', suffix)]
+
+
 def main(words):
+    if words[:1] == ['--folders']:
+        if len(words) != 4:
+            sys.exit(__doc__)
+        for place, suffix in folders(*words[1:]):
+            print(place, suffix)
+        return
     what = words.pop(0) if words and words[0] in ('--mode', '--window') else ''
     if len(words) != 1:
         sys.exit(__doc__)

@@ -256,6 +256,26 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', DARK)
         self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted(['Mine', self.dark]))
 
+    def test_frames_and_icons_go_where_the_theme_says(self):
+        self.run_script('apply.sh', '--picom', '--icons', 'sharp', DARK)
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted([self.dark, f'{self.dark}-Picom']))
+        self.assertTrue(os.path.isdir(f'{self.home}/.local/share/icons/{self.dark}-Icons-Sharp'))
+        self.assertEqual(self.get('xfwm4/general/theme'), f'{self.dark}-Picom')
+        self.run_script('apply.sh', '--icons', 'rounded', LIGHT)
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [self.light])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), [f'{self.light}-Icons', 'hicolor'])
+        self.run_script('restore.sh')
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [])
+
+    def test_programs_find_the_colours_of_the_theme_in_use(self):
+        self.run_script('apply.sh', DARK)
+        colours = json.loads(read(f'{self.helper}/colours.json'))
+        self.assertEqual((colours['name'], colours['mode']), (self.dark, 'dark'))
+        self.run_script('apply.sh', '--schedule', '07:00-20:00', DARK)
+        self.assertEqual(json.loads(read(f'{self.helper}/colours.json'))['name'], self.get('xsettings/Net/ThemeName'))
+        self.run_script('restore.sh')
+        self.assertFalse(os.path.exists(self.helper))
+
     def test_qt_choice_stays(self):
         kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'
         self.run_script('apply.sh', DARK)

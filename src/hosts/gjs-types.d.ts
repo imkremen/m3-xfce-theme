@@ -5,6 +5,7 @@ declare module 'gi://GLib?version=2.0' {
     file_get_contents(path: string): [boolean, Uint8Array];
     path_get_dirname(path: string): string;
     file_set_contents(path: string, data: string | Uint8Array): boolean;
+    getenv(name: string): string | null;
   };
   export default GLib;
 }

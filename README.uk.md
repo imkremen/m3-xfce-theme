@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
+`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
 
 | Команда | Що робить |
 |---|---|
@@ -171,6 +171,17 @@ sudo apt install qt-style-kvantum
 Після цього вийдіть із сеансу й увійдіть. Байдуже, встановити його до теми чи після: перевірка відбувається під час кожного входу. Без Kvantum програми Qt мають вигляд теми GTK 2. Після зміни теми відкриті програми Qt треба перезапустити.
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` ніколи не вживає Kvantum і повертає його попередню тему, `--qt auto` відновлює звичайну поведінку. Перевірку записано рядком у `~/.xsessionrc`, який Debian і MX Linux читають під час входу; в інших системах задайте `QT_STYLE_OVERRIDE=kvantum` самі. Якщо ви вже задали цій змінній інший стиль, він лишається.
+
+### Кольори для інших програм
+
+Програми, які не читають тем (рядок стану, термінал, Conky), можуть брати кольори поточної теми з `~/.local/share/onecoat/colours.json`. Кожна зміна теми записує його наново, `restore.sh` прибирає.
+
+```json
+{ "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+```
+
+Назви кольорів ті самі, що в дизайні (`surfaceNames` у `src/core/design.ts`): новий колір лише додає рядок, а `format` міняється, тільки якщо рядок змінює зміст або зникає.
 
 ## Значки
 

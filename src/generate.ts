@@ -5,7 +5,7 @@ import { override, type ThemeFile } from './core/theme-file.ts';
 import { styles } from './styles/index.ts';
 import { colourName } from './styles/wheel.ts';
 import type { Files } from './targets/images.ts';
-import { everything, targetNames, targets, type Context, type TargetName } from './targets/index.ts';
+import { everything, targetNames, targets, type Context, type Place, type TargetName } from './targets/index.ts';
 import { version } from './version.ts';
 
 /** FNV-1a. It only has to differ between choices. */
@@ -45,7 +45,10 @@ export function make(choice: Omit<ThemeFile, 'format'>, mode: Mode, name?: strin
   return { theme: { ...changed, name: own }, file, warnings };
 }
 
-/** The folders of a theme: the theme itself, window frames of other shapes and icons. */
+/**
+ * The folders of a theme: the theme itself, window frames of other shapes and icons. Its theme.json says how it can be
+ * made again, what else the desktop has to do for it, and where every folder goes.
+ */
 export function folders({ theme, file }: Made, only: readonly TargetName[] = targetNames, context: Partial<Context> = {}): Record<string, Files> {
   const { name, mode, metrics, parts, windowButtons: { side, title } } = theme;
   const made: Record<string, Files> = {
@@ -61,13 +64,17 @@ GtkTheme=${name}
 MetacityTheme=${name}
 IconTheme=${name}-Icons
 `,
-      // How this theme can be made again, and what else the desktop has to do for it.
-      'theme.json': `${JSON.stringify({ ...file, mode, version, window: { side, title, corners: [metrics.windowRadius, metrics.menuRadius, parts.tooltip.radius] } }, null, 1)}\n`,
     },
   };
+  const places: Record<string, Place> = { '': 'themes' };
   for (const target of only) {
-    for (const [suffix, files] of Object.entries(targets[target].folders(theme, { ...everything, ...context }))) made[suffix] = { ...made[suffix], ...files };
+    for (const [suffix, files] of Object.entries(targets[target].folders(theme, { ...everything, ...context }))) {
+      made[suffix] = { ...made[suffix], ...files };
+      places[suffix] = targets[target].place;
+    }
   }
+  const window = { side, title, corners: [metrics.windowRadius, metrics.menuRadius, parts.tooltip.radius] };
+  made['']!['theme.json'] = `${JSON.stringify({ ...file, mode, version, window, targets: only, folders: places }, null, 1)}\n`;
   return Object.fromEntries(Object.entries(made).map(([suffix, files]) => [name + suffix, files]));
 }
 

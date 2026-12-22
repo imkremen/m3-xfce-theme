@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -179,6 +179,17 @@ sudo apt install qt-style-kvantum
 Then log out and in. It does not matter whether you install it before the theme or after: each login checks. Without Kvantum, Qt programs keep the look of the GTK 2 theme. After a theme change, restart open Qt programs.
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` never uses Kvantum and brings back its earlier theme, `--qt auto` returns to the usual behaviour. The check is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself. If you already set this variable to another style, it stays.
+
+### Colours for other programs
+
+Programs that read no theme, such as a status bar, a terminal or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
+
+```json
+{ "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+```
+
+The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away.
 
 ## Icons
 

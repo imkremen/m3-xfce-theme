@@ -161,17 +161,19 @@ fi
 install_theme() { # NAME FOLDER
   new=${1:?} source=${2:?}
   [ -f "$source/$new/index.theme" ] || { echo "no theme $new in $source" >&2; return 1; }
-  rm -rf "${HOME:?}/.themes/${new:?}" "${icons:?}/${new:?}${suffix:?}"
-  cp -r "$source/$new" "$HOME/.themes/"
-  if [ -n "$frame" ]; then
-    rm -rf "${HOME:?}/.themes/${new:?}${frame:?}"
-    cp -r "$source/$new$frame" "$HOME/.themes/"
-    chmod -R u+rwX "$HOME/.themes/$new$frame"
-  fi
-  cp -r "$source/$new$suffix" "$icons/"
-  chmod -R u+rwX "$HOME/.themes/$new" "$icons/$new$suffix"
-  # Names that the theme does not draw would come from Papirus in another style.
-  python3 "$here/fill-icons.py" "$icons/$new$suffix"
+  # Every folder that the generator made goes where its theme.json says: the targets know, this script does not.
+  places=$(python3 "$here/theme_file.py" --folders "$source/$new" "$frame" "$suffix")
+  while read -r place part; do
+    if [ "$place" = icons ]; then to=$icons; else to=$HOME/.themes; fi
+    [ -d "$source/$new$part" ] || continue
+    rm -rf "${to:?}/${new:?}$part"
+    cp -r "$source/$new$part" "$to/"
+    chmod -R u+rwX "$to/$new$part"
+    # Names that the theme does not draw would come from Papirus in another style.
+    [ "$place" != icons ] || python3 "$here/fill-icons.py" "$to/$new$part"
+  done <<EOF
+$places
+EOF
 }
 
 if [ -z "$switch" ]; then # up to the switch itself
@@ -241,6 +243,8 @@ if [ "$(xfconf-query -c xsettings -p /Net/ThemeName)" = "$name" ]; then
   sleep 1
 fi
 put xsettings /Net/ThemeName "$name"
+# Programs that read no theme find its colours in one place; themes of earlier versions have none.
+if [ -f "$HOME/.themes/$name/colours.json" ]; then cp "$HOME/.themes/$name/colours.json" "$helper/colours.json"; else rm -f "$helper/colours.json"; fi
 shown=$iconset
 if [ -f "$helper/icon-set" ]; then
   if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then shown=dark; else shown=light; fi
@@ -355,6 +359,10 @@ if [ -f "$helper/made" ]; then
   while read -r old; do
     made_here "$old" || continue
     case " $names " in *" $old "*) continue ;; esac
+    # What its theme.json lists, then the folders of earlier versions, which list nothing.
+    python3 "$here/theme_file.py" --folders "$HOME/.themes/$old" "" -Icons | while read -r place part; do
+      if [ "$place" = icons ]; then rm -rf "${icons:?}/${old:?}$part"; else rm -rf "${HOME:?}/.themes/${old:?}$part"; fi
+    done
     for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${old:?}$part"; done
     rm -rf "${icons:?}/${old:?}-Icons" "${icons:?}/${old:?}-Icons-Sharp"
   done < "$helper/made"

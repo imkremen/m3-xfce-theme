@@ -45,6 +45,15 @@ class ThemeFile(unittest.TestCase):
             self.assertEqual((theme_file.other_mode(dark), theme_file.other_mode(light)), (light, dark))
         self.assertEqual(theme_file.other_mode('Darkness'), 'Darkness')
 
+    def test_where_the_folders_go(self):
+        self.write('Blue-Dark-123456', json.dumps({'format': 1, 'folders': {'': 'themes', '-Picom': 'themes', '-Icons': 'icons', '/../x': 'themes', '-Odd': 'home', '.hidden': 'icons'}}))
+        folder = f'{self.themes}/Blue-Dark-123456'
+        self.assertEqual(theme_file.folders(folder, '', '-Icons'), [('themes', ''), ('themes', '-Picom'), ('icons', '-Icons')])
+        # Themes of earlier versions do not list their folders.
+        self.write('M3-Violet-Dark', json.dumps({'format': 1}))
+        self.assertEqual(theme_file.folders(f'{self.themes}/M3-Violet-Dark', '-Picom', '-Icons-Sharp'), [('themes', ''), ('themes', '-Picom'), ('icons', '-Icons-Sharp')])
+        self.assertEqual(theme_file.folders(f'{self.themes}/Nothing', '', '-Icons'), [('themes', ''), ('icons', '-Icons')])
+
 
 if __name__ == '__main__':
     unittest.main()

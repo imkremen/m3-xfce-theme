@@ -3,9 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
-import { sharedSelection, unfocusedSelection } from '../src/core/design.ts';
+import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
 import { folders as foldersOf, themeOf } from '../src/generate.ts';
 import { bundle } from '../src/hosts/bundle.ts';
+import { targetNames, targetsFor } from '../src/targets/index.ts';
 import { compare, readMockPalettes } from '../src/styles/material/compare.ts';
 import { contrastNames, createPalette, tints, variantNames } from '../src/styles/material/palette.ts';
 import { checkContrast } from '../src/styles/material/states.ts';
@@ -520,5 +521,35 @@ test('the scripts know our files, new ones and those of 0.2.1, and no one else\'
     assert.ok(known(css), script);
     assert.ok(known('/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */'), script);
     assert.ok(!known('/* libadwaita colours of another theme */'), script);
+  }
+});
+
+test('every target says where its folders go, and theme.json lists them', () => {
+  const made = themeOf({ seed: '#36618E', mode: 'light' });
+  const all = foldersOf(made, undefined, { corners: ['sharp'], frames: ['-Picom'] });
+  const { name } = made.theme;
+  const stored = JSON.parse(String(all[name]!['theme.json'])) as { targets: string[]; folders: Record<string, string> };
+  assert.deepEqual(stored.targets, targetNames);
+  assert.deepEqual(stored.folders, { '': 'themes', '-Picom': 'themes', '-Icons-Sharp': 'icons' });
+  assert.deepEqual(Object.keys(all).sort(), Object.keys(stored.folders).map((suffix) => name + suffix).sort());
+});
+
+test('a desktop gets only the targets of use there', () => {
+  assert.deepEqual(targetsFor(''), targetNames);
+  assert.deepEqual(targetsFor('XFCE'), targetNames);
+  assert.deepEqual(targetsFor('ubuntu:GNOME'), targetNames.filter((one) => one !== 'xfwm4'));
+  assert.deepEqual(targetsFor('X-Cinnamon'), targetNames.filter((one) => one !== 'xfwm4'));
+  assert.deepEqual(targetsFor('xfce'), targetNames);
+});
+
+test('colours.json has every surface of the theme by its name', () => {
+  for (const style of ['material', 'facet', 'pearl']) {
+    const made = themeOf({ style, mode: 'dark' });
+    const file = JSON.parse(String(foldersOf(made, ['colours'])[made.theme.name]!['colours.json'])) as { format: number; name: string; mode: string; colours: Record<string, string> };
+    assert.equal(file.format, 1);
+    assert.equal(file.name, made.theme.name);
+    assert.equal(file.mode, 'dark');
+    assert.deepEqual(Object.keys(file.colours), [...surfaceNames]);
+    for (const [key, value] of Object.entries(file.colours)) assert.match(value, /^#[0-9A-F]{6}$/i, `${style} ${key}`);
   }
 });

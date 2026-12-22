@@ -20,6 +20,10 @@ put_back() { # FILE: lines of CHANNEL, PROPERTY, TYPE, VALUE; an empty value mea
 
 remove() { # NAME of a theme that apply.sh made
   case $1 in */*|.*) return ;; M3-*|*-Dark-??????|*-Light-??????) ;; *) return ;; esac
+  # What its theme.json lists, then the folders of earlier versions, which list nothing.
+  python3 "$here/theme_file.py" --folders "$HOME/.themes/$1" "" -Icons | while read -r place part; do
+    if [ "$place" = icons ]; then rm -rf "${icons:?}/${1:?}$part"; else rm -rf "${HOME:?}/.themes/${1:?}$part"; fi
+  done
   for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${1:?}$part"; done
   rm -rf "${icons:?}/${1:?}-Icons" "${icons:?}/${1:?}-Icons-Sharp"
 }
