@@ -1,4 +1,4 @@
-/** Design decisions from CLAUDE.md and prototype/Widgets.dc.html, in CSS pixels. */
+/** Design decisions from docs/DECISIONS.md and prototype/Widgets.dc.html, in CSS pixels. */
 export const tokens = {
   control: 24,
   bar: 32,
