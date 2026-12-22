@@ -1,6 +1,6 @@
 #!/bin/sh
 # Stand-in for the tests: gsettings get|set|reset SCHEMA KEY [VALUE]
-file=$STORE/gsettings/$3
+file=$STORE/gsettings/$3.value
 case $1 in
   get) [ ! -f "$file" ] || echo "'$(cat "$file")'" ;;
   set) mkdir -p "$STORE/gsettings"; printf %s "$4" > "$file" ;;

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Stand-in for the tests: every property is a file in $STORE.
+# Stand-in for the tests: every property is a file in $STORE; changes are also listed in $CHANGES.
 new= value= has= reset= list=
 while [ $# -gt 0 ]; do
   case $1 in
@@ -14,8 +14,9 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-file=$STORE/$channel$property
-if [ -n "$list" ]; then (cd "$STORE/$channel" 2>/dev/null && find . -type f | sed 's/^\.//')
+file=$STORE/$channel$property.value
+[ -z "$CHANGES" ] || [ -z "$has$reset" ] || echo "$property=$value" >> "$CHANGES"
+if [ -n "$list" ]; then (cd "$STORE/$channel" 2>/dev/null && find . -type f | sed 's/^\.//; s/\.value$//')
 elif [ -n "$reset" ]; then rm -f "$file"
 elif [ -n "$has" ]; then
   # Like the real one: without -n a new property is an error.

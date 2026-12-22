@@ -9,6 +9,8 @@ m3-xfce-theme (0.3.0) unstable; urgency=medium
   * apply.sh does not stop when a setting of Xfce does not exist yet.
   * The earlier icons and window frames come back even if only the GTK theme
     was changed in between.
+  * The notification bell of the panel follows a change between dark and
+    light, and the arrows of the address bar in Thunar are visible.
   * Themes of others with a file for libadwaita are not taken for ours.
   * Messages of the generator are in English.
 

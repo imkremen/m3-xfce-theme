@@ -42,12 +42,12 @@ class Scripts(unittest.TestCase):
 
     def set(self, name, value):
         os.makedirs(os.path.dirname(f'{self.store}/{name}'), exist_ok=True)
-        with open(f'{self.store}/{name}', 'w') as file:
+        with open(f'{self.store}/{name}.value', 'w') as file:
             file.write(value)
 
     def get(self, name):
         try:
-            return read(f'{self.store}/{name}')
+            return read(f'{self.store}/{name}.value')
         except FileNotFoundError:
             return None
 
@@ -70,7 +70,7 @@ class Scripts(unittest.TestCase):
 
     def test_settings_that_do_not_exist_yet(self):
         for name in EARLIER:
-            os.remove(f'{self.store}/{name}')
+            os.remove(f'{self.store}/{name}.value')
         self.run_script('apply.sh', DARK)
         self.assertEqual(self.get('xfwm4/general/title_alignment'), 'left')
         self.run_script('restore.sh')
@@ -91,6 +91,21 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', DARK)
         self.run_script('restore.sh')
         self.assertEqual(read(own), '/* mine */\n')
+
+    def test_sizes_of_the_panel_come_back_after_icons_are_drawn_again(self):
+        self.set('xfce4-panel/plugins/plugin-6', 'systray')
+        self.set('xfce4-panel/plugins/plugin-8', 'notification-plugin')
+        self.set('xfce4-panel/panels/panel-1/plugin-ids', 'Value is an array with 2 items:\n\n6\n8\n')
+        self.set('xfce4-panel/panels/panel-1/icon-size', '20')
+        self.set('xfce4-panel/panels/panel-2/plugin-ids', 'Value is an array with 1 items:\n\n18\n')
+        changes = f'{self.home}/.changes'
+        self.env['CHANGES'] = changes
+        self.run_script('tray.sh')
+        of = lambda name: [line for line in read(changes).split() if line.startswith(name)]
+        self.assertEqual(of('/plugins'), ['/plugins/plugin-6/icon-size=20', '/plugins/plugin-6/icon-size='])
+        self.assertEqual(of('/panels'), ['/panels/panel-1/icon-size=22', '/panels/panel-1/icon-size=20'])
+        self.assertIsNone(self.get('xfce4-panel/plugins/plugin-6/icon-size'))
+        self.assertEqual(self.get('xfce4-panel/panels/panel-1/icon-size'), '20')
 
     def test_only_the_theme_in_use_is_kept(self):
         self.run_script('apply.sh', DARK)

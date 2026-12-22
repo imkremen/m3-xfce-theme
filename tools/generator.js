@@ -436,6 +436,8 @@ ${mark(".linked > button","outlinedButton")}
 .linked:not(.vertical) > button:not(:first-child) { -gtk-outline-top-left-radius: 3px; -gtk-outline-bottom-left-radius: 3px; }
 .linked:not(.vertical) > button:not(:last-child) { -gtk-outline-top-right-radius: 3px; -gtk-outline-bottom-right-radius: 3px; }
 ${mark(".linked > button:only-child","button")}
+/* Стрілки прокрутки по краях адресного рядка (Thunar і вибір файлів): програма дає їм сталу вузьку ширину. */
+.path-bar > button.location-button:first-child, .path-bar > button.location-button:last-child, .path-bar > button.slider-button { padding-left: 0; padding-right: 0; }
 ${mark("row, flowboxchild","row")}
 ${mark("notebook > header tab","tab")}
 ${mark("menuitem","menubarItem")}
