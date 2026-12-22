@@ -429,7 +429,9 @@ class Choice:
 
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
-        super().__init__(application=application, title='Onecoat', icon_name='preferences-desktop-theme', resizable=False)
+        # An icon theme of others does not have the icon, and the hicolor one only after apply.sh or the package.
+        Gtk.IconTheme.get_default().append_search_path(HERE)
+        super().__init__(application=application, title='Onecoat', icon_name='onecoat', resizable=False)
         outside = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=16)
         self.add(outside)
         # Two columns, so that the window fits a screen 768 px high.

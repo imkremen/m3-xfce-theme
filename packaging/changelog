@@ -2,7 +2,8 @@ onecoat (0.3.0) unstable; urgency=medium
 
   * The project is called Onecoat now; it was m3-xfce-theme. The package
     replaces the old one, the command is onecoat, and the theme in use and
-    the choices move to the new name by themselves.
+    the choices move to the new name by themselves. It has an icon of its
+    own.
   * Qt programs are drawn by Kvantum where it is installed, with a theme made
     from the same description; --qt system keeps them on the GTK 2 theme.
   * After an upgrade the theme in use is made again at the next login, so the

@@ -1,3 +1,5 @@
+<img src="tools/onecoat.svg" width="96" alt="">
+
 # Onecoat
 
 English | [Українська](README.uk.md)
@@ -66,6 +68,7 @@ npm run build -- --seed "#6750A4" --mode dark --name M3-Violet-Dark
 |---|---|
 | `npm test` | tests of the generator |
 | `npm run test:python` | tests of `apply.sh`, `restore.sh`, the schedule and the window, in a temporary home folder |
+| `npm run test:pictures` | draws the widgets of GTK 2, 3, 4 and Qt with the published version and with yours, and lists what looks different |
 | `npm run bundle` | the generator as one file for `apply.sh`, and the colour table for the window |
 | `npm run typecheck` | type check |
 | `npm run design-system` | design system files in `dist/design-system/project` |

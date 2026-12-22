@@ -71,7 +71,7 @@ flock 9
 # The settings window and the login entries work from a copy, so the project folder may go away.
 copy_scripts() {
   [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ] || return 0
-  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py onecoat.svg; do cp "$here/$file" "$helper/"; done
   echo "$version" > "$helper/version"
 }
 # Every theme of ours has this file with this first line; until 0.2.1 it was in Ukrainian.
@@ -292,10 +292,12 @@ fi
 copy_scripts
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
   entry=$HOME/.local/share/applications/onecoat-settings.desktop
+  picture=$HOME/.local/share/icons/hicolor/scalable/apps/onecoat.svg
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
-  if [ "$(cd "$here" && pwd -P)" = /usr/share/onecoat ]; then rm -f "$entry"; else
-  mkdir -p "$HOME/.local/share/applications"
-  printf '[Desktop Entry]\nType=Application\n%s\n%s\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=onecoat-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' Name=Onecoat "$(words Comment 'Colours, icons and window corners of the M3 themes')" "$helper" > "$entry"
+  if [ "$(cd "$here" && pwd -P)" = /usr/share/onecoat ]; then rm -f "$entry" "$picture"; else
+  mkdir -p "$HOME/.local/share/applications" "${picture%/*}"
+  cp "$here/onecoat.svg" "$picture"
+  printf '[Desktop Entry]\nType=Application\n%s\n%s\nExec=python3 "%s/settings.py"\nIcon=onecoat\nStartupNotify=true\nStartupWMClass=onecoat-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' Name=Onecoat "$(words Comment 'Colours, icons and window corners of the M3 themes')" "$helper" > "$entry"
   fi
 fi
 # A new choice makes a new theme, so take the one it replaces away. Only those that this script made are in the list.

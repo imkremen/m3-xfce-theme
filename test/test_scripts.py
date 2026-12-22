@@ -111,7 +111,8 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', DARK)
         self.run_script('apply.sh', LIGHT)
         self.assertEqual(os.listdir(f'{self.home}/.themes'), [LIGHT])
-        self.assertEqual(os.listdir(f'{self.home}/.local/share/icons'), [f'{LIGHT}-Icons'])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), [f'{LIGHT}-Icons', 'hicolor'])
+        self.assertTrue(os.path.isfile(f'{self.home}/.local/share/icons/hicolor/scalable/apps/onecoat.svg'))
 
     def test_update_does_nothing_without_a_theme_of_ours(self):
         self.run_script('apply.sh', '--update')

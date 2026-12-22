@@ -78,7 +78,7 @@ main() {
   fi
 
   if [ -f "$helper/made" ]; then while read -r name; do remove "$name"; done < "$helper/made"; fi
-  rm -f "$HOME/.local/share/applications/onecoat-settings.desktop"
+  rm -f "$HOME/.local/share/applications/onecoat-settings.desktop" "$HOME/.local/share/icons/hicolor/scalable/apps/onecoat.svg"
   # Written by mx-updater-icons.sh.
   updater=/usr/local/etc/mx-updater.conf
   grep -qs mx-updater-icons "$updater" || updater=

@@ -19,6 +19,8 @@ const mic = 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0
 const wired = 'M9 3h6v5H9ZM12 8v4M5 12h14M5 12v4M19 12v4M3 16h4v4H3ZM17 16h4v4h-4Z';
 const wifi = ['M12 20h.01', 'M9.5 16.5c1.500-1.500 3.500-1.500 5 0', 'M6 13c3-3 9-3 12 0', 'M3 9c5-5 13-5 18 0'];
 const battery = 'M3 7h16v10H3ZM22 11v2';
+// A tile with one coat of paint running down: the icon of this project, tools/onecoat.svg, as an outline.
+const coat = 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM4 5h16M4 7h16M4 9h16M3 10.750a1.750 1.750 0 0 1 3.500 0M7.500 11a2 2 0 0 1 4 0M12.500 11a2 2 0 0 1 4 0M17.500 10.750a1.750 1.750 0 0 1 3.500 0M6.500 10v5a.5 .5 0 0 0 1 0v-5M11.500 10v2.500a.5 .5 0 0 0 1 0V10M16.500 10v7a.5 .5 0 0 0 1 0v-7';
 const bolt = 'M12 8l-3 4h4l-3 4';
 const bell = 'M6 17V11a6 6 0 0 1 12 0v6l2 1H4ZM10 21h4';
 const bluetooth = 'M7 8l10 8-5 4V4l5 4-10 8';
@@ -310,6 +312,7 @@ const subjects: [names: string, path: string][] = [
   ['mx-tools', 'M15.500 4a5 5 0 0 0-6 6.500L4 16a2.500 2.500 0 0 0 4 4l5.500-5.500a5 5 0 0 0 6.500-6L17 11l-3-1-1-3Z'],
   ['mx-qsi org.xfce.about', info],
   ['mx-tweak', 'M6 4v7M6 15v5M4 15h4M12 4v3M12 11v9M10 7h4M18 4v9M18 17v3M16 17h4'],
+  ['onecoat', coat],
   ['mx-theme-colors kvantum', 'M21 3l-9 9M11.500 12.500a3.500 3.500 0 0 0-5.500 3c0 2-1 3.500-3 4 4 2 10 1 10-4a3.500 3.500 0 0 0-1.500-3Z'],
   ['papirus-folder-colors', `${folder}M12 10c1.800 2 2.500 3 2.500 4a2.500 2.500 0 0 1-5 0c0-1 .700-2 2.500-4Z`],
   ['org.xfce.appfinder xfce4-appfinder org.xfce.catfish', lens],
