@@ -23,6 +23,7 @@
 - Перевірено там само: `apply.sh --system` прибирає попередні системні копії, які сам створив.
 - Перевірено там само: встановлення пакета `.deb`, команда `m3-xfce-theme`, вікно з меню; `restore.sh` повертає ті самі параметри, які були до теми.
 - Перевірено там само 2026-12-22: стани близько ста програм (меню, наведення, вибраний рядок, контекстне меню, списки, фокус, вкладки, вікна параметрів), `M3-Cobalt-Dark-Comfortable` і `M3-Cobalt-Light-Comfortable`.
+- Перевірено там само 2026-12-22: пакет `qt-style-kvantum`, `apply.sh --qt kvantum` і вхід після перезавантаження (MX Tools, MX Tweak, VLC), до входу ще MX User Manager, MX Package Installer, FeatherPad, qpdfview.
 - Не перевірено: справжній екран HiDPI (у VM неможливо, лише масштаб 2×).
 - Макет онлайн (приватний): https://claude.ai/artifact/X6VxGFKUmcbNTY1YaLB5Cd
 
