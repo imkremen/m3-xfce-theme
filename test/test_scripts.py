@@ -14,6 +14,10 @@ EARLIER = {
     'xfwm4/general/theme': 'Greybird', 'xfwm4/general/title_alignment': 'center', 'gsettings/color-scheme': 'default',
 }
 
+# The notes of version 0.3 about EARLIER.
+NOTES = ('xsettings\t/Net/ThemeName\tstring\tGreybird\nxsettings\t/Net/IconThemeName\tstring\tPapirus\nxsettings\t/Gtk/MenuImages\tbool\ttrue\n'
+         'xfwm4\t/general/theme\tstring\tGreybird\nxfwm4\t/general/title_alignment\tstring\tcenter\ngsettings\torg.gnome.desktop.interface color-scheme\tstring\tdefault\n')
+
 
 def read(path):
     with open(path) as file:
@@ -275,6 +279,40 @@ class Scripts(unittest.TestCase):
         self.assertEqual(json.loads(read(f'{self.helper}/colours.json'))['name'], self.get('xsettings/Net/ThemeName'))
         self.run_script('restore.sh')
         self.assertFalse(os.path.exists(self.helper))
+
+    def test_a_setting_that_the_user_changed_after_us_stays(self):
+        self.run_script('apply.sh', DARK)
+        self.set('xfwm4/general/title_alignment', 'right')
+        self.run_script('apply.sh', LIGHT)
+        self.set('xsettings/Gtk/MenuImages', 'false')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), {**EARLIER, 'xfwm4/general/title_alignment': 'right', 'xsettings/Gtk/MenuImages': 'false'})
+
+    def test_notes_of_earlier_versions_become_the_journal(self):
+        # As version 0.3 left them: its theme is on, and its notes say what was there before.
+        self.run_script('apply.sh', DARK)
+        os.remove(f'{self.helper}/journal.json')
+        os.makedirs(f'{self.home}/.themes/{self.dark}', exist_ok=True)
+        with open(f'{self.helper}/before', 'w') as file:
+            file.write(NOTES)
+        with open(f'{self.helper}/buttons', 'w') as file:
+            file.write('xfwm4\t/general/button_layout\tstring\tO|HMC\nxsettings\t/Gtk/DecorationLayout\tstring\t\n')
+        self.set('xfwm4/general/button_layout', 'CHM|')
+        self.set('xsettings/Gtk/DecorationLayout', 'close,minimize,maximize:')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+        self.assertEqual((self.get('xfwm4/general/button_layout'), self.get('xsettings/Gtk/DecorationLayout')), ('O|HMC', None))
+
+    def test_notes_of_earlier_versions_after_another_gtk_theme(self):
+        # The user chose another GTK theme after version 0.3, and kept its icons.
+        self.run_script('apply.sh', DARK)
+        os.remove(f'{self.helper}/journal.json')
+        with open(f'{self.helper}/before', 'w') as file:
+            file.write(NOTES)
+        self.set('xsettings/Net/ThemeName', 'Adwaita')
+        self.run_script('apply.sh', LIGHT)
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), {**EARLIER, 'xsettings/Net/ThemeName': 'Adwaita'})
 
     def test_qt_choice_stays(self):
         kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'

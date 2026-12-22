@@ -48,18 +48,20 @@ main() {
   rm -f "$HOME/.config/picom/onecoat.conf" "$HOME/.config/picom/m3.conf"
   sh "$here/qt.sh" off
 
-  # If another theme is on already, that was a choice of the user.
+  # The journal puts back what apply.sh changed, unless someone changed it since: then it was a choice of the user.
   current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
-  if ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css"; then
+  if ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css" && [ ! -f "$helper/before" ] && [ ! -f "$helper/journal.json" ]; then
+    # Nothing was written down: the defaults of the system.
     printf '%s\t%s\t%s\t\n' xsettings /Net/ThemeName string xsettings /Net/IconThemeName string xsettings /Gtk/MenuImages bool \
       xfwm4 /general/theme string xfwm4 /general/title_alignment string gsettings 'org.gnome.desktop.interface color-scheme' string > "$defaults"
-    if [ -s "$helper/before" ]; then put_back "$helper/before"; else put_back "$defaults"; fi
+    put_back "$defaults"
   fi
+  python3 "$here/journal.py" migrate
+  python3 "$here/journal.py" undo
   user4=$HOME/.config/gtk-4.0/gtk.css
   if ours "$user4"; then rm -f "$user4"; fi
 
   panel=
-  if [ -s "$helper/buttons" ]; then put_back "$helper/buttons"; fi
   if [ -s "$helper/before-panel" ]; then put_back "$helper/before-panel"; panel=1; fi
   for dock in "$HOME"/.config/xfce4/panel/docklike-*.rc; do
     [ -f "$dock.before-onecoat" ] || continue
