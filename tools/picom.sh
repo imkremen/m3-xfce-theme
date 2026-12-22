@@ -1,0 +1,72 @@
+#!/bin/sh
+# Turn picom on or off for the current user. Needs the picom package: sudo apt install picom
+# Usage: sh picom.sh on|off    then: sh apply.sh [--picom] THEME
+#        sh picom.sh watch     (the autostart entry: runs picom and gives compositing back to xfwm4 if it ends)
+set -e
+conf=$HOME/.config/picom/m3.conf
+auto=$HOME/.config/autostart/picom.desktop
+helper=$HOME/.local/share/m3-xfce-theme
+previews=/general/cycle_preview
+compositor() { # xfwm4|picom
+  if [ "$1" = picom ]; then
+    # Window previews in Alt+Tab come from the compositor of xfwm4; without it they are a blue stand-in, so show icons.
+    if [ ! -f "$helper/previews" ]; then
+      mkdir -p "$helper"
+      xfconf-query -c xfwm4 -p $previews > "$helper/previews" 2>/dev/null || echo true > "$helper/previews"
+    fi
+    xfconf-query -c xfwm4 -p $previews -n -t bool -s false
+    xfconf-query -c xfwm4 -p /general/use_compositing -s false
+  else
+    xfconf-query -c xfwm4 -p /general/use_compositing -s true
+    [ ! -f "$helper/previews" ] || xfconf-query -c xfwm4 -p $previews -n -t bool -s "$(cat "$helper/previews")"
+    rm -f "$helper/previews"
+  fi
+}
+stop() {
+  # The watcher first, or it would take the end of picom for a crash.
+  pkill -u "$(id -u)" -f 'picom[.]sh watch' || true
+  pkill -x -u "$(id -u)" picom || true
+}
+case $1 in
+  on)
+    command -v picom >/dev/null || { echo "picom is not installed: sudo apt install picom" >&2; exit 1; }
+    mkdir -p "$(dirname "$conf")" "$(dirname "$auto")"
+    # picom works in real pixels, so 2x window scaling needs twice the radius and shadow.
+    if [ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" = 2 ]; then
+      sed 's/^corner-radius = 16;/corner-radius = 32;/; s/"16:window/"32:window/; s/"12:window/"24:window/; s/"6:window/"12:window/
+        s/^shadow-radius = 18;/shadow-radius = 36;/; s/^shadow-offset-x = -18;/shadow-offset-x = -36;/; s/^shadow-offset-y = -12;/shadow-offset-y = -24;/' "$(dirname "$0")/picom.conf" > "$conf"
+    else
+      cp "$(dirname "$0")/picom.conf" "$conf"
+    fi
+    # The project folder may go away, so the login entry works from a copy.
+    mkdir -p "$helper"
+    cmp -s "$0" "$helper/picom.sh" || cp "$0" "$helper/picom.sh"
+    printf '[Desktop Entry]\nType=Application\nName=picom\nExec=sh "%s/picom.sh" watch\nOnlyShowIn=XFCE;\n' "$helper" > "$auto"
+    # Only one compositor can run at a time.
+    stop
+    compositor picom
+    sleep 1
+    setsid sh "$helper/picom.sh" watch >/dev/null 2>&1 &
+    sleep 3
+    if ! pgrep -x -u "$(id -u)" picom >/dev/null; then
+      compositor xfwm4
+      rm -f "$auto"
+      echo "picom did not start, xfwm4 compositing is back on:" >&2
+      cat "$HOME/.cache/picom.log" >&2
+      exit 1
+    fi
+    echo "picom is on" ;;
+  off)
+    stop
+    # The package has its own autostart entry; this one hides it.
+    printf '[Desktop Entry]\nType=Application\nName=picom\nHidden=true\n' > "$auto"
+    compositor xfwm4
+    echo "picom is off" ;;
+  watch)
+    compositor picom
+    sleep 1
+    picom --config "$conf" > "$HOME/.cache/picom.log" 2>&1 || true
+    # Without any compositor Conky gets a black box and shadows disappear. When the session ends there is nothing to do.
+    if xprop -root _NET_SUPPORTING_WM_CHECK >/dev/null 2>&1; then compositor xfwm4; fi ;;
+  *) echo "usage: picom.sh on|off" >&2; exit 1 ;;
+esac

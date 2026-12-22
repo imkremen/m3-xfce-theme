@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=M3 Theme
+Name[uk]=Тема M3
+Comment=Colours, icons and window corners of the M3 themes
+Comment[uk]=Кольори, значки й кути вікон тем M3
+Exec=m3-xfce-theme
+Icon=preferences-desktop-theme
+StartupNotify=true
+StartupWMClass=m3-theme-settings
+OnlyShowIn=XFCE;
+Categories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;

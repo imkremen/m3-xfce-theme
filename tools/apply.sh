@@ -1,0 +1,259 @@
+#!/bin/sh
+# Make a theme for the current user and switch XFCE to it. The name says how to make it:
+# M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3], where COLOUR is one from wheel.json or RRGGBB.
+# Usage: sh tools/apply.sh M3-Violet-Dark    or, for a theme with a name of your own: sh tools/apply.sh NAME FOLDER_WITH_BUILT_THEMES
+# --picom uses the square window frame that picom rounds (see picom.sh).
+# --system also copies the theme for programs that run as root (asks for the sudo password).
+# --no-menu-icons hides the icons in menus, --menu-icons brings them back.
+# It also adds a login entry that gives the icons of newly installed programs the common look. To stop that,
+# use --no-login-icons or untick "M3 icons for new programs" in Session and Startup; it then stays off until --login-icons.
+# All of this is also in the settings window "M3 Theme", which this script adds to the XFCE settings manager.
+# --icons rounded or --icons sharp picks the corners of the icons; without it the current choice stays.
+# --logos color keeps the colours of large program logos, --logos mono (the default) draws them in one colour;
+# without it the choice stays.
+# --schedule sun makes a light and a dark theme and switches between them at sunrise and sunset,
+# --schedule 07:00-20:00 has the light one between these hours, --schedule off (the default) stops that.
+# Without it the choice stays; while there is a schedule, it decides between Dark and Light, not the name.
+# --switch, without a name, only turns on the theme that the schedule wants now (day_night.py runs it).
+# --panel also sets the panel icon size and the menu button icon.
+set -e
+panel=
+frame=
+system=
+menu_icons=
+style=
+logos=
+login=
+schedule=
+switch=
+while :; do
+  case $1 in
+    --panel) panel=1 ;;
+    --picom) frame=-Picom ;;
+    --system) system=1 ;;
+    --menu-icons) menu_icons=true ;;
+    --no-menu-icons) menu_icons=false ;;
+    --login-icons) login=on ;;
+    --no-login-icons) login=off ;;
+    --icons) shift; style=$1; case $style in rounded|sharp) ;; *) echo "--icons takes rounded or sharp" >&2; exit 1;; esac ;;
+    --logos) shift; logos=$1; case $logos in color|mono) ;; *) echo "--logos takes color or mono" >&2; exit 1;; esac ;;
+    --schedule) shift; schedule=$1; [ "$schedule" = off ] || python3 "$(dirname "$0")/day_night.py" --check "$schedule" || { echo "--schedule takes off, HH:MM-HH:MM or sun; sun needs a time zone with a city" >&2; exit 1; } ;;
+    --switch) switch=1 ;;
+    *) break ;;
+  esac
+  shift
+done
+here=$(dirname "$0")
+icons=$HOME/.local/share/icons
+helper=$HOME/.local/share/m3-xfce-theme
+mkdir -p "$HOME/.themes" "$icons" "$helper"
+# The schedule may switch themes at the same moment.
+exec 9>"$helper/lock"
+flock 9
+if [ -n "$switch" ]; then
+  name=$(python3 "$here/day_night.py" --target)
+  [ -n "$name" ] || exit 0
+  case $(xfconf-query -c xfwm4 -p /general/theme) in *-Picom*) frame=-Picom ;; esac
+else
+  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] THEME [FOLDER]}
+fi
+from=${2:-}
+case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
+if [ -z "$style" ]; then case $(xfconf-query -c xsettings -p /Net/IconThemeName) in *-Icons-Sharp) style=sharp ;; esac; fi
+suffix=-Icons
+[ "$style" != sharp ] || suffix=-Icons-Sharp
+# Window frames are images, so screens with 2x window scaling need their own set.
+[ "$(xfconf-query -c xsettings -p /Gdk/WindowScalingFactor 2>/dev/null)" = 2 ] && frame=$frame-xhdpi || true
+
+install_theme() { # NAME FOLDER
+  new=${1:?} source=${2:?}
+  [ -f "$source/$new/index.theme" ] || { echo "no theme $new in $source" >&2; return 1; }
+  rm -rf "${HOME:?}/.themes/${new:?}" "${icons:?}/${new:?}${suffix:?}"
+  cp -r "$source/$new" "$HOME/.themes/"
+  if [ -n "$frame" ]; then
+    rm -rf "${HOME:?}/.themes/${new:?}${frame:?}"
+    cp -r "$source/$new$frame" "$HOME/.themes/"
+    chmod -R u+rwX "$HOME/.themes/$new$frame"
+  fi
+  cp -r "$source/$new$suffix" "$icons/"
+  chmod -R u+rwX "$HOME/.themes/$new" "$icons/$new$suffix"
+  # Names that the theme does not draw would come from Papirus in another style.
+  python3 "$here/fill-icons.py" "$icons/$new$suffix"
+}
+
+if [ -z "$switch" ]; then # up to the switch itself
+[ -z "$logos" ] || echo "$logos" > "$helper/logos"
+# A theme from a folder has no other half to switch to.
+if [ -n "$from" ]; then
+  case $schedule in ""|off) schedule=off ;; *) echo "--schedule works only for themes without FOLDER" >&2; exit 1 ;; esac
+fi
+auto=$HOME/.config/autostart/m3-day-night.desktop
+case $schedule in
+  "") ;;
+  off) rm -f "$helper/schedule" "$auto" ;;
+  *) echo "$schedule" > "$helper/schedule"
+    mkdir -p "$(dirname "$auto")"
+    printf '[Desktop Entry]\nType=Application\nName=M3 light and dark theme by time\nName[uk]=Світла й темна тема M3 за часом\nExec=python3 "%s/day_night.py"\nOnlyShowIn=XFCE;\n' "$helper" > "$auto" ;;
+esac
+names=$name
+made=
+if [ -n "$from" ]; then
+  install_theme "$name" "$from"
+else
+  command -v gjs >/dev/null || { echo "gjs is not installed: sudo apt install gjs" >&2; exit 1; }
+  made=1
+  from=$(mktemp -d)
+  trap 'rm -rf "${from:?}"' EXIT
+  other=
+  if [ -f "$helper/schedule" ]; then
+    light=$(echo "$name" | sed -E 's/^(M3-[^-]+-)(Dark|Light)/\1Light/')
+    dark=$(echo "$name" | sed -E 's/^(M3-[^-]+-)(Dark|Light)/\1Dark/')
+    case $(python3 "$here/day_night.py" --now) in light) name=$light ;; dark) name=$dark ;; esac
+    if [ "$name" = "$light" ]; then other=$dark; else other=$light; fi
+    names="$name $other"
+  fi
+  # Both halves at once: each takes several seconds.
+  if [ -n "$other" ]; then ( gjs -m "$here/generator.js" "$other" "$from" "${style:-rounded}" "${frame#-}"; install_theme "$other" "$from" ) & fi
+  gjs -m "$here/generator.js" "$name" "$from" "${style:-rounded}" "${frame#-}"
+  install_theme "$name" "$from"
+  [ -z "$other" ] || wait $!
+fi
+# Programs installed later get theirs at the next login.
+auto=$HOME/.config/autostart/m3-icons.desktop
+mkdir -p "$(dirname "$auto")"
+if [ -n "$login" ] || ! grep -q '^Hidden=true' "$auto" 2>/dev/null; then
+  printf '[Desktop Entry]\nType=Application\nName=M3 icons for new programs\nName[uk]=Значки M3 для нових програм\nExec=python3 "%s/fill-icons.py" --login\nOnlyShowIn=XFCE;\n' "$helper" > "$auto"
+  [ "$login" != off ] || echo Hidden=true >> "$auto"
+fi
+# Programs that run as root see only the system copy.
+iconset=$name$suffix
+if [ -z "$system" ] && [ -e "/usr/share/icons/$iconset" ] &&
+  ! { cmp -s "/usr/share/icons/$iconset/fill.json" "$icons/$iconset/fill.json" && cmp -s "/usr/share/icons/$iconset/logos" "$icons/$iconset/logos"; }; then
+  echo "/usr/share/icons/$iconset differs from the new icons: programs that run as root keep the old ones until you run apply.sh with --system" >&2
+fi
+
+fi
+iconset=$name$suffix
+# The scale may have changed since the frames were made.
+[ -d "$HOME/.themes/$name$frame" ] || frame=${frame%-xhdpi}
+
+# GTK rereads a theme only when its name changes.
+if [ "$(xfconf-query -c xsettings -p /Net/ThemeName)" = "$name" ]; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita
+  xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus
+  xfconf-query -c xfwm4 -p /general/theme -s Default
+  sleep 1
+fi
+xfconf-query -c xsettings -p /Net/ThemeName -s "$name"
+xfconf-query -c xsettings -p /Net/IconThemeName -s "$iconset"
+xfconf-query -c xfwm4 -p /general/theme -s "$name$frame"
+xfconf-query -c xfwm4 -p /general/title_alignment -s left
+[ -z "$menu_icons" ] || xfconf-query -c xsettings -p /Gtk/MenuImages -n -t bool -s "$menu_icons"
+
+# libadwaita programs ignore themes: they follow the system light or dark mode and the user's gtk.css.
+mode=default
+if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then mode=prefer-dark; fi
+gsettings set org.gnome.desktop.interface color-scheme "$mode" 2>/dev/null || true
+user4=$HOME/.config/gtk-4.0/gtk.css
+if [ ! -e "$user4" ] || head -1 "$user4" | grep -q '^/\* .*: згенеровано з #'; then
+  mkdir -p "$(dirname "$user4")"
+  cp "$HOME/.themes/$name/gtk-4.0/libadwaita.css" "$user4"
+  chmod u+rw "$user4"
+else
+  echo "kept your own $user4; libadwaita programs keep their colours" >&2
+fi
+
+# MX Updater reads fixed paths (see mx-updater-icons.sh), so keep copies there.
+mkdir -p "$HOME/.local/share/mx-updater-icons"
+cp "$icons/$iconset"/*/scalable/status/mx-updater-some.svg "$icons/$iconset"/*/scalable/status/mx-updater-none.svg "$HOME/.local/share/mx-updater-icons/"
+
+# Running tray programs keep the icon they once drew. MX Updater draws it again when its choice of icons is set,
+# so set the same one, as its settings window does; the clipboard manager does when the size changes, so change it for a moment.
+look=$(sed -n 's/^icon_look=\(icon_set_[0-9]*\)$/\1/p' "$HOME/.config/MX-Linux/mx-updater.conf" 2>/dev/null || true)
+tray=org.mxlinux.UpdaterSystemTrayIcon
+[ -z "$look" ] || gdbus call --session --timeout 3 --dest $tray --object-path /org/mxlinux/UpdaterSystemTrayIcon --method $tray.SetValue icon_look "$look" >/dev/null 2>&1 || true
+for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/plugins/\(plugin-[0-9]*\)$#\1#p'); do
+  [ "$(xfconf-query -c xfce4-panel -p "/plugins/$p")" = systray ] || continue
+  size=$(xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" 2>/dev/null) || continue
+  [ "$size" -gt 16 ] || continue
+  xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" -s $((size - 2))
+  sleep 1
+  xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" -s "$size"
+done
+
+[ -z "$switch" ] || exit 0
+
+if [ -n "$panel" ]; then
+  restart=
+  # MX Linux shrinks the volume and battery icons to 80 % here.
+  user3=$HOME/.config/gtk-3.0/xfce4-panel-tweaks.css
+  if grep -qE 'gtk-icon-transform: scale\(0?\.8\)' "$user3" 2>/dev/null; then
+    [ -e "$user3.before-m3" ] || cp "$user3" "$user3.before-m3"
+    sed -i -E 's/gtk-icon-transform: scale\(0?\.8\)/gtk-icon-transform: scale(1)/' "$user3"
+  fi
+  for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/panels/\(panel-[0-9]*\)/size$#\1#p'); do
+    xfconf-query -c xfce4-panel -p "/panels/$p/icon-size" -n -t uint -s 24
+  done
+  for p in $(xfconf-query -c xfce4-panel -l | sed -n 's#^/plugins/\(plugin-[0-9]*\)$#\1#p'); do
+    case $(xfconf-query -c xfce4-panel -p "/plugins/$p") in
+      systray) xfconf-query -c xfce4-panel -p "/plugins/$p/icon-size" -n -t int -s 24 ;;
+      whiskermenu) xfconf-query -c xfce4-panel -p "/plugins/$p/button-icon" -n -t string -s view-grid-symbolic ;;
+      docklike)
+        # On its own it makes the icons grow with the panel, and above 24 px they are tiles, unlike everything around them.
+        # Its marks for open windows have fixed colours, so they become transparent and the theme draws its own.
+        dock=$HOME/.config/xfce4/panel/docklike-${p#plugin-}.rc
+        [ -f "$dock" ] || continue
+        new=$(sed -E -e '/^(forceIconSize|iconSize|indicatorColor|inactiveColor|indicatorColorFromTheme)=/d' \
+          -e 's/^\[user\]$/&\nforceIconSize=true\niconSize=24\nindicatorColor=rgba(0,0,0,0)\ninactiveColor=rgba(0,0,0,0)\nindicatorColorFromTheme=false/' "$dock")
+        if [ "$new" != "$(cat "$dock")" ]; then
+          [ -e "$dock.before-m3" ] || cp "$dock" "$dock.before-m3"
+          printf '%s\n' "$new" > "$dock"
+          restart=1
+        fi ;;
+    esac
+  done
+  # The plugin reads its file only when it starts.
+  [ -z "$restart" ] || xfce4-panel -r || true
+fi
+# The settings window and the login entry work from a copy, so the project folder may go away.
+if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
+  for file in apply.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json day_night.py; do cp "$here/$file" "$helper/"; done
+  entry=$HOME/.local/share/applications/m3-theme-settings.desktop
+  # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
+  if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else
+  mkdir -p "$HOME/.local/share/applications"
+  printf '[Desktop Entry]\nType=Application\nName=M3 Theme\nName[uk]=Тема M3\nComment=Colours, icons and window corners of the M3 themes\nComment[uk]=Кольори, значки й кути вікон тем M3\nExec=python3 "%s/settings.py"\nIcon=preferences-desktop-theme\nStartupNotify=true\nStartupWMClass=m3-theme-settings\nOnlyShowIn=XFCE;\nCategories=XFCE;GTK;Settings;DesktopSettings;X-XFCE-SettingsDialog;X-XFCE-PersonalSettings;\n' "$helper" > "$entry"
+  fi
+fi
+# A new choice makes a new theme, so take the one it replaces away. Only those that this script made are in the list.
+if [ -f "$helper/made" ]; then
+  while read -r old; do
+    case $old in */*) continue ;; M3-*) ;; *) continue ;; esac
+    case " $names " in *" $old "*) continue ;; esac
+    for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${old:?}$part"; done
+    rm -rf "${icons:?}/${old:?}-Icons" "${icons:?}/${old:?}-Icons-Sharp"
+  done < "$helper/made"
+fi
+if [ -n "$made" ]; then printf '%s\n' $names > "$helper/made"; else rm -f "$helper/made"; fi
+# It ends by itself when there is no schedule or when another one is already running.
+if [ -f "$helper/schedule" ]; then setsid python3 "$helper/day_night.py" </dev/null >/dev/null 2>&1 9>&- & fi
+if [ -n "$system" ]; then
+  # One password for both halves of a schedule: programs that run as root take the name of the theme from the desktop.
+  # The copies that an earlier --system made are listed in "system"; those that are not needed now go away.
+  gone=
+  if [ -f "$helper/system" ]; then
+    while read -r old; do
+      case $old in */*) continue ;; M3-*) ;; *) continue ;; esac
+      case " $names " in *" $old "*) ;; *) gone="$gone $old" ;; esac
+    done < "$helper/system"
+  fi
+  ${M3_ROOT:-sudo} sh -c 'themes=${1:?} icons=${2:?} suffix=${3:?} gone=$4; shift 4
+    for old in $gone; do rm -rf "/usr/share/themes/${old:?}" "/usr/share/icons/${old:?}-Icons" "/usr/share/icons/${old:?}-Icons-Sharp"; done
+    for name; do
+      rm -rf "/usr/share/themes/${name:?}" "/usr/share/icons/${name:?}${suffix:?}"
+      cp -r --no-preserve=mode,ownership "$themes/$name" /usr/share/themes/
+      cp -r --no-preserve=mode,ownership "$icons/$name$suffix" /usr/share/icons/
+    done' sh "$HOME/.themes" "$icons" "$suffix" "$gone" $names
+  printf '%s\n' $names > "$helper/system"
+fi
+echo "applied $name"

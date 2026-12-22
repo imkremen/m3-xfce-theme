@@ -1,0 +1,24 @@
+#!/bin/sh
+# M3 themes for XFCE: opens the settings window, or does the same from the command line.
+share=/usr/share/m3-xfce-theme
+case ${1:-} in
+  "") exec python3 "$share/settings.py" ;;
+  picom) shift; exec sh "$share/picom.sh" "$@" ;;
+  updater-icons) exec sh "$share/mx-updater-icons.sh" ;;
+  -h|--help)
+    cat <<'HELP'
+Usage: m3-xfce-theme                    open the settings window
+       m3-xfce-theme [OPTIONS] THEME    make a theme for the current user and turn it on
+       m3-xfce-theme picom on|off       smooth window corners; then add --picom to the options
+       m3-xfce-theme updater-icons      outline icons for MX Updater, once (asks for the sudo password)
+
+THEME is M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], for example M3-Violet-Dark;
+COLOUR is a name from the wheel in the window or RRGGBB.
+
+Options: --panel, --picom, --system, --menu-icons, --no-menu-icons, --icons rounded|sharp, --logos mono|color,
+         --login-icons, --no-login-icons, --schedule off|sun|HH:MM-HH:MM
+They are explained in /usr/share/doc/m3-xfce-theme/README.md (in Ukrainian).
+HELP
+    ;;
+  *) exec sh "$share/apply.sh" "$@" ;;
+esac

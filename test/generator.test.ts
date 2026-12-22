@@ -1,0 +1,402 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { iconFiles } from '../src/icons.ts';
+import { bundle } from '../src/bundle.ts';
+import { generate, ownFolder, themeOf } from '../src/generate.ts';
+import '../src/node.ts';
+import { parseName, themeName, wheel } from '../src/wheel.ts';
+import { compare, readMockPalettes } from '../src/compare.ts';
+import { checkContrast, contrast, overlay } from '../src/contrast.ts';
+import { contrastNames, createPalette, tints, variantNames } from '../src/palette.ts';
+import { unfocusedSelection } from '../src/components.ts';
+import { densities, tokens } from '../src/tokens.ts';
+
+const variants = ['#6750A4', '#3A6A20', '#36618E'].flatMap((seed) =>
+  (['dark', 'light'] as const).map((mode) => ({ seed, mode, ...generate({ seed, mode }) })),
+);
+
+function pngInfo(data: string | Uint8Array): { width: number; height: number } {
+  assert.ok(data instanceof Uint8Array);
+  const buffer = Buffer.from(data);
+  assert.equal(buffer.toString('latin1', 1, 4), 'PNG');
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+test('contrast follows the WCAG formula', () => {
+  assert.equal(contrast('#000000', '#FFFFFF'), 21);
+  assert.equal(contrast('#777777', '#FFFFFF').toFixed(2), '4.48');
+  assert.equal(overlay('#000000', '#FFFFFF', 0.5), '#808080');
+});
+
+test('text stays at 4.5:1 for any hue, in every state', () => {
+  for (const seed of ['#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#000000', '#FFFFFF']) {
+    for (const mode of ['dark', 'light'] as const) {
+      for (const variant of variantNames) {
+        const palette = createPalette(seed, mode, variant);
+        for (const row of checkContrast(palette).rows) {
+          const label = `${seed} ${mode} ${variant} ${row.kind}`;
+          assert.ok(Math.min(row.rest, row.hover, row.pressed) >= 4.5, label);
+          if (row.state.pressed) assert.ok(row.state.pressed > row.state.hover, label);
+        }
+        // Window indicators are graphics, so WCAG asks for 3:1.
+        assert.ok(contrast(palette.p, palette.sc) >= 3, `${seed} ${mode} ${variant} active indicator`);
+        assert.ok(contrast(palette.ov, palette.con) >= 3, `${seed} ${mode} ${variant} running indicator`);
+      }
+    }
+  }
+});
+
+test('unreadable text stops the build', () => {
+  const palette = createPalette('#6750A4', 'light');
+  assert.throws(() => checkContrast({ ...palette, ov: palette.olv }), /Пункт меню/);
+});
+
+test('invalid input is rejected', () => {
+  assert.throws(() => createPalette('purple', 'dark'), /#RRGGBB/);
+  assert.throws(() => generate({ seed: '#6750A4', mode: 'dark', name: '../evil' }), /назва/);
+});
+
+test('vibrant changes the palette and the default name', () => {
+  const vibrant = generate({ seed: '#6750A4', mode: 'light', variant: 'vibrant' });
+  assert.equal(vibrant.theme.name, 'M3-Violet-Light-Vibrant');
+  assert.notEqual(vibrant.theme.palette.p, createPalette('#6750A4', 'light').p);
+});
+
+test('the mockup palettes are read and compared', () => {
+  assert.equal(Object.keys(readMockPalettes()).length, 3);
+  const blueDark = compare().find((x) => x.name === 'синій' && x.mode === 'dark')!;
+  assert.deepEqual(blueDark.differences.map((d) => d.role), ['bg']);
+});
+
+test('CSS has no missing values, colours or assets', () => {
+  for (const { files, seed, mode } of variants) {
+    for (const version of ['gtk-3.0', 'gtk-4.0']) {
+      const css = files[`${version}/gtk.css`] as string;
+      assert.doesNotMatch(css, /undefined|NaN|\[object|color-mix/, `${seed} ${mode}`);
+      assert.doesNotMatch(css, /min-(height|width): -/);
+      for (const [, url] of css.matchAll(/url\("([^"]+)"\)/g)) assert.ok(files[`${version}/${url}`], url);
+    }
+  }
+});
+
+test('xfwm4 gets every image at the right size', () => {
+  for (const { files } of variants) {
+    for (const state of ['active', 'inactive']) {
+      for (let i = 1; i <= 5; i++) assert.equal(pngInfo(files[`xfwm4/title-${i}-${state}.png`]!).height, 32);
+      for (const side of ['left', 'right']) {
+        assert.deepEqual(pngInfo(files[`xfwm4/top-${side}-${state}.png`]!), { width: 16, height: 32 });
+        assert.equal(pngInfo(files[`xfwm4/${side}-${state}.png`]!).width, 4);
+      }
+      for (const part of ['bottom', 'bottom-left', 'bottom-right']) {
+        assert.equal(pngInfo(files[`xfwm4/${part}-${state}.png`]!).height, 4);
+      }
+    }
+    for (const button of ['hide', 'maximize', 'maximize-toggled', 'close', 'shade', 'shade-toggled', 'stick', 'stick-toggled', 'menu']) {
+      for (const state of ['active', 'inactive', 'prelight', 'pressed']) {
+        assert.deepEqual(pngInfo(files[`xfwm4/${button}-${state}.png`]!), { width: 24, height: 24 });
+      }
+    }
+  }
+});
+
+test('the icon theme declares every folder and falls back to Papirus', () => {
+  for (const { icons, mode, theme } of variants) {
+    const index = icons['index.theme'] as string;
+    assert.match(index, mode === 'dark' ? /^Inherits=Papirus-Dark,Papirus,hicolor$/m : /^Inherits=Papirus-Light,Papirus,hicolor$/m);
+    const declared = index.match(/^Directories=(.+)$/m)![1]!.split(',').sort();
+    const used = new Set(Object.keys(icons).filter((f) => f.includes('/')).map((f) => f.slice(0, f.lastIndexOf('/'))));
+    assert.deepEqual([...used].sort(), declared);
+    for (const dir of declared) assert.ok(index.includes(`[${dir}]`), dir);
+    for (const [file, data] of Object.entries(icons)) {
+      if (file.endsWith('.svg')) assert.doesNotMatch(data as string, /undefined|NaN|d=""/, file);
+      if (file.endsWith('.png')) assert.equal(pngInfo(data).width, Number(file.split('/')[1]), file);
+    }
+    // Folders are graphics on the file list and on the window background: 3:1.
+    for (const under of [theme.palette.bg, theme.palette.low]) assert.ok(contrast(theme.palette.p, under) >= 3);
+  }
+});
+
+test('settings icons are outlines when small and tiles when large', () => {
+  for (const { icons, theme: { palette: c } } of variants) {
+    const names = (dir: string) => Object.keys(icons).filter((f) => f.startsWith(`${dir}/`)).map((f) => f.slice(dir.length)).sort();
+    assert.deepEqual(names('small/apps'), names('scalable/apps'));
+    for (const name of ['multimedia-volume-control', 'blueman', 'xfce4-clipman-plugin', 'org.xfce.settings.display', 'help-browser']) {
+      assert.ok((icons[`scalable/apps/${name}.svg`] as string).includes(`fill="${c.pc}"`), name);
+      // Another folder with the same name would win over the tile.
+      for (const dir of ['status', 'actions', 'places']) assert.ok(!(`scalable/${dir}/${name}.svg` in icons), name);
+    }
+  }
+});
+
+test('GTK CSS asks only for arrows the icon theme draws', () => {
+  for (const { files, icons } of variants) {
+    for (const [, name] of (files['gtk-3.0/gtk.css'] as string).matchAll(/-gtk-icontheme\("([^"]+)"\)/g)) {
+      if (!name!.endsWith('-rtl')) assert.ok(icons[`symbolic/16/${name}.symbolic.png`], name);
+    }
+  }
+});
+
+test('the picom frame has opaque square corners and the same files', () => {
+  for (const { files, frames } of variants) {
+    const picom = frames['-Picom']!;
+    assert.deepEqual(Object.keys(picom), Object.keys(files).filter((f) => f.startsWith('xfwm4/')));
+    for (const side of ['left', 'right']) {
+      const file = `xfwm4/top-${side}-active.png`;
+      assert.deepEqual(pngInfo(picom[file]!), pngInfo(files[file]!));
+      assert.notDeepEqual(picom[file], files[file]);
+    }
+  }
+});
+
+test('GTK 2 and libadwaita files carry the palette', () => {
+  for (const { files, theme } of variants) {
+    const rc = files['gtk-2.0/gtkrc'] as string;
+    assert.ok(rc.includes(`bg_color:${theme.palette.low}`));
+    assert.doesNotMatch(rc, /undefined|NaN/);
+    // MX Tools writes text in the selection colour, on the window and on cards.
+    for (const bg of [theme.palette.low, theme.palette.con]) assert.ok(contrast(theme.palette.p, bg) >= 4.5, theme.name);
+    for (const state of ['SELECTED', 'ACTIVE']) assert.ok(rc.includes(`base[${state}] = "${theme.palette.p}"`));
+    const defined = new Set([...rc.matchAll(/^style "(\w+)"/gm)].map((m) => m[1]));
+    for (const [, used] of rc.matchAll(/^(?:class|widget|widget_class) "[^"]+" style "(\w+)"/gm)) assert.ok(defined.has(used!), used);
+    // apply.sh recognises its own file by this first line.
+    assert.match(files['gtk-4.0/libadwaita.css'] as string, /^\/\* .*: згенеровано з #/);
+  }
+});
+
+test('success, warning and error can be told apart', () => {
+  for (const { theme: { palette: c }, mode } of variants) {
+    assert.equal(new Set([c.ok, c.wr, c.err]).size, 3);
+    assert.ok(contrast(c.wr, c.err) >= 1.2, `${c.wr} ${c.err} ${mode}`);
+  }
+  // Fixed hues: the same in every theme of one mode.
+  assert.equal(new Set(variants.filter((v) => v.mode === 'dark').map((v) => v.theme.palette.wr)).size, 1);
+});
+
+test('high contrast reaches 7:1 in every state and outlines controls', () => {
+  for (const seed of ['#6750A4', '#3A6A20', '#36618E', '#FFFF00', '#FF0000', '#0000FF', '#000000']) {
+    for (const mode of ['dark', 'light'] as const) {
+      for (const variant of variantNames) {
+        const palette = createPalette(seed, mode, variant, 'high');
+        for (const row of checkContrast(palette, 7).rows) {
+          assert.ok(Math.min(row.rest, row.hover, row.pressed) >= 7, `${seed} ${mode} ${variant} ${row.kind}`);
+        }
+        assert.ok(contrast(palette.on, unfocusedSelection(palette, 'high')) >= 7, 'selection in unfocused windows');
+        assert.ok(contrast(palette.on, palette.sc) >= 7, 'icons in the text colour on buttons and selected rows');
+        assert.ok(contrast(palette.p, palette.sc) >= 3, 'active window indicator');
+        for (const under of ['lowest', 'bg', 'low', 'con', 'high', 'hst'] as const) assert.ok(contrast(palette.out, palette[under]) >= 4.5, `${seed} ${mode} ${under}`);
+      }
+    }
+  }
+  const { theme, files } = generate({ seed: '#6750A4', mode: 'dark', contrast: 'high' });
+  assert.equal(theme.name, 'M3-Violet-Dark-Contrast');
+  for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /Високий контраст \*\//);
+});
+
+test('selection turns grey in unfocused windows, headings and motion are set', () => {
+  for (const { files, theme: { palette: c } } of variants) {
+    assert.notEqual(c.hst, c.sc);
+    assert.ok(contrast(c.on, c.hst) >= 4.5 && contrast(c.ov, c.hst) >= 4.5);
+    const [three, four] = ['gtk-3.0', 'gtk-4.0'].map((v) => files[`${v}/gtk.css`] as string) as [string, string];
+    for (const css of [three, four]) {
+      assert.ok(css.includes(`.sidebar .view:selected:backdrop { background-color: ${c.hst}; color: ${c.on}; }`));
+      for (const [, list] of css.matchAll(/transition: ([^;]+);/g)) assert.doesNotMatch(list!, /all|box-shadow|background-image/);
+      assert.match(css, /transition: background-color 83ms/);
+    }
+    // Programs write plain text on this one, at full opacity or, in Thunar, at half.
+    assert.ok(contrast(c.on, unfocusedSelection(c, 'standard')) >= 4.5);
+    // Thunar multiplies its icon by background-color, so that stays white.
+    assert.ok(three.includes(`.sidebar .view:selected:backdrop { background-color: #FFFFFF; background-image: linear-gradient(${c.hst}, ${c.hst}); }`));
+    for (const name of Object.keys(tokens.headings)) assert.match(four, new RegExp(`^\\.${name} \\{ font-size: \\d+%`, 'm'));
+  }
+  // Menu padding is 6 px, so that the corners of the menu and of its items run parallel.
+  assert.equal(tokens.menuItemRadius, tokens.menuRadius - 6);
+});
+
+test('HiDPI frames are the same images at twice the size', () => {
+  const { files, frames } = variants[0]!;
+  for (const [suffix, one] of [['-xhdpi', files], ['-Picom-xhdpi', frames['-Picom']!]] as const) {
+    const two = frames[suffix]!;
+    for (const [file, data] of Object.entries(two)) {
+      if (!file.endsWith('.png')) continue;
+      const small = pngInfo(one[file]!);
+      assert.deepEqual(pngInfo(data), { width: small.width * 2, height: small.height * 2 }, file);
+    }
+    assert.match(two['xfwm4/themerc'] as string, /button_offset=8/);
+  }
+});
+
+test('every toolkit takes colours, states and sizes from one place', () => {
+  const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  for (const file of ['css', 'gtk2', 'gtk3', 'gtk4', 'images']) {
+    const source = read(`src/${file}.ts`);
+    assert.ok(!/\boverlay\(/.test(source), `${file}.ts mixes its own colours`);
+    assert.ok(!/\bt\.(hover|pressed)\b/.test(source), `${file}.ts skips the contrast check of states`);
+    const roles = [...source.matchAll(/palette\.(\w+)/g)].map((m) => m[1]).filter((role) => role !== 't');
+    assert.deepEqual(roles, [], `${file}.ts takes palette roles past components.ts`);
+  }
+  assert.match(read('tools/picom.conf'), new RegExp(`corner-radius = ${tokens.windowRadius};`));
+});
+
+test('empty checkboxes of GTK 2 and Qt programs stay visible', () => {
+  for (const { mode, files, seed } of variants) {
+    const rc = String(files['gtk-2.0/gtkrc']);
+    const [style] = /style "check" \{[\s\S]*?\n\}/.exec(rc)!;
+    const box = /bg\[NORMAL\] = "(#\w+)"/.exec(style)![1]!;
+    // In the light theme murrine darkens this colour for the outline.
+    if (mode === 'dark') assert.ok(contrast(createPalette(seed, mode, 'tonal').low, box) >= tokens.outlineContrast);
+    else assert.match(style, /contrast = 1\.0/);
+  }
+});
+
+test('large icons have one tile colour, apart from folders, errors and warnings', () => {
+  for (const { icons } of variants) {
+    const tiles = new Map<string, string[]>();
+    for (const [path, data] of Object.entries(icons)) {
+      const color = /^scalable\/(apps|places)\//.test(path) && /<rect [^>]*rx="11" fill="(#\w+)"/.exec(String(data))?.[1];
+      if (color) tiles.set(color, [...(tiles.get(color) ?? []), path]);
+    }
+    const [main, ...others] = [...tiles.values()].sort((a, b) => b.length - a.length);
+    assert.ok(main!.some((p) => p.endsWith('/printer.svg')) && main!.some((p) => p.endsWith('/input-mouse.svg')));
+    for (const path of others.flat()) assert.match(path, /dialog-(error|warning)/, path);
+  }
+});
+
+test('no name of the icon set leaves its neighbours to Papirus', () => {
+  // Names that programs show side by side: the tabs of one window, the buttons of one dialog.
+  const groups = [
+    'drive-removable-media media-optical camera-photo printer input-keyboard input-mouse input-tablet multimedia-player',
+    'dialog-error dialog-warning dialog-information dialog-question dialog-password',
+    'org.xfce.webbrowser org.xfce.mailreader org.xfce.filemanager org.xfce.terminalemulator',
+    'gtk-ok gtk-cancel gtk-apply gtk-close gtk-help gtk-save gtk-open gtk-delete gtk-add gtk-remove',
+  ];
+  const names = new Set(Object.keys(variants[0]!.icons).map((p) => p.split('/').pop()!.replace(/\.svg$/, '')));
+  for (const name of groups.join(' ').split(' ')) assert.ok(names.has(name), name);
+});
+
+test('sharp icons have the same names and no rounded corners', () => {
+  const { theme, icons } = variants[0]!;
+  const sharp = iconFiles(theme, 'sharp');
+  assert.deepEqual(Object.keys(sharp), Object.keys(icons));
+  for (const [path, data] of Object.entries(sharp)) {
+    if (path.endsWith('.svg')) assert.doesNotMatch(String(data), /round|rx=|NaN/, path);
+  }
+  // A folder keeps its size when its corners become square.
+  assert.match(String(sharp['small/places/folder.svg']), /d="M3 6v-2h2h4l2 3h8h2v2v9v2h-2H5h-2v-2Z"/);
+});
+
+test('outlines of programs take their look from the theme', () => {
+  const { drawings, names } = JSON.parse(readFileSync(new URL('../tools/arcticons.json', import.meta.url), 'utf8')) as { drawings: Record<string, string>; names: Record<string, string> };
+  for (const [name, drawing] of Object.entries(drawings)) assert.doesNotMatch(drawing, /#[0-9a-f]{3}|stroke|style|class|href/i, name);
+  for (const [name, of] of Object.entries(names)) assert.ok(of in drawings, name);
+  for (const { theme, icons } of variants) {
+    const { line, outlines } = JSON.parse(String(icons['fill.json'])) as { line: string; outlines: Record<string, string> };
+    for (const [name, drawing] of Object.entries(outlines)) {
+      assert.ok(drawing.includes(`stroke="${theme.palette.on}"`), name);
+      assert.ok(!(name in drawings) && !(name in names), `${name} is drawn twice`);
+    }
+    assert.ok(line.includes(`stroke="${theme.palette.on}"`) && line.includes('%s'));
+    // Large logos in one colour look like our own tiles.
+    const { mono } = JSON.parse(String(icons['fill.json'])) as { mono: { line: string; logo: string; outlines: Record<string, string> } };
+    const [, ground, mark] = /<rect[^>]* fill="(#\w+)".* stroke="(#\w+)"/s.exec(String(icons['scalable/apps/system-software-install.svg']))!;
+    assert.deepEqual(Object.keys(mono.outlines), Object.keys(outlines));
+    for (const drawing of [mono.line, ...Object.values(mono.outlines)]) assert.ok(drawing.includes(`fill="${ground}"`) && drawing.includes(`stroke="${mark}"`));
+    assert.ok(mono.logo.includes(`fill="${ground}"`) && mono.logo.includes('%s') && mono.line.includes('%s'));
+  }
+});
+
+test('spinners turn while something runs and are hidden otherwise', () => {
+  const { files } = generate({ seed: '#6750A4', mode: 'dark' });
+  for (const css of [files['gtk-3.0/gtk.css'], files['gtk-4.0/gtk.css']].map(String)) {
+    assert.match(css, /^spinner \{ opacity: 0;/m);
+    // Without a rule of this kind GTK 3 misses that a spinner was switched on.
+    assert.match(css, /^\.m3-none :hover \{/m);
+    assert.match(css, /^spinner:checked \{ opacity: 1; animation: m3-spin/m);
+  }
+});
+
+test('every colour of the wheel is readable in every style and tint, and its name leads back to it', () => {
+  assert.equal(new Set(wheel.map((colour) => colour.name)).size, 24);
+  for (const { seed } of wheel) for (const mode of ['dark', 'light'] as const) for (const variant of variantNames) for (const contrast of contrastNames) for (const tint of tints) {
+    const choice = { seed, mode, variant, contrast, tint };
+    for (const density of densities) assert.deepEqual(parseName(themeName({ ...choice, density })), { ...choice, density });
+    themeOf(choice); // throws when a pair of colours is hard to read
+  }
+  for (const wrong of ['M3-Violet', 'M3-Nothing-Dark', 'M3-Violet-Dark-Tint7', '../x']) assert.throws(() => parseName(wrong));
+});
+
+test('the comfortable density has controls of 32 px in every toolkit, but leaves the panel as it is', () => {
+  const [compact, comfortable] = densities.map((density) => generate({ seed: '#6750A4', mode: 'dark', density }).files);
+  const css = (files: typeof compact, version: 3 | 4): string => String(files![`gtk-${version}.0/gtk.css`]);
+  for (const version of [3, 4] as const) {
+    assert.match(css(comfortable, version), /^button\.image-button \{ min-width: 32px; min-height: 32px;/m);
+    assert.match(css(comfortable, version), /^check, radio \{ min-width: 20px; min-height: 20px;/m);
+  }
+  const panel = (text: string): string[] => text.match(/^\.xfce4-panel button.*$/gm)!;
+  assert.deepEqual(panel(css(comfortable, 3)), panel(css(compact, 3)));
+  assert.match(String(comfortable!['gtk-2.0/gtkrc']), /indicator-size = 20/);
+  // Bytes 16 to 23 of a PNG are its width and height.
+  const height = (files: typeof compact, file: string): number => new DataView((files![file] as Uint8Array).slice().buffer).getUint32(20);
+  assert.deepEqual([compact, comfortable].map((files) => [height(files, 'xfwm4/close-active.png'), height(files, 'xfwm4/title-1-active.png')]), [[24, 32], [32, 40]]);
+});
+
+test('a stronger tint gives backgrounds more colour', () => {
+  const spread = (hex: string): number => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
+  for (const { seed } of wheel) for (const mode of ['dark', 'light'] as const) {
+    const all = tints.map((tint) => spread(createPalette(seed, mode, 'tonal', 'standard', tint).con));
+    assert.ok(all[0]! <= 1 && all.every((n, i) => i === 0 || n > all[i - 1]!), `${seed} ${mode}: ${all}`);
+  }
+});
+
+test('the files for the user\'s computer are up to date: npm run bundle', async () => {
+  for (const [file, text] of Object.entries(await bundle())) assert.ok(readFileSync(new URL(`../tools/${file}`, import.meta.url), 'utf8') === text, file);
+});
+
+test('icons of two builds never share a folder, so GTK cannot mix them', () => {
+  const folders = [variants[0]!.icons, { ...variants[0]!.icons, 'small/apps/new.svg': '<svg/>' }].map((icons) => {
+    const files = ownFolder(icons);
+    const listed = /^Directories=(.*)$/m.exec(String(files['index.theme']))![1]!.split(',');
+    const sections = [...String(files['index.theme']).matchAll(/^\[(v.*)\]$/gm)].map((m) => m[1]);
+    assert.deepEqual(sections, listed);
+    const used = new Set(Object.keys(files).filter((path) => path.includes('/')).map((path) => path.slice(0, path.lastIndexOf('/'))));
+    assert.deepEqual([...used].sort(), [...listed].sort());
+    return used;
+  });
+  assert.ok([...folders[0]!].every((folder) => !folders[1]!.has(folder)));
+});
+
+test('the button that opens the log out window shows power, the one inside it a door', () => {
+  for (const { icons } of variants) {
+    assert.equal(icons['small/apps/xfsm-logout.svg'], icons['scalable/status/system-shutdown.svg'] ?? icons['scalable/actions/system-shutdown.svg']);
+    assert.equal(icons['scalable/apps/xfsm-logout.svg'], icons['scalable/actions/system-log-out.svg']);
+  }
+});
+
+test('only messages have a ground of their own: settings dialogs embed parts in the window colour', () => {
+  for (const { files, theme } of variants) {
+    for (const file of ['gtk-3.0/gtk.css', 'gtk-4.0/gtk.css']) {
+      const rules = [...String(files[file]).matchAll(/([^{}]+)\{([^}]*)\}/g)].filter(([, , body]) => body!.includes(`background-color: ${theme.palette.high};`));
+      const dialogs = rules.flatMap(([, selector]) => selector!.replace(/\/\*.*?\*\//gs, '').split(',').map((one) => one.trim())).filter((one) => /dialog/.test(one));
+      // xfwm4 draws the frame of GTK 3 messages in the window colour, so another ground would look like a second frame.
+      if (file.includes('gtk-3.0')) assert.deepEqual(dialogs.filter((one) => one !== '.dialog-action-area'), []);
+      else assert.ok(dialogs.length > 0 && dialogs.every((one) => one.includes('messagedialog')), `${file}: ${dialogs}`);
+    }
+  }
+});
+
+test('the scripts never remove a folder whose name could be empty', () => {
+  for (const line of readFileSync(new URL('../tools/apply.sh', import.meta.url), 'utf8').split('\n').filter((one) => /\brm -rf\b/.test(one))) {
+    for (const [path] of line.slice(line.indexOf('rm -rf')).matchAll(/"[^"]*"/g)) {
+      const named = path.replace(/\$\{\w+:\?\}/g, '').replace('$part', '');
+      assert.ok(!named.includes('$'), `${path} in ${line.trim()}`);
+    }
+  }
+});
+
+test('the package holds every file that apply.sh copies', () => {
+  const read = (path: string): string => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  const copied = /for file in ([^;]+); do cp/.exec(read('tools/apply.sh'))![1]!.split(' ');
+  const builder = read('packaging/build_deb.py');
+  for (const file of copied) assert.ok(builder.includes(`'${file}'`), file);
+  assert.ok(read('packaging/changelog').startsWith(`m3-xfce-theme (${JSON.parse(read('package.json')).version})`));
+});

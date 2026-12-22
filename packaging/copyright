@@ -1,0 +1,39 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: m3-xfce-theme
+
+Files: *
+Copyright: 2026 Volodymyr Hrebnov
+License: GPL-3.0-or-later
+
+Files: usr/share/m3-xfce-theme/arcticons.json
+Copyright: Arcticons project and contributors, https://github.com/Arcticons-Team
+License: CC-BY-SA-4.0
+Comment: Outlines of program logos from Arcticons and Arcticons-Linux, converted to
+ one file. The theme changes their colour, line width and line ends. The logos
+ themselves are trademarks of their owners.
+
+Files: usr/share/m3-xfce-theme/generator.js
+Copyright: 2026 Volodymyr Hrebnov
+ 2021-2025 Google LLC
+License: GPL-3.0-or-later and Apache-2.0
+Comment: Built from the sources of this project and @material/material-color-utilities,
+ which is under Apache-2.0 and keeps its notices in the file.
+
+License: GPL-3.0-or-later
+ This program is free software: you can redistribute it and/or modify it under
+ the terms of the GNU General Public License as published by the Free Software
+ Foundation, either version 3 of the License, or (at your option) any later
+ version.
+ .
+ This program is distributed in the hope that it will be useful, but WITHOUT ANY
+ WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ PARTICULAR PURPOSE. See the GNU General Public License for more details.
+ .
+ On Debian systems the full text is in /usr/share/common-licenses/GPL-3.
+
+License: Apache-2.0
+ On Debian systems the full text is in /usr/share/common-licenses/Apache-2.0.
+
+License: CC-BY-SA-4.0
+ The full text is in /usr/share/doc/m3-xfce-theme/CC-BY-SA-4.0.txt and at
+ https://creativecommons.org/licenses/by-sa/4.0/legalcode
