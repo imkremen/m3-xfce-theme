@@ -617,4 +617,6 @@ if __name__ == '__main__':
         pass
     UKRAINIAN = (locale.getlocale(locale.LC_MESSAGES)[0] or '').startswith('uk')
     GLib.set_prgname('m3-theme-settings')
+    # GTK took the name of the file when it was imported; the panel finds the menu entry by this class.
+    Gdk.set_program_class('m3-theme-settings')
     Settings(application_id='local.m3.ThemeSettings').run()
