@@ -21,6 +21,8 @@ from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango, PangoCairo  # n
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGIN = os.path.expanduser('~/.config/autostart/m3-icons.desktop')
+# apply.sh keeps the choices here; the program itself may be in /usr/share.
+CHOICES = os.path.expanduser('~/.local/share/m3-xfce-theme')
 MODES = {'dark': 'Dark', 'light': 'Light', 'sun': 'By the sun', 'hours': 'By the clock'}
 VARIANTS = {'tonal': 'Calm', 'vibrant': 'Vibrant'}
 DENSITIES = {'compact': 'Normal', 'comfortable': 'Large, for touch'}
@@ -483,7 +485,7 @@ class Window(Gtk.ApplicationWindow):
 
         grid = self.section(page, tr('Icons'))
         self.corners = Choice(grid, 0, tr('Corners'), {'rounded': 'Rounded', 'sharp': 'Sharp'}, 'sharp' if icons.endswith('-Sharp') else 'rounded', self.show_choice)
-        self.logos = Choice(grid, 1, tr('Large logos'), {'mono': 'One colour', 'color': 'Full colour'}, 'color' if read(f'{HERE}/logos').strip() == 'color' else 'mono', self.show_choice)
+        self.logos = Choice(grid, 1, tr('Large logos'), {'mono': 'One colour', 'color': 'Full colour'}, 'color' if read(f'{CHOICES}/logos').strip() == 'color' else 'mono', self.show_choice)
         self.menus = self.tick(grid, 2, tr('Icons in menus'), setting('xsettings', '/Gtk/MenuImages') != 'false')
         self.login = self.tick(grid, 3, tr('Give new programs the common look at login'), os.path.exists(LOGIN) and 'Hidden=true' not in read(LOGIN))
 

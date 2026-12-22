@@ -12,6 +12,8 @@ import tarfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARE = 'usr/share/m3-xfce-theme'
 DOC = 'usr/share/doc/m3-xfce-theme'
+# Renews the copy in the home folder after an upgrade.
+AUTOSTART = 'etc/xdg/autostart/m3-xfce-theme-update.desktop'
 SCRIPTS = ['apply.sh', 'restore.sh', 'tray.sh', 'qt.sh', 'picom.sh', 'mx-updater-icons.sh', 'fill-icons.py', 'day_night.py', 'settings.py']
 DATA = ['picom.conf', 'arcticons.json', 'generator.js', 'wheel.json', 'translations.json']
 
@@ -43,21 +45,31 @@ def archive(files, time):
     return gzip.compress(raw.getvalue(), 9, mtime=0)
 
 
+def entry(name):
+    """A desktop entry with its texts in every language."""
+    text = read(f'packaging/{name}').decode()
+    table = json.loads(read('tools/translations.json'))
+    for line in re.findall(r'^(?:Name|Comment)=.+$', text, re.M):
+        key, words = line.split('=', 1)
+        text = text.replace(line, '\n'.join([line, *(f'{key}[{code}]={translated[words]}' for code, translated in table.items())]))
+    return text.encode()
+
+
 def main():
     version = json.loads(read('package.json'))['version']
     changelog = read('packaging/changelog')
     newest = re.match(rb'm3-xfce-theme \((.+?)\)', changelog).group(1).decode()
     if newest != version:
         raise SystemExit(f'package.json has version {version}, packaging/changelog {newest}')
+    # apply.sh compares it with the copy in the home folder.
+    if f'\nversion={version}\n'.encode() not in read('tools/apply.sh'):
+        raise SystemExit(f'package.json has version {version}, tools/apply.sh another one')
     time = int(email.utils.parsedate_to_datetime(re.search(rb'^ -- .*>  (.+)$', changelog, re.M).group(1).decode()).timestamp())
     files = {f'{SHARE}/{name}': (read(f'tools/{name}'), 0o755) for name in SCRIPTS}
     files.update({f'{SHARE}/{name}': (read(f'tools/{name}'), 0o644) for name in DATA})
     files['usr/bin/m3-xfce-theme'] = read('packaging/m3-xfce-theme'), 0o755
-    entry = read('packaging/m3-theme-settings.desktop').decode()
-    for line in re.findall(r'^(?:Name|Comment)=.+$', entry, re.M):
-        key, text = line.split('=', 1)
-        entry = entry.replace(line, '\n'.join([line, *(f'{key}[{code}]={words[text]}' for code, words in json.loads(read('tools/translations.json')).items())]))
-    files['usr/share/applications/m3-theme-settings.desktop'] = entry.encode(), 0o644
+    files['usr/share/applications/m3-theme-settings.desktop'] = entry('m3-theme-settings.desktop'), 0o644
+    files[AUTOSTART] = entry('m3-xfce-theme-update.desktop'), 0o644
     files[f'{DOC}/copyright'] = read('packaging/copyright'), 0o644
     files[f'{DOC}/changelog.gz'] = gzip.compress(changelog, 9, mtime=0), 0o644
     files[f'{DOC}/README.md'] = read('README.md'), 0o644
@@ -67,7 +79,7 @@ def main():
     control = read('packaging/control').decode().replace('@VERSION@', version).replace('@SIZE@', str(size)).encode()
     sums = ''.join(f'{hashlib.md5(files[path][0]).hexdigest()}  {path}\n' for path in sorted(files)).encode()
     members = [('debian-binary', b'2.0\n'),
-               ('control.tar.gz', archive({'control': (control, 0o644), 'md5sums': (sums, 0o644)}, time)),
+               ('control.tar.gz', archive({'control': (control, 0o644), 'md5sums': (sums, 0o644), 'conffiles': (f'/{AUTOSTART}\n'.encode(), 0o644)}, time)),
                ('data.tar.gz', archive(files, time))]
     os.makedirs(os.path.join(ROOT, 'dist'), exist_ok=True)
     target = os.path.join(ROOT, 'dist', f'm3-xfce-theme_{version}_all.deb')

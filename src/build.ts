@@ -25,9 +25,9 @@ function main() {
   const tint = tints.find((t) => String(t) === values.tint);
   const density = densities.find((v) => v === values.density);
   const targets = targetNames.filter((name) => values.target.split(',').includes(name));
-  if (targets.length !== new Set(values.target.split(',')).size) throw new Error(`--target: через кому з ${targetNames.join(', ')}`);
+  if (targets.length !== new Set(values.target.split(',')).size) throw new Error(`--target takes a comma-separated list of ${targetNames.join(', ')}`);
   if (!values.seed || !density || tint === undefined || !variant || !contrast || (values.mode !== 'light' && values.mode !== 'dark')) {
-    throw new Error('Використання: npm run build -- --seed "#6750A4" --mode light|dark [--variant tonal|vibrant] [--contrast standard|high] [--tint 0|1|2|3] [--density compact|comfortable] [--target gtk,xfwm4,kvantum,icons] [--name Назва]');
+    throw new Error('usage: npm run build -- --seed "#6750A4" --mode light|dark [--variant tonal|vibrant] [--contrast standard|high] [--tint 0|1|2|3] [--density compact|comfortable] [--target gtk,xfwm4,kvantum,icons] [--name NAME]');
   }
   const { theme, report } = themeOf({ seed: values.seed, mode: values.mode, variant, contrast, tint, density, name: values.name });
   const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
@@ -38,14 +38,14 @@ function main() {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, data);
     }
-    console.log(`dist/${folder}: файлів ${Object.keys(content).length}`);
+    console.log(`dist/${folder}: files ${Object.keys(content).length}`);
   }
-  console.log('Найнижчий контраст тексту (спокій / наведення / натискання):');
+  console.log('Lowest text contrast (rest / hover / pressed):');
   for (const row of report.rows) {
     console.log(`  ${row.title.padEnd(28)} ${[row.rest, row.hover, row.pressed].map((n) => n.toFixed(2)).join(' / ')}`);
   }
   for (const line of report.reduced) console.log(`  ! ${line}`);
-  console.log('  Вимкнені елементи (38%) не перевіряються: WCAG їх не обмежує.');
+  console.log('  Disabled elements (38%) are not checked: WCAG sets no limit for them.');
 }
 
 if (import.meta.main) {

@@ -45,13 +45,13 @@ main() {
 
   # If another theme is on already, that was a choice of the user.
   current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
-  if [ -f "$HOME/.themes/$current/gtk-4.0/libadwaita.css" ]; then
+  if ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css"; then
     printf '%s\t%s\t%s\t\n' xsettings /Net/ThemeName string xsettings /Net/IconThemeName string xsettings /Gtk/MenuImages bool \
       xfwm4 /general/theme string xfwm4 /general/title_alignment string gsettings 'org.gnome.desktop.interface color-scheme' string > "$defaults"
     if [ -s "$helper/before" ]; then put_back "$helper/before"; else put_back "$defaults"; fi
   fi
   user4=$HOME/.config/gtk-4.0/gtk.css
-  if head -1 "$user4" 2>/dev/null | grep -q '^/\* .*: згенеровано з #'; then rm -f "$user4"; fi
+  if ours "$user4"; then rm -f "$user4"; fi
 
   panel=
   if [ -s "$helper/before-panel" ]; then put_back "$helper/before-panel"; panel=1; fi
@@ -95,6 +95,8 @@ main() {
   rm -rf "${helper:?}"
   echo "the earlier look is back; a tray icon that still looks different changes at the next login"
 }
+# The same line as in apply.sh: the first one of a file of ours, in Ukrainian until 0.2.1.
+ours() { head -1 "$1" 2>/dev/null | grep -qE '^/\* .*: (generated from|згенеровано з) #'; }
 here=$(cd "$(dirname "$0")" && pwd -P)
 main
 exit

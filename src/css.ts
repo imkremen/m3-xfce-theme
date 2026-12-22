@@ -3,7 +3,8 @@ import { box, fade, height, look, paint } from './emit.ts';
 import { sizes } from './tokens.ts';
 
 export function header(theme: Theme): string {
-  return `/* ${theme.name}: згенеровано з ${theme.seed}, режим ${theme.mode}, палітра ${theme.variant}${theme.contrast === 'high' ? ', високий контраст' : ''}. Не редагувати вручну. */\n`;
+  // apply.sh and restore.sh know our files by "NAME: generated from #" in this line.
+  return `/* ${theme.name}: generated from ${theme.seed}, ${theme.mode}, ${theme.variant}${theme.contrast === 'high' ? ', high contrast' : ''}. Changes made here are lost when the theme is made again. */\n`;
 }
 
 /** Named colours that applications look up. */

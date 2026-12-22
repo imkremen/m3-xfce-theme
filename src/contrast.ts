@@ -41,19 +41,19 @@ interface Kind {
 
 /** Every text and surface combination the theme uses. */
 export const kinds = {
-  primary: { title: 'Основна кнопка', text: ['op'], surfaces: ['p'], interactive: true },
-  tonal: { title: 'Тональна кнопка, вибране', text: ['osc'], surfaces: ['sc'], interactive: true },
-  danger: { title: 'Небезпечна кнопка', text: ['bg'], surfaces: ['err'], interactive: true },
-  accent: { title: 'Текстова й контурна кнопка', text: ['p'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: true },
-  item: { title: 'Пункт меню, списку, панелі', text: ['on', 'ov'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: true },
-  field: { title: 'Поле', text: ['on', 'ov'], surfaces: ['hst'], interactive: true },
-  inactiveTitle: { title: 'Неактивний заголовок', text: ['ov'], surfaces: ['bg'], interactive: true },
-  dangerText: { title: 'Текст помилки', text: ['err'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: false },
-  tooltip: { title: 'Підказка', text: ['bg'], surfaces: ['on'], interactive: false },
-  selection: { title: 'Виділений текст', text: ['opc'], surfaces: ['pc'], interactive: false },
-  warning: { title: 'Смуга попередження', text: ['owrc'], surfaces: ['wrc'], interactive: false },
-  statusText: { title: 'Текст успіху й попередження', text: ['ok', 'wr'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: false },
-  statusFill: { title: 'Текст на успіху й попередженні', text: ['bg'], surfaces: ['ok', 'wr'], interactive: false },
+  primary: { title: 'Main button', text: ['op'], surfaces: ['p'], interactive: true },
+  tonal: { title: 'Tonal button, selection', text: ['osc'], surfaces: ['sc'], interactive: true },
+  danger: { title: 'Dangerous button', text: ['bg'], surfaces: ['err'], interactive: true },
+  accent: { title: 'Text and outlined button', text: ['p'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: true },
+  item: { title: 'Item of a menu, list or panel', text: ['on', 'ov'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: true },
+  field: { title: 'Field', text: ['on', 'ov'], surfaces: ['hst'], interactive: true },
+  inactiveTitle: { title: 'Inactive title bar', text: ['ov'], surfaces: ['bg'], interactive: true },
+  dangerText: { title: 'Error text', text: ['err'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: false },
+  tooltip: { title: 'Tooltip', text: ['bg'], surfaces: ['on'], interactive: false },
+  selection: { title: 'Selected text', text: ['opc'], surfaces: ['pc'], interactive: false },
+  warning: { title: 'Warning bar', text: ['owrc'], surfaces: ['wrc'], interactive: false },
+  statusText: { title: 'Success and warning text', text: ['ok', 'wr'], surfaces: ['lowest', 'bg', 'low', 'con', 'high'], interactive: false },
+  statusFill: { title: 'Text on success and warning', text: ['bg'], surfaces: ['ok', 'wr'], interactive: false },
 } satisfies Record<string, Kind>;
 export type KindName = keyof typeof kinds;
 
@@ -103,18 +103,18 @@ export function checkContrast(palette: Palette, minimum: number = tokens.textCon
       const percent = (value: number) => `${Math.round(value * 100)}%`;
       if (state.pressed < tokens.pressed) {
         reduced.push(
-          `${kind.title}, натискання: ${percent(tokens.pressed)} дає ${worst(tokens.pressed).toFixed(2)}:1, узято ${percent(state.pressed)}`,
+          `${kind.title}, pressed: ${percent(tokens.pressed)} gives ${worst(tokens.pressed).toFixed(2)}:1, used ${percent(state.pressed)}`,
         );
       }
       if (state.hover < tokens.hover) {
-        reduced.push(`${kind.title}, наведення: ${percent(state.hover)} замість ${percent(tokens.hover)}, щоб відрізнялося від натискання`);
+        reduced.push(`${kind.title}, hover: ${percent(state.hover)} instead of ${percent(tokens.hover)}, to differ from pressed`);
       }
     }
     states[name] = state;
     rows.push({ kind: name, title: kind.title, rest, hover: worst(state.hover), pressed: worst(state.pressed), state });
   }
   if (failures.length) {
-    throw new Error(`Контраст тексту нижчий за ${minimum}:1\n  ${failures.join('\n  ')}`);
+    throw new Error(`text contrast is below ${minimum}:1\n  ${failures.join('\n  ')}`);
   }
   return { states, rows, reduced };
 }

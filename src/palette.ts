@@ -60,7 +60,7 @@ const statusTones: Record<Contrast, Record<Mode, [number, number, number, number
 
 export function normalizeSeed(seed: string): string {
   const match = /^#?([0-9a-f]{6})$/i.exec(seed.trim());
-  if (!match) throw new Error(`Некоректний колір «${seed}»: потрібен формат #RRGGBB`);
+  if (!match) throw new Error(`bad colour "${seed}": use #RRGGBB`);
   return `#${match[1]!.toUpperCase()}`;
 }
 

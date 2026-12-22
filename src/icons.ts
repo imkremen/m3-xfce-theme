@@ -432,7 +432,7 @@ export function iconFiles(theme: Theme, style: IconStyle = 'rounded'): Files {
   const looks = iconLooks(theme);
   const files: Files = {};
   const claim = (path: string, data: string | Uint8Array): void => {
-    if (path in files) throw new Error(`Значок ${path} описано двічі`);
+    if (path in files) throw new Error(`icon ${path} is described twice`);
     files[path] = typeof data === 'string' ? styled(data) : data;
   };
   // GTK recolours only the fill of symbolic SVG files, which breaks outlines.
@@ -476,7 +476,7 @@ export function iconFiles(theme: Theme, style: IconStyle = 'rounded'): Files {
     }
     if (!drawing.startsWith('@')) return { path: drawing };
     const glyph = known.get(drawing.slice(1));
-    if (!glyph) throw new Error(`Немає малюнка ${drawing}`);
+    if (!glyph) throw new Error(`no drawing ${drawing}`);
     return glyph;
   };
   // Later rows may repeat drawings of any other list, so names are collected before drawing.

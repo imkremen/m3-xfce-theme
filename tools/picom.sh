@@ -15,9 +15,9 @@ compositor() { # xfwm4|picom
       xfconf-query -c xfwm4 -p $previews > "$helper/previews" 2>/dev/null || echo true > "$helper/previews"
     fi
     xfconf-query -c xfwm4 -p $previews -n -t bool -s false
-    xfconf-query -c xfwm4 -p /general/use_compositing -s false
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s false
   else
-    xfconf-query -c xfwm4 -p /general/use_compositing -s true
+    xfconf-query -c xfwm4 -p /general/use_compositing -n -t bool -s true
     [ ! -f "$helper/previews" ] || xfconf-query -c xfwm4 -p $previews -n -t bool -s "$(cat "$helper/previews")"
     rm -f "$helper/previews"
   fi

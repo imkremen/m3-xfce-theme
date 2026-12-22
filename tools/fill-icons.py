@@ -10,6 +10,7 @@ The file SETTINGS/logos says whether large logos keep their colours (color) or n
 Colours and rules come from fill.json, which the generator writes; there are none here.
 """
 import base64
+import fcntl
 import json
 import os
 import re
@@ -333,6 +334,9 @@ def in_use():
 
 def main():
     if sys.argv[1:] == ['--login']:
+        # apply.sh may be making the same icons again. It holds this lock itself when it runs this file.
+        lock = open(f'{SETTINGS}/lock', 'w')
+        fcntl.flock(lock, fcntl.LOCK_EX)
         for root in in_use():
             complete(root)
     elif len(sys.argv) == 2 and os.path.isfile(f'{sys.argv[1]}/fill.json'):

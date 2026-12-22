@@ -50,12 +50,12 @@ test('text stays at 4.5:1 for any hue, in every state', () => {
 
 test('unreadable text stops the build', () => {
   const palette = createPalette('#6750A4', 'light');
-  assert.throws(() => checkContrast({ ...palette, ov: palette.olv }), /Пункт меню/);
+  assert.throws(() => checkContrast({ ...palette, ov: palette.olv }), /Item of a menu/);
 });
 
 test('invalid input is rejected', () => {
   assert.throws(() => createPalette('purple', 'dark'), /#RRGGBB/);
-  assert.throws(() => generate({ seed: '#6750A4', mode: 'dark', name: '../evil' }), /назва/);
+  assert.throws(() => generate({ seed: '#6750A4', mode: 'dark', name: '../evil' }), /bad theme name/);
 });
 
 test('vibrant changes the palette and the default name', () => {
@@ -164,7 +164,7 @@ test('GTK 2 and libadwaita files carry the palette', () => {
     const defined = new Set([...rc.matchAll(/^style "(\w+)"/gm)].map((m) => m[1]));
     for (const [, used] of rc.matchAll(/^(?:class|widget|widget_class) "[^"]+" style "(\w+)"/gm)) assert.ok(defined.has(used!), used);
     // apply.sh recognises its own file by this first line.
-    assert.match(files['gtk-4.0/libadwaita.css'] as string, /^\/\* .*: згенеровано з #/);
+    assert.match(files['gtk-4.0/libadwaita.css'] as string, /^\/\* .*: generated from #/);
   }
 });
 
@@ -504,5 +504,16 @@ test('every language has every text of the program', () => {
       assert.ok(word.trim(), `${code}: ${text}`);
       assert.equal(word.split('{}').length, text.split('{}').length, `${code}: ${text}`);
     }
+  }
+});
+
+test('the scripts know our files, new ones and those of 0.2.1, and no one else\'s', () => {
+  const css = String(variants[0]!.files['gtk-4.0/libadwaita.css']).split('\n')[0]!;
+  for (const script of ['apply.sh', 'restore.sh']) {
+    const ours = /^ours\(\) \{.*\}$/m.exec(readFileSync(new URL(`../tools/${script}`, import.meta.url), 'utf8'))![0];
+    const known = (line: string): boolean => execFileSync('sh', ['-c', `${ours}\nif printf '%s\\n' "$1" | ours /dev/stdin; then echo yes; fi`, 'sh', line], { encoding: 'utf8' }) === 'yes\n';
+    assert.ok(known(css), script);
+    assert.ok(known('/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */'), script);
+    assert.ok(!known('/* libadwaita colours of another theme */'), script);
   }
 });

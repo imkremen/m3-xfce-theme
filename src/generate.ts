@@ -26,7 +26,7 @@ export function themeOf(options: Options): { theme: Theme; report: Report } {
   const { mode, variant = 'tonal', contrast = 'standard', tint = 1, density = 'compact' } = options;
   const name = options.name ?? themeName({ seed, mode, variant, contrast, tint, density });
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) {
-    throw new Error(`Некоректна назва «${name}»: дозволено латинські літери, цифри, «.», «_», «-»`);
+    throw new Error(`bad theme name "${name}": use Latin letters, digits, ".", "_" and "-"`);
   }
   const palette = createPalette(seed, mode, variant, contrast, tint);
   const report = checkContrast(palette, contrast === 'high' ? tokens.textContrastHigh : tokens.textContrast);

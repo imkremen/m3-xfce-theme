@@ -1,3 +1,19 @@
+m3-xfce-theme (0.3.0) unstable; urgency=medium
+
+  * Qt programs are drawn by Kvantum where it is installed, with a theme made
+    from the same description; --qt system keeps them on the GTK 2 theme.
+  * After an upgrade the theme in use is made again at the next login, so the
+    corrections of a new version reach it by themselves.
+  * The settings window of the package shows the choice of full colour logos
+    and no longer resets it.
+  * apply.sh does not stop when a setting of Xfce does not exist yet.
+  * The earlier icons and window frames come back even if only the GTK theme
+    was changed in between.
+  * Themes of others with a file for libadwaita are not taken for ours.
+  * Messages of the generator are in English.
+
+ -- Volodymyr Hrebnov <noreply@localhost>  Tue, 22 Dec 2026 23:00:00 +0200
+
 m3-xfce-theme (0.2.1) unstable; urgency=medium
 
   * About a hundred programs were taken through their states in the dark and

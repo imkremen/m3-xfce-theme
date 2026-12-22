@@ -32,6 +32,10 @@ m3-xfce-theme --panel M3-Violet-Dark
 
 The package installs the generator, the M3 Theme window in Settings and the `m3-xfce-theme` command; it does not change the look of the system by itself. Without options the command opens the window; with options it does the same as `sh tools/apply.sh` below. `m3-xfce-theme picom on` and `off` stand for `tools/picom.sh`, and `m3-xfce-theme updater-icons` for `tools/mx-updater-icons.sh`.
 
+### Upgrade
+
+Install the newer `.deb` over the old one, then log out and in: shortly after the login the theme in use is made again with the new version, and the panel blinks for a second. The choices stay. Copies for administrator programs (`--system`) need the password, so apply the theme once more with that option. A theme that you no longer use is not turned on.
+
 ### Bring back the earlier look
 
 ```sh

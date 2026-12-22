@@ -44,7 +44,7 @@ export function gtk2Rc(theme: Theme): string {
     trough_shades = {1.0, 1.0}
     ${body}
   }`;
-  return `# ${theme.name}: згенеровано з ${theme.seed}, режим ${theme.mode}, палітра ${theme.variant}. Не редагувати вручну.
+  return `# ${theme.name}: generated from ${theme.seed}, ${theme.mode}, ${theme.variant}. Changes made here are lost when the theme is made again.
 gtk-color-scheme = "${scheme}"
 gtk-auto-mnemonics = 1
 

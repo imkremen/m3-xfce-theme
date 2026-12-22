@@ -41,6 +41,6 @@ export function parseName(name: string): Choice {
   const [, colour, mode, vibrant, contrast, tint, comfortable] = /^M3-([A-Za-z]+|[0-9A-F]{6})-(Dark|Light)(-Vibrant)?(-Contrast)?(?:-Tint(\d))?(-Comfortable)?$/.exec(name) ?? [];
   const seed = wheel.find((one) => one.name === colour)?.seed ?? (/^[0-9A-F]{6}$/.test(colour ?? '') ? `#${colour}` : undefined);
   const strength = tints.find((one) => one === Number(tint ?? 1));
-  if (!seed || strength === undefined) throw new Error(`Невідома тема «${name}»: M3-КОЛІР-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], КОЛІР: ${wheel.map((one) => one.name).join(', ')} або RRGGBB`);
+  if (!seed || strength === undefined) throw new Error(`unknown theme "${name}": use M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], where COLOUR is one of ${wheel.map((one) => one.name).join(', ')} or RRGGBB`);
   return { seed, mode: mode === 'Dark' ? 'dark' : 'light', variant: vibrant ? 'vibrant' : 'tonal', contrast: contrast ? 'high' : 'standard', tint: strength, density: densities[comfortable ? 1 : 0] };
 }

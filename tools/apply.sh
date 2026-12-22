@@ -15,10 +15,13 @@
 # --schedule 07:00-20:00 has the light one between these hours, --schedule off (the default) stops that.
 # Without it the choice stays; while there is a schedule, it decides between Dark and Light, not the name.
 # --switch, without a name, only turns on the theme that the schedule wants now (day_night.py runs it).
+# --update, without a name, runs at login from the package: after an upgrade it renews the scripts in the home folder and
+# makes the theme in use again. It does nothing for users who never applied a theme.
 # Kvantum draws Qt programs where it is installed; each login checks that. --qt system keeps them on the GTK 2 theme,
 # --qt auto (the default) goes back; without it the choice stays. Both work from the next login.
 # --panel also sets the panel icon size and the menu button icon.
 set -e
+version=0.3.0
 panel=
 frame=
 system=
@@ -28,6 +31,7 @@ logos=
 login=
 schedule=
 switch=
+update=
 qt=
 while :; do
   case $1 in
@@ -43,6 +47,7 @@ while :; do
     --schedule) shift; schedule=$1; [ "$schedule" = off ] || python3 "$(dirname "$0")/day_night.py" --check "$schedule" || { echo "--schedule takes off, HH:MM-HH:MM or sun; sun needs a time zone with a city" >&2; exit 1; } ;;
     --qt) shift; qt=$1; case $qt in auto|system) ;; *) echo "--qt takes auto or system" >&2; exit 1;; esac ;;
     --switch) switch=1 ;;
+    --update) update=1 ;;
     *) break ;;
   esac
   shift
@@ -50,10 +55,35 @@ done
 here=$(dirname "$0")
 icons=$HOME/.local/share/icons
 helper=$HOME/.local/share/m3-xfce-theme
+if [ -n "$update" ]; then
+  # Version 0.2.1 and older wrote none. A newer copy, from the project folder, stays.
+  was=$(cat "$helper/version" 2>/dev/null || true)
+  [ -f "$helper/apply.sh" ] && [ "$was" != "$version" ] && [ "$(printf '%s\n' "$was" "$version" | sort -V | tail -1)" = "$version" ] || exit 0
+  # The entries of the older version start at the same moment and work on the same icons.
+  sleep 15
+fi
 mkdir -p "$HOME/.themes" "$icons" "$helper"
 # The schedule may switch themes at the same moment.
 exec 9>"$helper/lock"
 flock 9
+
+# The settings window and the login entries work from a copy, so the project folder may go away.
+copy_scripts() {
+  [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ] || return 0
+  for file in apply.sh restore.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
+  echo "$version" > "$helper/version"
+}
+# Every theme of ours has this file with this first line; until 0.2.1 it was in Ukrainian.
+ours() { head -1 "$1" 2>/dev/null | grep -qE '^/\* .*: (generated from|згенеровано з) #'; }
+# With the type, because the property may not exist yet.
+put() { xfconf-query -c "$1" -p "$2" -n -t string -s "$3"; }
+
+if [ -n "$update" ]; then
+  set -- "$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)"
+  # A theme that was not made here cannot be made again, and one that is not in use can wait.
+  if [ -z "$1" ] || ! grep -qxF -e "$1" "$helper/made" 2>/dev/null; then copy_scripts; exit 0; fi
+  case $(xfconf-query -c xfwm4 -p /general/theme) in *-Picom*) frame=-Picom ;; esac
+fi
 if [ -n "$switch" ]; then
   name=$(python3 "$here/day_night.py" --target)
   [ -n "$name" ] || exit 0
@@ -80,13 +110,28 @@ remember() { # FILE CHANNEL PROPERTY TYPE
   printf '%s\t%s\t%s\t%s\n' "$2" "$3" "$4" "$(xfconf-query -c "$2" -p "$3" 2>/dev/null || true)" >> "$1"
 }
 current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
-# Every theme of ours has this file. After one of ours there is nothing to write down.
-if [ ! -f "$HOME/.themes/$current/gtk-4.0/libadwaita.css" ]; then
-  rm -f "$helper/before"
-  for property in ThemeName IconThemeName; do remember "$helper/before" xsettings "/Net/$property" string; done
-  remember "$helper/before" xsettings /Gtk/MenuImages bool
-  for property in theme title_alignment; do remember "$helper/before" xfwm4 "/general/$property" string; done
-  printf 'gsettings\torg.gnome.desktop.interface color-scheme\tstring\t%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")" >> "$helper/before"
+# After one of ours there is nothing to write down.
+if ! ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css"; then
+  before=$helper/before
+  rm -f "$before.new"
+  remember "$before.new" xsettings /Net/ThemeName string
+  remember "$before.new" xsettings /Net/IconThemeName string
+  remember "$before.new" xsettings /Gtk/MenuImages bool
+  remember "$before.new" xfwm4 /general/theme string
+  remember "$before.new" xfwm4 /general/title_alignment string
+  printf 'gsettings\torg.gnome.desktop.interface color-scheme\tstring\t%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")" >> "$before.new"
+  # Who changed only the GTK theme still has our icons or frames: for them the earlier notes count, or the default without any.
+  kept=
+  [ ! -f "$icons/$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)/fill.json" ] || kept='/Net/IconThemeName|/Gtk/MenuImages|color-scheme'
+  border=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null || true)
+  border=${border%-xhdpi}
+  if ours "$HOME/.themes/${border%-Picom}/gtk-4.0/libadwaita.css"; then kept="${kept:+$kept|}/general/|color-scheme"; fi
+  if [ -n "$kept" ]; then
+    awk -F '\t' -v OFS='\t' -v kept="$kept" -v notes="$before" 'BEGIN { while ((getline line < notes) > 0) { split(line, part, "\t"); was[part[1] part[2]] = part[4] } }
+      $2 ~ kept { $4 = was[$1 $2] } { print }' "$before.new" > "$before.mixed"
+    mv "$before.mixed" "$before.new"
+  fi
+  mv "$before.new" "$before"
 fi
 
 install_theme() { # NAME FOLDER
@@ -163,15 +208,15 @@ iconset=$name$suffix
 
 # GTK rereads a theme only when its name changes.
 if [ "$(xfconf-query -c xsettings -p /Net/ThemeName)" = "$name" ]; then
-  xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita
-  xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus
-  xfconf-query -c xfwm4 -p /general/theme -s Default
+  put xsettings /Net/ThemeName Adwaita
+  put xsettings /Net/IconThemeName Papirus
+  put xfwm4 /general/theme Default
   sleep 1
 fi
-xfconf-query -c xsettings -p /Net/ThemeName -s "$name"
-xfconf-query -c xsettings -p /Net/IconThemeName -s "$iconset"
-xfconf-query -c xfwm4 -p /general/theme -s "$name$frame"
-xfconf-query -c xfwm4 -p /general/title_alignment -s left
+put xsettings /Net/ThemeName "$name"
+put xsettings /Net/IconThemeName "$iconset"
+put xfwm4 /general/theme "$name$frame"
+put xfwm4 /general/title_alignment left
 [ -z "$menu_icons" ] || xfconf-query -c xsettings -p /Gtk/MenuImages -n -t bool -s "$menu_icons"
 
 [ -z "$qt" ] || sh "$here/qt.sh" "$qt"
@@ -182,7 +227,7 @@ mode=default
 if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then mode=prefer-dark; fi
 gsettings set org.gnome.desktop.interface color-scheme "$mode" 2>/dev/null || true
 user4=$HOME/.config/gtk-4.0/gtk.css
-if [ ! -e "$user4" ] || head -1 "$user4" | grep -q '^/\* .*: згенеровано з #'; then
+if [ ! -e "$user4" ] || ours "$user4"; then
   mkdir -p "$(dirname "$user4")"
   cp "$HOME/.themes/$name/gtk-4.0/libadwaita.css" "$user4"
   chmod u+rw "$user4"
@@ -243,9 +288,8 @@ if [ -n "$panel" ]; then
   # The plugin reads its file only when it starts.
   [ -z "$restart" ] || xfce4-panel -r || true
 fi
-# The settings window and the login entry work from a copy, so the project folder may go away.
+copy_scripts
 if [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ]; then
-  for file in apply.sh restore.sh tray.sh qt.sh picom.sh picom.conf fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py; do cp "$here/$file" "$helper/"; done
   entry=$HOME/.local/share/applications/m3-theme-settings.desktop
   # The package has a menu entry of its own; one of the user would hide it and keep starting the copy.
   if [ "$(cd "$here" && pwd -P)" = /usr/share/m3-xfce-theme ]; then rm -f "$entry"; else

@@ -12,7 +12,7 @@ export const useRenderer = (chosen: Renderer): void => {
 
 export function png(width: number, height: number, body: string, scale = 1): Uint8Array {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`;
-  if (!renderer) throw new Error('Спершу викличте useRenderer');
+  if (!renderer) throw new Error('call useRenderer first');
   return renderer(svg, width * scale);
 }
 
@@ -123,7 +123,7 @@ export function xfwm4Files(theme: Theme, square = false, scale = 1): Files {
     }
   }
 
-  files.themerc = `# ${theme.name}: згенеровано з ${theme.seed}, режим ${theme.mode}, палітра ${theme.variant}.
+  files.themerc = `# ${theme.name}: generated from ${theme.seed}, ${theme.mode}, ${theme.variant}.
 active_text_color=${c.text}
 inactive_text_color=${c.dim}
 title_shadow_active=false
