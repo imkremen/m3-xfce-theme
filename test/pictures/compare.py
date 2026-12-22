@@ -58,7 +58,7 @@ def screen():
 
 def draw(toolkit, home, name, picture):
     env = {**os.environ, 'HOME': home, 'XDG_CONFIG_HOME': f'{home}/.config', 'XDG_DATA_HOME': f'{home}/.local/share', 'THEME': name,
-           'GTK_THEME': name, 'GTK2_RC_FILES': f'{home}/.gtkrc-2.0', 'QT_STYLE_OVERRIDE': 'kvantum', 'QT_QPA_PLATFORM': 'xcb', 'GDK_BACKEND': 'x11',
+           'GTK_THEME': name, 'GTK2_RC_FILES': f'{home}/.gtkrc-2.0', 'QT_STYLE_OVERRIDE': 'kvantum', 'QT_QPA_PLATFORM': 'xcb', 'GDK_BACKEND': 'x11', 'GSK_RENDERER': 'cairo',
            'LC_ALL': 'C.UTF-8', 'NO_AT_BRIDGE': '1', 'GTK_A11Y': 'none', 'GSETTINGS_BACKEND': 'memory', 'PYTHONDONTWRITEBYTECODE': '1'}
     with screen() as display:
         done = subprocess.run([sys.executable, f'{HERE}/{toolkit}.py', picture], env={**env, 'DISPLAY': display}, capture_output=True, text=True, timeout=60)

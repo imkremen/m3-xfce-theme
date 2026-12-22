@@ -4,6 +4,7 @@ import sys
 
 try:
     import gi
+    gi.require_version('Gsk', '4.0')
     gi.require_version('Gtk', '4.0')
     from gi.repository import GLib, Gsk, Gtk
 except (ImportError, ValueError) as error:
@@ -101,9 +102,24 @@ def put(widget, state):
 
 
 def settle():
-    # Mapping and the first frame come from the display, so wait for them instead of only for the queue.
-    GLib.timeout_add(400, lambda: loop.quit() or False)
+    """Lets the window draw, then waits until even the least urgent work, such as the layout of texts, is done."""
+    GLib.timeout_add(300, lambda: GLib.idle_add(loop.quit, priority=1000) and False)
     loop.run()
+
+
+def drawn(window, renderer):
+    """The picture of the window once it no longer changes: a busy computer needs longer, also for the first frame."""
+    last = None
+    for _ in range(50):
+        settle()
+        snapshot = Gtk.Snapshot()
+        Gtk.WidgetPaintable(widget=window).snapshot(snapshot, window.get_width(), window.get_height())
+        node = snapshot.to_node()
+        picture = renderer.render_texture(node, None).save_to_png_bytes().get_data() if node else None
+        if picture and picture == last:
+            return picture
+        last = picture
+    sys.exit('the window keeps changing')
 
 
 loop = GLib.MainLoop()
@@ -132,17 +148,15 @@ def main():
     page.append(small)
     page.append(large)
     window.set_child(page)
+    renderer = Gsk.CairoRenderer()
+    renderer.realize(None)
     window.present()
-    settle()
+    drawn(window, renderer)
     window.set_focus(None)
     for widget, state in states:
         put(widget, state)
-    settle()
-    snapshot = Gtk.Snapshot()
-    Gtk.WidgetPaintable(widget=window).snapshot(snapshot, window.get_width(), window.get_height())
-    renderer = Gsk.CairoRenderer()
-    renderer.realize(None)
-    renderer.render_texture(snapshot.to_node(), None).save_to_png(sys.argv[1])
+    with open(sys.argv[1], 'wb') as file:
+        file.write(drawn(window, renderer))
     renderer.unrealize()
 
 

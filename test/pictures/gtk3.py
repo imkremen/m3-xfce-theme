@@ -160,9 +160,21 @@ def put(widget, state):
 
 
 def settle():
-    # New states are drawn with the next frame of the window, not as soon as the queue is empty.
-    GLib.timeout_add(400, Gtk.main_quit)
+    """Lets the window draw, then waits until even the least urgent work, such as the layout of texts, is done."""
+    GLib.timeout_add(300, lambda: GLib.idle_add(Gtk.main_quit, priority=1000) and False)
     Gtk.main()
+
+
+def drawn(window):
+    """The picture of the window once it no longer changes: a busy computer needs longer."""
+    last = None
+    for _ in range(50):
+        settle()
+        picture = window.get_pixbuf()
+        if picture and last and picture.get_pixels() == last.get_pixels():
+            return picture
+        last = picture
+    sys.exit('the window keeps changing')
 
 
 def main():
@@ -187,11 +199,10 @@ def main():
     page.add(large)
     window.add(page)
     window.show_all()
-    settle()
+    drawn(window)
     for widget, state in states:
         put(widget, state)
-    settle()
-    window.get_pixbuf().savev(sys.argv[1], 'png', [], [])
+    drawn(window).savev(sys.argv[1], 'png', [], [])
 
 
 main()
