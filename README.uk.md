@@ -26,7 +26,7 @@
 Завантажте `.deb` зі сторінки [Releases](https://github.com/imkremen/m3-xfce-theme/releases), потім:
 
 ```sh
-sudo apt install ./m3-xfce-theme_0.1.0_all.deb
+sudo apt install ./m3-xfce-theme_0.2.0_all.deb
 m3-xfce-theme --panel M3-Violet-Dark
 ```
 
@@ -168,7 +168,7 @@ flatpak override --user --filesystem=~/.themes:ro --filesystem=xdg-config/gtk-4.
 
 ## Обмеження
 
-- Версію 0.1.0 перевірено лише на MX Linux 25.4 у віртуальній машині, не на справжньому екрані HiDPI.
+- Версію 0.2.0 перевірено лише на MX Linux 25.4 у віртуальній машині, не на справжньому екрані HiDPI.
 - Поле тексту FeatherPad, екран galculator і редактор Geany беруть кольори з власних налаштувань. Firefox має власний вигляд і бере лише темний чи світлий режим.
 - Програми на libhandy (Редактор dconf, Паролі й ключі, Параметри друку, PDF Arranger, Довідка GNOME) завжди беруть Adwaita: бібліотека не читає тем GTK 3.
 - VLC і luckyBackup написані на Qt 5 і лишаються світлими, доки не встановлено `qt5-gtk2-platformtheme` (`sudo apt install qt5-gtk2-platformtheme`). Кольорові написи luckyBackup задає сама програма, частину з них на темному тлі погано видно.

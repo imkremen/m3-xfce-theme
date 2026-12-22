@@ -1,3 +1,10 @@
+m3-xfce-theme (0.2.0) unstable; urgency=medium
+
+  * The settings window and the menu entries are in 48 more languages.
+  * The README is in English; the Ukrainian one is README.uk.md.
+
+ -- Volodymyr Hrebnov <noreply@localhost>  Tue, 22 Dec 2026 17:10:00 +0200
+
 m3-xfce-theme (0.1.0) unstable; urgency=medium
 
   * First release.

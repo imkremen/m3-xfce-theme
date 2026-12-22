@@ -26,7 +26,7 @@ When you choose another theme, `apply.sh` removes the previous one that it made.
 Download the `.deb` from [Releases](https://github.com/imkremen/m3-xfce-theme/releases), then:
 
 ```sh
-sudo apt install ./m3-xfce-theme_0.1.0_all.deb
+sudo apt install ./m3-xfce-theme_0.2.0_all.deb
 m3-xfce-theme --panel M3-Violet-Dark
 ```
 
@@ -176,7 +176,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 ## Limits
 
-- Version 0.1.0 was tested only on MX Linux 25.4 in a virtual machine, not on a real HiDPI screen.
+- Version 0.2.0 was tested only on MX Linux 25.4 in a virtual machine, not on a real HiDPI screen.
 - The FeatherPad text area, the galculator display and the Geany editor take colours from their own settings. Firefox has its own look and follows only the dark or light mode.
 - Programs that use libhandy (dconf Editor, Passwords and Keys, Print Settings, PDF Arranger, GNOME Help) always use Adwaita: the library does not read GTK 3 themes.
 - VLC and luckyBackup are written in Qt 5 and stay light until `qt5-gtk2-platformtheme` is installed (`sudo apt install qt5-gtk2-platformtheme`). luckyBackup sets the colours of its labels itself, and some are hard to see on a dark background.
