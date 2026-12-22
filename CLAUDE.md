@@ -1,13 +1,15 @@
 # Onecoat
 
-Генератор теми в стилі Material 3 (TypeScript): GTK 2/3/4, xfwm4, Kvantum, значки. Спілкування українською.
+A theme generator in the style of Material 3 (TypeScript): GTK 2/3/4, xfwm4, Kvantum, icons.
 
-- Цей файл тримати мінімальним, без дозволу користувача нічого сюди не додавати.
-- Вигляд елемента правити лише в `src/styles/`, перекладачі в `src/targets/`. Не виправляти дрібниці по одній: міняти опис або правило й додавати тест.
-- Після змін у `src/`: `npm run bundle`, `npm run typecheck`, `npm run lint`, `npm test`.
-- `README.md` і `README.uk.md` міняти разом.
-- Випуски й дописи лише з дозволу.
+- The language of the project is English: code, comments, documents, commits, pull requests. Exceptions: the translations of the window (`tools/translations.json`) and `README.uk.md`. Talk to the user in Ukrainian.
+- Keep this file minimal, add nothing to it without the user's permission.
+- Change the look of an element only in `src/styles/`, the translators in `src/targets/`. Do not fix small things one by one: change the description or the rule and add a test.
+- After changes in `src/`: `npm run bundle`, `npm run typecheck`, `npm run lint`, `npm test`.
+- Change `README.md` and `README.uk.md` together.
+- Releases and posts only with permission.
 
-Читати за потреби:
-- `docs/DECISIONS.md`: рішення й особливості GTK, Qt, xfwm4, picom. Перед зміною вигляду чи скриптів шукати там за назвою елемента або файлу.
-- `docs/CHECKS.md`: що перевірено у VM. `PLAN.md`: наступні кроки.
+Read when needed:
+- `docs/DECISIONS.md`: decisions and quirks of GTK, Qt, xfwm4, picom. Before changing the look or the scripts, search it for the name of the element or file.
+- `docs/CHECKS.md`: what was checked in the VM. `PLAN.md`: the next steps.
+- [`docs/RESEARCH.md`](docs/RESEARCH.md): how similar projects and other desktops do themes, with links to the code. Before a new target or desktop, search it for the name.
