@@ -57,6 +57,7 @@ def main():
     files[f'{DOC}/copyright'] = read('packaging/copyright'), 0o644
     files[f'{DOC}/changelog.gz'] = gzip.compress(changelog, 9, mtime=0), 0o644
     files[f'{DOC}/README.md'] = read('README.md'), 0o644
+    files[f'{DOC}/README.uk.md'] = read('README.uk.md'), 0o644
     files[f'{DOC}/CC-BY-SA-4.0.txt'] = read('LICENSES/CC-BY-SA-4.0.txt'), 0o644
     size = sum(-(-len(content) // 1024) for content, _ in files.values())
     control = read('packaging/control').decode().replace('@VERSION@', version).replace('@SIZE@', str(size)).encode()

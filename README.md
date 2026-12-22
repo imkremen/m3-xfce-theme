@@ -1,67 +1,71 @@
 # m3-xfce-theme
 
-Генератор теми Material 3 для XFCE: один колір-джерело й режим на вході, тема GTK 3, GTK 4, xfwm4 і набір значків на виході.
+English | [Українська](README.uk.md)
 
-![Темна тема й вікно «Тема M3»](docs/dark.png)
+A Material 3 theme generator for Xfce. You give it one colour and light or dark mode; it makes a matching GTK 2, GTK 3, GTK 4 and xfwm4 theme and an icon set.
 
-![Та сама тема, світла](docs/light.png)
+![The dark theme and the M3 Theme window](docs/dark.png)
 
-## Як це працює
+![The same theme, light](docs/light.png)
 
-Готових тем у проєкті немає. Назва каже, яку тему зробити, і `apply.sh` за кілька секунд створює її просто на вашому комп'ютері (потрібен `gjs`, у MX Linux він є):
+## How it works
 
-`M3-<Колір>-<Dark|Light>[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable]`
+There are no ready-made themes in the project. The name says which theme to make, and `apply.sh` makes it on your computer in a few seconds (it needs `gjs`, which MX Linux has):
 
-- `<Колір>`: один із 24 на колі (назви в `tools/wheel.json`, наприклад `Violet`, `Green`, `Lagoon`) або власний код `RRGGBB`.
-- `-Vibrant`: насиченіші кольори. `-Contrast`: текст щонайменше 7:1.
-- `-Tint`: скільки кольору у фонах. `0` сірі, без позначки звичайні для Material 3, `2` і `3` за специфікацією Material 3 Expressive (2025): такі фони там мають схеми Expressive і Vibrant. У світлій темі фон за `3` ще й на тон темніший.
-- `-Comfortable`: кнопки, поля й рядки 32 px замість 24, рядок заголовка 40 px. Для сенсорного екрана. Панель не змінюється: її висоту задано в її параметрах.
+`M3-<Colour>-<Dark|Light>[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable]`
 
-Коли ви обираєте іншу тему, попередню, створену так само, `apply.sh` прибирає.
+- `<Colour>`: one of the 24 on the wheel (the names are in `tools/wheel.json`, for example `Violet`, `Green`, `Lagoon`) or your own `RRGGBB` code.
+- `-Vibrant`: stronger colours. `-Contrast`: text of at least 7:1.
+- `-Tint`: how much colour the backgrounds have. `0` is grey, no mark is the usual Material 3 look, `2` and `3` follow the Material 3 Expressive specification (2025), where the Expressive and Vibrant schemes have such backgrounds. In a light theme, `3` also makes the background one tone darker.
+- `-Comfortable`: buttons, fields and rows of 32 px instead of 24, and a title bar of 40 px. Meant for touch screens. The panel stays the same: its height is set in its own preferences.
 
-## Пакет для MX Linux і Debian
+When you choose another theme, `apply.sh` removes the previous one that it made.
+
+## Package for MX Linux and Debian
+
+Download the `.deb` from [Releases](https://github.com/imkremen/m3-xfce-theme/releases), then:
 
 ```sh
 sudo apt install ./m3-xfce-theme_0.1.0_all.deb
 m3-xfce-theme --panel M3-Violet-Dark
 ```
 
-Пакет ставить генератор, вікно «Тема M3» у «Параметри» й команду `m3-xfce-theme`; вигляд системи він сам не змінює. Без параметрів команда відкриває вікно, з параметрами робить те саме, що `sh tools/apply.sh` нижче. `m3-xfce-theme picom on` і `off` замінюють `tools/picom.sh`, `m3-xfce-theme updater-icons` замінює `tools/mx-updater-icons.sh`.
+The package installs the generator, the M3 Theme window in Settings and the `m3-xfce-theme` command; it does not change the look of the system by itself. Without options the command opens the window; with options it does the same as `sh tools/apply.sh` below. `m3-xfce-theme picom on` and `off` stand for `tools/picom.sh`, and `m3-xfce-theme updater-icons` for `tools/mx-updater-icons.sh`.
 
-### Повернути, як було
+### Bring back the earlier look
 
 ```sh
 m3-xfce-theme restore
 sudo apt remove m3-xfce-theme
 ```
 
-Перша команда (без пакета `sh tools/restore.sh`) повертає тему, значки, рамки вікон і параметри панелі, які були до першого запуску, вимикає picom і розклад, прибирає створені теми та записи автозапуску. Закріплені на панелі програми лишаються. Пароль потрібен, лише якщо щось копіювалося в `/usr` (`--system` або `updater-icons`). Якщо ви вже самі обрали іншу тему, команда її не чіпає. Сам `picom` лишається встановленим.
+The first command (`sh tools/restore.sh` without the package) brings back the theme, icons, window frames and panel settings from before the first run, turns off picom and the schedule, and removes the themes and autostart entries it made. Programs pinned to the panel stay. It asks for the password only if something was copied to `/usr` (`--system` or `updater-icons`). If you have already chosen another theme yourself, the command leaves it alone. `picom` itself stays installed.
 
-Видаляти пакет без `restore` теж можна: теми лежать у домашній теці кожного користувача й працюватимуть далі.
+You can also remove the package without `restore`: the themes are in each user's home folder and keep working.
 
-Зібрати пакет із коду: `npm run deb`, файл буде в `dist/`. `dpkg` для цього не потрібен.
+To build the package from the code, run `npm run deb`; the file appears in `dist/`. This does not need `dpkg`.
 
-## Збірка для розробки
+## Building for development
 
-Потрібна, лише щоб змінити сам генератор. Після змін у `src/` запустіть `npm run bundle`: він оновлює `tools/generator.js` і `tools/wheel.json`, якими користується `apply.sh`.
+You need this only to change the generator itself. After changes in `src/`, run `npm run bundle`: it updates `tools/generator.js` and `tools/wheel.json`, which `apply.sh` uses.
 
 ```sh
 npm install
 npm run build -- --seed "#6750A4" --mode dark --name M3-Violet-Dark
 ```
 
-`--mode`: `light` або `dark`. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
+`--mode`: `light` or `dark`. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
-| Команда | Що робить |
+| Command | What it does |
 |---|---|
-| `npm test` | тести генератора |
-| `npm run bundle` | генератор одним файлом для `apply.sh` і таблиця кольорів для вікна |
-| `npm run typecheck` | перевірка типів |
-| `npm run design-system` | файли дизайн-системи в `dist/design-system/project` |
-| `npm run compare` | розбіжності палітр макета й бібліотеки |
-| `python3 tools/check_css.py 3 dist/<назва>/gtk-3.0/gtk.css preview.png` | розбір CSS справжнім GTK (Linux) і знімок віджетів; для GTK 4 перший аргумент `4`, без знімка |
+| `npm test` | tests of the generator |
+| `npm run bundle` | the generator as one file for `apply.sh`, and the colour table for the window |
+| `npm run typecheck` | type check |
+| `npm run design-system` | design system files in `dist/design-system/project` |
+| `npm run compare` | differences between the palettes of the mockup and of the library |
+| `python3 tools/check_css.py 3 dist/<name>/gtk-3.0/gtk.css preview.png` | parses the CSS with the real GTK (Linux) and takes a picture of the widgets; for GTK 4 the first argument is `4`, without a picture |
 
-## Встановлення на MX Linux
+## Installing on MX Linux from the code
 
 ```sh
 sh tools/apply.sh --panel M3-Violet-Dark
@@ -69,9 +73,9 @@ xfconf-query -c xsettings -p /Gtk/FontName -s "Roboto 10"
 xfconf-query -c xfwm4 -p /general/title_font -s "Roboto Medium 10"
 ```
 
-10 pt за 96 dpi це приблизно 13 px. Тема не задає шрифт сама, щоб не перекривати налаштування системи. Висоту панелі 32 px теж задають у її параметрах.
+10 pt at 96 dpi is about 13 px. The theme does not set the font, so that it does not override the system settings. The panel height of 32 px is also set in the panel's own preferences.
 
-Згладжені кути вікон (усі чотири) і м'які тіні дає picom:
+Smooth window corners (all four) and soft shadows come from picom:
 
 ```sh
 sudo apt install picom
@@ -79,111 +83,119 @@ sh tools/picom.sh on
 sh tools/apply.sh --picom M3-Violet-Dark
 ```
 
-`picom.sh on` вимикає композитор xfwm4, вмикає picom з `tools/picom.conf` і додає його в автозапуск. Якщо picom сам завершиться або його видалять, композитор xfwm4 увімкнеться знову: без жодного композитора годинник Conky має чорне тло. З picom перемикач Alt+Tab показує великі значки замість мініатюр вікон: мініатюри вміє лише композитор xfwm4. `off` повертає мініатюри. Щоб вимкнути лише picom: `sh tools/picom.sh off`, потім `apply.sh` без `--picom`. Рамки для picom мають суфікс `-Picom`.
+`picom.sh on` turns off the xfwm4 compositor, starts picom with `tools/picom.conf` and adds it to autostart. If picom ends by itself or is removed, the xfwm4 compositor turns on again: without any compositor the Conky clock has a black background. With picom, the Alt+Tab switcher shows large icons instead of window thumbnails, because only the xfwm4 compositor can draw thumbnails. `off` brings the thumbnails back. To turn off only picom, run `sh tools/picom.sh off`, then `apply.sh` without `--picom`. Window frames for picom have the suffix `-Picom`.
 
-`apply.sh` створює тему, кладе її в `~/.themes`, значки в `~/.local/share/icons` і вмикає їх. Потрібен `python3` (у MX Linux він є). Для програм libadwaita він ще перемикає системний темний чи світлий режим і записує кольори в `~/.config/gtk-4.0/gtk.css`; файл, створений не ним, не чіпає.
+`apply.sh` makes the theme, puts it in `~/.themes` and the icons in `~/.local/share/icons`, and turns them on. It needs `python3` (MX Linux has it). For libadwaita programs it also switches the system dark or light mode and writes the colours to `~/.config/gtk-4.0/gtk.css`; it does not touch a file that it did not create.
 
-На екрані з масштабом вікон 2× `apply.sh` сам обирає рамки `-xhdpi`, а `picom.sh on` подвоює радіус кутів. Після зміни масштабу запустіть обидва ще раз.
+On a screen with 2× window scaling, `apply.sh` chooses the `-xhdpi` frames by itself, and `picom.sh on` doubles the corner radius. After changing the scale, run both again.
 
-`--panel` ставить значки панелі 24 px (і значки програм у `docklike`, які інакше ростуть разом із панеллю й стають плитками; позначки відкритих вікон там малює тема. З іншою темою їх не видно, доки не виконати `restore`), прибирає зменшення значків гучності й батареї до 80 %, яке задає MX (копія файлу: `~/.config/gtk-3.0/xfce4-panel-tweaks.css.before-m3`), і замінює логотип на кнопці меню. Без нього панель не змінюється.
+`--panel` does three things:
 
-### Вікно «Тема M3»
+- sets the panel icons to 24 px. This includes the program icons in `docklike`, which otherwise grow with the panel and turn into tiles. The theme draws the marks of open windows there; with another theme they are not visible until you run `restore`;
+- removes the shrinking of the volume and battery icons to 80% that MX sets (a copy of the file is kept in `~/.config/gtk-3.0/xfce4-panel-tweaks.css.before-m3`);
+- replaces the logo on the menu button.
 
-Після першого запуску `apply.sh` усе це можна міняти без команд: «Параметри» → «Тема M3». Там є коло з 24 кольорів (клацання або стрілки; під вказівником колір лише показано в прев'ю), темна чи світла тема, насиченість, тонування фонів, високий контраст, кути й логотипи значків, значки в меню, автооновлення значків, picom і копія для програм адміністратора (пароль запитує система). Попередній перегляд показує вибір на ваших шпалерах одразу; у системі нічого не змінюється, доки не натиснути «Застосувати». Вікно лише запускає `apply.sh` і `picom.sh`.
+Without it the panel is not changed.
 
-Працює воно з копії генератора й скриптів у `~/.local/share/m3-xfce-theme` (менше 1 МБ), тому теку проєкту можна прибрати. Після змін у проєкті запустіть `apply.sh` звідти, щоб оновити копію. Власний колір (`apply.sh M3-RRGGBB-Dark`) вікно зберігає, доки не обрати інший на колі.
+### The M3 Theme window
 
-Тему з довільною назвою, зібрану через `npm run build`, ставить `sh tools/apply.sh НАЗВА dist`.
+After the first run of `apply.sh` you can change all of this without commands: Settings → M3 Theme. It has a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, colour strength, background tint, high contrast, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
 
-Кнопка «Колір зі шпалер» обирає на колі колір, найближчий до головного кольору вашої картинки.
+It works from a copy of the generator and the scripts in `~/.local/share/m3-xfce-theme` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour (`apply.sh M3-RRGGBB-Dark`) until you choose another one on the wheel.
 
-### День і ніч
+To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
-Типово вимкнено. У вікні «Тема M3» замість «Темна» чи «Світла» можна обрати:
+The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture.
 
-- «За сонцем»: світла тема від сходу до заходу. Координати беруться з часового поясу системи (для України це Київ), без інтернету й геолокації, тому різниця з вашим містом може сягати пів години;
-- «За годинами»: ви задаєте, з якої години й до якої світла.
+### Day and night
 
-Те саме командою: `sh tools/apply.sh --schedule sun M3-Violet-Dark`, `--schedule 07:00-20:00`, `--schedule off`. Без параметра лишається поточний вибір.
+Off by default. In the M3 Theme window you can choose, instead of Dark or Light:
 
-`apply.sh` одразу створює обидві теми, тож перемикання не чекає на генерацію. Стежить за часом `day_night.py` з автозапуску: він звіряється з годинником кожні 30 секунд, тому тема виправиться й після сну. Якщо обрати в налаштуваннях XFCE зовсім іншу тему, розклад її не чіпає.
+- By the sun: a light theme from sunrise to sunset. The coordinates come from the time zone of the system (for Ukraine this is Kyiv), without the internet or location services, so the difference from your city can be up to half an hour;
+- By the clock: you set from what time to what time the theme is light.
 
-З `--system` у `/usr/share` копіюються обидві теми, і програми адміністратора, відкриті після перемикання, беруть ту саму, що й решта. Пароль потрібен один раз, а не щоразу.
+The same from the command line: `sh tools/apply.sh --schedule sun M3-Violet-Dark`, `--schedule 07:00-20:00`, `--schedule off`. Without the option the current choice stays.
 
-### Програми Flatpak
+`apply.sh` makes both themes at once, so switching does not wait for the generator. `day_night.py` in autostart watches the time: it checks the clock every 30 seconds, so the theme is also corrected after sleep. If you choose a completely different theme in the Xfce settings, the schedule leaves it alone.
 
-Більшість із них не бачить домашньої теки, тому доступ до теми (лише читання) треба дати один раз:
+With `--system`, both themes are copied to `/usr/share`, and administrator programs opened after the switch use the same one as the rest. The password is needed once, not every time.
+
+### Flatpak programs
+
+Most of them cannot see the home folder, so you need to give them access to the theme (read-only) once:
 
 ```sh
 flatpak override --user --filesystem=~/.themes:ro --filesystem=xdg-config/gtk-4.0:ro
 ```
 
-Перший дозвіл для програм GTK 3 і GTK 4, другий для libadwaita. Значки теми Flatpak показує сам. Скасувати: `flatpak override --user --nofilesystem=~/.themes --nofilesystem=xdg-config/gtk-4.0`. На панелі деякі програми (наприклад, GNOME Calculator) мають загальний значок-шестірню, хоча в меню значок правильний: плагін панелі не може поєднати їхнє вікно із записом меню.
+The first permission is for GTK 3 and GTK 4 programs, the second for libadwaita. Flatpak shows the theme's icons by itself. To undo: `flatpak override --user --nofilesystem=~/.themes --nofilesystem=xdg-config/gtk-4.0`. Some programs (for example, GNOME Calculator) have a generic gear icon on the panel, although the icon in the menu is right: the panel plugin cannot match their window to the menu entry.
 
-`--no-menu-icons` прибирає значки з меню, `--menu-icons` повертає. Без цих параметрів налаштування не змінюється. Новіші програми можуть його не слухати.
+### Menus and administrator programs
 
-Програми з правами адміністратора не бачать теми з домашньої теки. `sh tools/apply.sh --picom --system M3-Violet-Dark` копіює тему і значки ще й у `/usr/share` (потрібен пароль sudo). Попередні системні копії, які створив `--system`, ця команда прибирає. Після зміни теми повторіть цю команду, інакше програми адміністратора матимуть старий вигляд. На решту програм стара системна копія не впливає: кожна збірка тримає значки у власній теці.
+`--no-menu-icons` removes icons from menus, `--menu-icons` brings them back. Without these options the setting is not changed. Newer programs may ignore it.
 
-Програми MX написані на Qt 6 і беруть вигляд із теми GTK 2 (`gtk-2.0/gtkrc`, двигун murrine).
+Programs with administrator rights do not see a theme in the home folder. `sh tools/apply.sh --picom --system M3-Violet-Dark` also copies the theme and icons to `/usr/share` (needs the sudo password). It removes the earlier system copies that `--system` made. Repeat this command after changing the theme, otherwise administrator programs keep the old look. An old system copy does not affect other programs: each build keeps its icons in a folder of its own.
 
-## Значки
+MX programs are written in Qt 6 and take their look from the GTK 2 theme (`gtk-2.0/gtkrc`, the murrine engine).
 
-Великі логотипи програм (робочий стіл, перемикач вікон, Thunar у вигляді значками) типово одноколірні: контур на плитці, а де контуру немає, сам логотип у відтінках одного кольору. `sh tools/apply.sh --logos color M3-Violet-Dark` лишає логотипам їхні кольори, `--logos mono` повертає одноколірні. Без параметра лишається попередній вибір, він діє для всіх тем.
+## Icons
 
-До 24 px значки контурні, більші є плитками одного кольору. Темніші лише теки, свої кольори мають лише знаки помилки й попередження. Файли є сторінками зі знаком типу.
+Large program logos (desktop, window switcher, Thunar in icon view) have one colour by default: an outline on a tile or, where there is no outline, the logo itself in shades of one colour. `sh tools/apply.sh --logos color M3-Violet-Dark` keeps the logos' own colours, `--logos mono` goes back to one colour. Without the option the previous choice stays; it applies to all themes.
 
-Генератор малює всі назви, для яких Papirus має symbolic-значок, усі пункти вікна «Параметри» та інструменти MX Linux. Решту назв під час встановлення додає `tools/fill-icons.py`:
+Icons up to 24 px are outlines, larger ones are tiles of one colour. Only folders are darker, and only error and warning signs have colours of their own. Files are pages with a sign of their type.
 
-- назва, яка в Papirus є посиланням, отримує наш малюнок;
-- невідомий тип файлу отримує сторінку за правилами `documentRules` з `src/icon-extras.ts`;
-- інша програма зберігає свій логотип на спільній плитці: контуром з Arcticons або з `programOutlines` у `src/icon-extras.ts`. Якщо контуру немає, встановлена програма бере малюнок свого призначення з `Categories` запису меню (редактор, калькулятор, пошта). Якщо й призначення невідоме, логотип стає одноколірним; для трея беруться одноколірні значки Papirus.
+The generator draws every name for which Papirus has a symbolic icon, every item of the Settings window and the MX Linux tools. `tools/fill-icons.py` adds the other names during installation:
 
-Програми, які знає Papirus, готові наперед і після встановлення одразу мають правильний значок. Якщо нова програма прийшла з власною картинкою, її значок стане таким самим після наступного входу в систему (програми з Flatpak теж враховано). Для цього `apply.sh` додає в автозапуск запис «Значки M3 для нових програм» і копіює `fill-icons.py` та `arcticons.json` у `~/.local/share/m3-xfce-theme`. Щоб вимкнути, зніміть позначку у вікні «Тема M3» або в «Сеанс і запуск» (чи `--no-login-icons`): повторний `apply.sh` її не поверне. Щоб не чекати входу, запустіть `apply.sh` ще раз. Копію в `/usr/share` для програм адміністратора оновлює лише `--system`. Papirus має бути встановлений (у MX Linux він є).
+- a name that is a link in Papirus gets our drawing;
+- an unknown file type gets a page by the `documentRules` in `src/icon-extras.ts`;
+- any other program keeps its logo on the common tile, as an outline from Arcticons or from `programOutlines` in `src/icon-extras.ts`. If there is no outline, an installed program takes the drawing of its purpose from the `Categories` of its menu entry (editor, calculator, mail). If the purpose is unknown too, the logo is turned into one colour; the tray uses the one-colour Papirus icons.
 
-`--icons sharp` вмикає значки з прямими кутами й гострими кінцями ліній, `--icons rounded` повертає заокруглені (типово). Без параметра лишається поточний вибір.
+Programs that Papirus knows are ready in advance and have the right icon as soon as you install them. If a new program comes with a picture of its own, its icon becomes the same style after the next login (Flatpak programs are included). For this, `apply.sh` adds the autostart entry M3 icons for new programs and copies `fill-icons.py` and `arcticons.json` to `~/.local/share/m3-xfce-theme`. To turn it off, clear the tick in the M3 Theme window or in Session and Startup (or use `--no-login-icons`): running `apply.sh` again does not turn it back on. If you do not want to wait for a login, run `apply.sh` again. Only `--system` updates the copy in `/usr/share` for administrator programs. Papirus must be installed (MX Linux has it).
 
-Програма оновлень MX теми значків не читає. Замість зеленої коробки вона може показувати стрілку з крапкою кольору теми, коли є оновлення, і галочку, коли їх немає. Ці значки один раз підключає `sh tools/mx-updater-icons.sh` (потрібен пароль sudo).
+`--icons sharp` turns on icons with square corners and sharp line ends, `--icons rounded` goes back to rounded ones (default). Without the option the current choice stays.
 
-Контури програм у `tools/arcticons.json` намалював проєкт [Arcticons](https://github.com/Arcticons-Team/Arcticons), ліцензія [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); тема змінює їхній колір, товщину й кінці ліній. Поширюючи тему, треба зберегти це посилання й ту саму ліцензію для цих малюнків. Файл створює `python3 tools/import-arcticons.py <копія Arcticons-Linux> <тека icons/white з Arcticons>`. Які малюнки основного набору якій програмі належать, записано в `tools/arcticons-programs.txt`: однакова назва там ще не означає ту саму програму, тому нові рядки звіряйте очима.
+MX Updater does not read the icon theme. Instead of the green box it can show an arrow with a dot in the theme colour when there are updates, and a tick when there are none. `sh tools/mx-updater-icons.sh` sets these icons up once (needs the sudo password).
 
-Кнопка виходу на панелі та у Whisker Menu має знак живлення, бо відкриває вікно з усіма діями. У самому вікні «Вийти» має двері: XFCE бере для обох одну назву `xfsm-logout`, тому малюнок залежить від розміру.
+The program outlines in `tools/arcticons.json` were drawn by the [Arcticons](https://github.com/Arcticons-Team/Arcticons) project, licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); the theme changes their colour, thickness and line ends. If you share the theme, keep this link and the same licence for these drawings. The file is made by `python3 tools/import-arcticons.py <copy of Arcticons-Linux> <icons/white folder of Arcticons>`. `tools/arcticons-programs.txt` says which drawings of the main set belong to which program: the same name there does not always mean the same program, so check new lines by eye.
 
-## Єдине джерело вигляду
+The log-out button on the panel and in Whisker Menu has a power sign, because it opens a window with all the actions. In the Log Out window itself there is a door: Xfce uses one name, `xfsm-logout`, for both, so the drawing depends on the size.
 
-`src/components.ts` описує кожен елемент один раз: кольори, розміри, радіуси, стани, вигляд значків. `src/emit.ts` перекладає опис у CSS для GTK 3 і GTK 4 та в gtkrc для GTK 2 і Qt. Файли `gtk*.ts` і `css.ts` лише кажуть, який селектор який елемент малює, і обходять особливості бібліотек. Власних кольорів у них немає, це перевіряє тест.
+## One source for the look
 
-Аркуші станів для перевірки на Linux: `tools/states/gtk3.py` і `tools/states/qt.py` зберігають знімок, `tools/states/gtk4.py` показує вікно.
+`src/components.ts` describes each element once: colours, sizes, radii, states and the look of icons. `src/emit.ts` translates the description into CSS for GTK 3 and GTK 4 and into gtkrc for GTK 2 and Qt. The `gtk*.ts` and `css.ts` files only say which selector draws which element and work around the peculiarities of the libraries. They have no colours of their own; a test checks this.
 
-## Дизайн-система
+State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.py` save a picture, `tools/states/gtk4.py` shows a window.
 
-`design-system/` описує кольори, розміри й компоненти теми; значення беруться з `src/`. Порівняння з macOS, Windows та Ubuntu і список покращень: `design-system/COMPARISON.md`.
+## Design system
 
-## Обмеження
+`design-system/` describes the colours, sizes and components of the theme; the values come from `src/`. A comparison with macOS, Windows and Ubuntu and a list of improvements are in `design-system/COMPARISON.md` (in Ukrainian).
 
-- Поле тексту FeatherPad, екран galculator і редактор Geany беруть кольори з власних налаштувань. Firefox має власний вигляд і бере лише темний чи світлий режим.
-- Програми на libhandy (Редактор dconf, Паролі й ключі, Параметри друку, PDF Arranger, Довідка GNOME) завжди беруть Adwaita: бібліотека не читає тем GTK 3.
-- VLC і luckyBackup написані на Qt 5 і лишаються світлими, доки не встановлено `qt5-gtk2-platformtheme` (`sudo apt install qt5-gtk2-platformtheme`). Кольорові написи luckyBackup задає сама програма, частину з них на темному тлі погано видно.
-- Програми Qt, запущені з термінала через `sudo`, мають інший вигляд: `sudo` не передає їм `QT_QPA_PLATFORMTHEME`. З меню вони виглядають як слід.
-- У MX Conky текст вибраного рядка майже не видно: програма пише його кольором звичайного тексту на кольорі виділення, а цей колір потрібен MX Tools для написів. З тієї самої причини в MX Date & Time бліді стрілки календаря.
-- nomacs, екранна клавіатура Onboard, Нотатки XFCE і Strawberry мають частину власних кольорів.
-- У програмах Qt на темній темі майже не видно напису кнопки, яка водночас увімкнена й недоступна: GTK 2 не має окремого стану для такого поєднання.
-- Посилання в програмах Qt 6 лишаються синіми: колір із теми GTK 2 до них не доходить.
-- Clipman і MX Updater самі не помічають зміни теми, тому `apply.sh` змушує їх перемалювати значок. Інші програми в треї можуть оновити його лише після перезапуску. Значок безпечного вилучення USB у MX вбудований, тема його не замінює.
-- Плагін панелі `docklike` 0.4.3 іноді не помічає, що вікно втратило фокус, коли відкривається інше. Тоді активними позначено два вікна, доки не перемкнутися між ними.
-- Програма, яка вказує файл замість назви значка (luckyBackup, gxkb, інсталятор MX), зберігає власну картинку. LibreOffice, Firefox і Thunderbird усередині вікон мають власні значки.
-- Програми на libadwaita не читають `~/.themes`: вони беруть лише кольори й режим, які записує `apply.sh`.
-- Без picom заокруглені лише верхні кути рамки, і краї в них східчасті: xfwm4 вирізає вікно без напівпрозорості. Whisker Menu тоді прямокутне.
-- З picom вікна не мають контуру: picom обрізає готове зображення вікна, і лінія на кутах обривалася б. Вікно від тла відділяє тінь.
-- Розмір вікна змінюють за бічний або нижній край завширшки 4 px; зручніше через Alt і праву кнопку миші.
-- Рамки вікон є лише для масштабів 1× і 2×, дробових немає.
-- Вимкнені елементи (38%) не проходять 4.5:1. WCAG їх не обмежує.
+## Limits
 
-MX Linux показує відкриті вікна плагіном `docklike`, який малює індикатори сам. Індикатор теми працює лише зі стандартним плагіном «Кнопки вікон»; кольори `docklike` змінюють у його власних параметрах.
+- Version 0.1.0 was tested only on MX Linux 25.4 in a virtual machine, not on a real HiDPI screen.
+- The FeatherPad text area, the galculator display and the Geany editor take colours from their own settings. Firefox has its own look and follows only the dark or light mode.
+- Programs that use libhandy (dconf Editor, Passwords and Keys, Print Settings, PDF Arranger, GNOME Help) always use Adwaita: the library does not read GTK 3 themes.
+- VLC and luckyBackup are written in Qt 5 and stay light until `qt5-gtk2-platformtheme` is installed (`sudo apt install qt5-gtk2-platformtheme`). luckyBackup sets the colours of its labels itself, and some are hard to see on a dark background.
+- Qt programs started from a terminal with `sudo` look different: `sudo` does not pass `QT_QPA_PLATFORMTHEME` to them. Started from the menu, they look right.
+- In MX Conky the text of the selected row is almost invisible: the program writes it in the normal text colour on the selection colour, and MX Tools need that colour for labels. For the same reason the calendar arrows in MX Date & Time are pale.
+- nomacs, the Onboard on-screen keyboard, Xfce Notes and Strawberry have some colours of their own.
+- In Qt programs with a dark theme, the label of a button that is both switched on and disabled is almost invisible: GTK 2 has no separate state for this combination.
+- Links in Qt 6 programs stay blue: the colour from the GTK 2 theme does not reach them.
+- Clipman and MX Updater do not notice a theme change, so `apply.sh` makes them draw the icon again. Other tray programs may update it only after a restart. The icon for safe USB removal is built into MX, and the theme does not replace it.
+- The `docklike` 0.4.3 panel plugin sometimes does not notice that a window lost focus when another one opens. Two windows are then marked as active until you switch between them.
+- `docklike`, which MX Linux uses to show open windows, draws marks in its own fixed colours. The theme's marks appear there only after `--panel`.
+- A program that gives a file instead of an icon name (luckyBackup, gxkb, the MX installer) keeps its own picture. LibreOffice, Firefox and Thunderbird have their own icons inside their windows.
+- libadwaita programs do not read `~/.themes`: they take only the colours and the mode that `apply.sh` writes.
+- Without picom only the top corners of the frame are rounded, and their edges are stepped: xfwm4 cuts out the window without partial transparency. Whisker Menu is then rectangular.
+- With picom, windows have no outline: picom cuts the finished picture of the window, and the line would break at the corners. A shadow separates the window from the background.
+- You resize a window by its side or bottom edge, which is 4 px wide; Alt with the right mouse button is easier.
+- Window frames exist only for 1× and 2× scaling, not for fractional scales.
+- Disabled elements (38%) do not reach 4.5:1. WCAG does not limit them.
 
-## Ліцензії
+## Licences
 
-- Код, малюнки значків і дизайн: © 2026 Volodymyr Hrebnov, [GPL-3.0-or-later](LICENSE).
-- Контури логотипів програм у `tools/arcticons.json`: проєкт [Arcticons](https://github.com/Arcticons-Team/Arcticons), [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Змінено колір, товщину й кінці ліній. Самі логотипи є торговельними марками їхніх власників.
-- `@material/material-color-utilities` (вбудовано в `tools/generator.js`): Google LLC, [Apache-2.0](LICENSES/Apache-2.0.txt).
+- Code, icon drawings and design: © 2026 Volodymyr Hrebnov, [GPL-3.0-or-later](LICENSE).
+- Outlines of program logos in `tools/arcticons.json`: the [Arcticons](https://github.com/Arcticons-Team/Arcticons) project, [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt). Colour, thickness and line ends were changed. The logos themselves are trademarks of their owners.
+- `@material/material-color-utilities` (built into `tools/generator.js`): Google LLC, [Apache-2.0](LICENSES/Apache-2.0.txt).
 
-Значки Papirus у проєкт не входять: тема посилається на встановлений у системі набір.
+The Papirus icons are not part of the project: the theme refers to the set installed in the system.
