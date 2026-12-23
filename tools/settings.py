@@ -755,16 +755,23 @@ class Window(Gtk.ApplicationWindow):
         self.status.set_text(tr('The wallpaper has almost no colour'))
 
     def swatch(self, index):
-        """A small round button in a colour of the wheel."""
+        """A small round button in a colour of the wheel, as the wheel shows it. The chosen one has a ring."""
         button = Gtk.Button(relief=Gtk.ReliefStyle.NONE, valign=Gtk.Align.CENTER, tooltip_text=self.wheel.name(index))
         button.get_accessible().set_name(self.wheel.name(index))
-        area = Gtk.DrawingArea()
-        area.set_size_request(16, 16)
+        # GTK gives this class to buttons with only a picture, and themes make those square.
+        button.get_style_context().add_class('image-button')
+        area = Gtk.DrawingArea(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
+        area.set_size_request(24, 24)
 
         def draw(_, context):
-            context.arc(8, 8, 8, 0, 2 * math.pi)
-            context.set_source_rgb(*rgb(self.styles.wheel[index]['seed']))
+            context.set_source_rgb(*self.look(index)['accent'])
+            context.arc(12, 12, 8, 0, 2 * math.pi)
             context.fill()
+            if index == self.wheel.chosen:
+                Gdk.cairo_set_source_rgba(context, self.get_style_context().get_color(self.get_state_flags()))
+                context.set_line_width(2)
+                context.arc(12, 12, 11, 0, 2 * math.pi)
+                context.stroke()
         area.connect('draw', draw)
         button.add(area)
         button.connect('clicked', lambda _: self.wheel.choose(index))
@@ -851,6 +858,7 @@ class Window(Gtk.ApplicationWindow):
         self.status.set_text('' if possible else tr('The start and the end are the same'))
         self.show_tweaks()
         self.wheel.queue_draw()
+        self.found.queue_draw()
         self.preview.queue_draw()
 
     def busy(self, active):
