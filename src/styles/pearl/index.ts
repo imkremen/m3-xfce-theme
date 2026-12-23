@@ -46,7 +46,7 @@ function design(values: Values, mode: Mode): Design {
     searchRadius: basic.bar / 2,
     headings: { 'large-title': [26, 700], 'title-1': [22, 700], 'title-2': [17, 700], 'title-3': [15, 600], 'title-4': [14, 600], heading: [13, 600], 'caption-heading': [12, 600] },
     motion: { fast: 100, normal: 200 },
-    focusWidth: 3, focusOffset: 0,
+    focusWidth: 3, focusOffset: 1,
     indicator: { active: 4, running: 4, thickness: 4, inset: 1 },
   };
   const primary = solid(accent, onAccent, readable, [0.08, 0.18], '#000000');

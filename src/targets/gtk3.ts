@@ -2,7 +2,7 @@ import { disabledText, type PartName, type Theme } from '../core/design.ts';
 import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { gtk3Programs } from './gtk3-programs.ts';
 import { gtk3Xfce } from './gtk3-xfce.ts';
-import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
+import { box, cellProgress, cssColor, errorFocus, focus, look, paint, square, windowButtons } from './emit.ts';
 import { formsCss } from './forms.ts';
 
 export function gtk3Css(theme: Theme): string {
@@ -49,6 +49,7 @@ ${mark('menuitem', 'menubarItem')}
 ${mark('menu menuitem, .menu menuitem, modelbutton.flat', 'menuItem')}
 ${mark('treeview, iconview, .view', 'cell')}
 ${mark('entry, spinbutton', 'field')}
+${errorFocus(':focus', theme)}
 spinbutton entry:focus { box-shadow: none; }
 
 /* Drop-down list: an outlined button */
@@ -78,8 +79,9 @@ menuitem check, menuitem radio { margin: 0 8px 0 0; }
 menuitem arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 menuitem arrow:dir(rtl) { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic-rtl"); }
 menu > arrow { min-height: 16px; background-color: ${cssColor(part.menu.rest.bg!)}; }
-menu > arrow.top { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
-menu > arrow.bottom { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+/* GTK leaves room for the arrows at the very edge, so they go over the padding of the menu and not over an item. */
+menu > arrow.top { margin-top: -${t.menuPadding}px; -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
+menu > arrow.bottom { margin-bottom: -${t.menuPadding}px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
 /* Tooltip, popover, dialog */
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; }
@@ -117,13 +119,13 @@ treeview.view header button { ${box(part.columnHeader)} font-size: ${t.captionSi
 ${look('treeview.view header button', part.columnHeader)}
 treeview.view.expander { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); color: ${c.dim}; }
 treeview.view.expander:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; color: ${c.onAccent}; }
-treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
+${cellProgress(theme)}
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 /* Calendar: the selected day, the names of days, the days of neighbouring months */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
-calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected!.rest)} }
+/* GTK writes the day at the top of its cell, so the ground ends below it earlier. */
+calendar:selected { border-style: solid; border-color: transparent; border-width: 0 0 6px; background-clip: padding-box; border-radius: ${part.cell.radius}px / ${part.cell.radius}px ${part.cell.radius}px ${part.cell.radius + 6}px ${part.cell.radius + 6}px; ${paint(part.cell.selected!.rest)} }
 calendar.header { border: none; border-radius: 0; background-color: transparent; }
 calendar.button { background-color: transparent; color: ${c.dim}; }
 calendar.button:hover { color: ${c.text}; }

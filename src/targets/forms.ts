@@ -58,14 +58,19 @@ notebook > header > tabs { padding: 2px; border-radius: ${part.tab.radius + 2}px
     const [group, never] = toolkit === 3 ? ['frame > border', 'frame > border.flat, statusbar frame > border, notebook.frame > stack > frame > border'] : ['frame', 'frame.flat, statusbar frame'];
     rules.push(`/* A group is a card without a line. */\n${group} { border-color: transparent; border-radius: ${t.buttonRadius}px; background-color: ${forms.group}; }\n${never} { background-color: transparent; }`);
   }
+  if (part.field.focus === 'glow') {
+    const state = toolkit === 3 ? ':focus' : ':focus-within';
+    rules.push(`/* The button beside the field would cover a glow around it. */\ncombobox entry${state} { box-shadow: inset 0 0 0 ${t.focusWidth - 1}px ${c.focus}; }`);
+  }
   if (forms.searchRadius !== undefined) rules.push(`entry.search { border-radius: ${forms.searchRadius}px; }`);
   if (forms.spinButton) {
     const button = forms.spinButton;
+    const buttons = 'spinbutton button, spinbutton button.image-button';
     const inner = t.control - 2 * (part.field.border ? 1 : 0);
     rules.push(`/* Buttons in a number field */
-${look('spinbutton button', button)}
-spinbutton button { ${square(part.button, button.height)} margin: ${(inner - button.height) / 2}px; border-radius: ${button.radius}px; }
-spinbutton.vertical button { ${height(t.control)} margin: 0; }`);
+${look(buttons, button)}
+${buttons} { ${square(part.button, button.height)} margin: ${(inner - button.height) / 2}px; border-radius: ${button.radius}px; }
+${each(buttons, '').replaceAll('spinbutton ', 'spinbutton.vertical ')} { ${height(t.control)} margin: 0; }`);
   }
   return rules.length ? `\n/* Forms of this style */\n${rules.join('\n')}\n` : '';
 }

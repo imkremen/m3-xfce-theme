@@ -91,7 +91,7 @@ function design(values: Values, mode: Mode): Design {
     },
     windowButtons: { side: 'right', title: 'left', width: 46, height: metrics.bar, radius: 0, gap: 0, offset: 0, signs: 'always' },
     forms: {
-      ...usualForms, dot: 10, mixed: 'square', menuMarks: 'plain', progress: density === 'comfortable' ? 4 : 2, rail: surfaces.outline, scrollRest: 2,
+      ...usualForms, dot: 10, mixed: 'square', menuMarks: 'plain', progress: highContrast ? 4 : density === 'comfortable' ? 4 : 2, rail: surfaces.outline, scrollRest: 2,
       spinButton: { ...bordered(clear(card, dim, text, readable, touch), 'transparent'), height: metrics.control - 2, radius: 3 },
     },
     icons: flatIcons(surfaces, seed, mode),

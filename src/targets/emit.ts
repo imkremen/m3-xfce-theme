@@ -53,8 +53,8 @@ export const marker = ({ marker: mark }: Part): string =>
 /** Square of a button that holds only a picture. */
 export const square = (part: Part, size: number): string => `min-width: ${size - 2 * edge(part)}px; ${height(size, 0, edge(part))}`;
 
-/** Buttons of windows, where they have a form of their own. `names` are the selectors of the three that every window has. */
-export function windowButtons({ parts, windowButtons: b, metrics }: Theme, all: string, names: { close: string; minimize: string; maximize: string }): string {
+/** Buttons of windows, where they have a form of their own. `names` are the selectors of the three that every window has, `above` is the space above and below. */
+export function windowButtons({ parts, windowButtons: b, metrics }: Theme, all: string, names: { close: string; minimize: string; maximize: string }, above = 0): string {
   const { windowButton, closeButton, minimizeButton, maximizeButton, barButton } = parts;
   const plain = b.width === metrics.control && b.height === metrics.control && b.radius === barButton.radius;
   if (plain) return look(names.close, closeButton);
@@ -66,7 +66,7 @@ export function windowButtons({ parts, windowButtons: b, metrics }: Theme, all: 
       (part.inactive ? `${each(selector, ':backdrop:not(:hover)')} { ${paint({ ...part.inactive.rest, fg: hidden ? 'transparent' : part.inactive.rest.fg! })} }\n` : '');
   };
   return `
-${all} { min-width: ${b.width - 2 * edges}px; ${height(b.height, 0, edges)} padding: 0; margin: 0 ${b.gap / 2}px; border-radius: ${b.radius}px; }
+${all} { min-width: ${b.width - 2 * edges}px; ${height(b.height, 0, edges)} padding: 0; margin: ${px(above)} ${b.gap / 2}px; border-radius: ${b.radius}px; }
 ${look(all, windowButton)}${one(names.close, closeButton)}${one(names.minimize, minimizeButton)}${one(names.maximize, maximizeButton)}`;
 }
 
@@ -75,6 +75,19 @@ export function look(selector: string, { rest, hover, pressed }: Look): string {
   const rule = (suffix: string, state: Paint): string => (paint(state) ? `${each(selector, suffix)} { ${paint(state)} }\n` : '');
   return `\n${rule('', rest)}${rule(':hover', hover)}${rule(':active', pressed)}`;
 }
+
+/** A field with an error stays red while it has the focus. */
+export const errorFocus = (state: string, { surfaces, metrics }: Theme): string =>
+  `${each('entry.error, spinbutton.error', state)} { border-color: ${surfaces.error}; box-shadow: inset 0 0 0 ${metrics.focusWidth + 1}px ${surfaces.error}; }`;
+
+/** Progress in a cell of a table. On a selected row, which can have the colour of the bar, it lies on the ground of the list. */
+export const cellProgress = ({ surfaces: c }: Theme): string => {
+  const chosen = (name: string): string => `treeview.view.${name}:selected, treeview.view.${name}:selected:hover, treeview.view.${name}:selected:backdrop, treeview.view.${name}:selected:backdrop:hover`;
+  return `treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; color: ${c.onAccent}; }
+treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
+${chosen('trough')} { background-color: ${c.list}; background-image: none; color: ${c.text}; }
+${chosen('progressbar')} { background-color: ${c.accent}; background-image: none; color: ${c.onAccent}; box-shadow: inset 0 0 0 1px ${c.list}; }`;
+};
 
 /** Fade only the given properties; GTK skips this when animations are turned off in the system. */
 export function fade(milliseconds: number, ...properties: string[]): string {

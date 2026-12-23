@@ -1,4 +1,4 @@
-import { haloOf, opaque, plainBorder, ringOf, sharedSelection, type Border, type Layer, type Look, type Paint, type Part, type Shadow, type Theme } from '../core/design.ts';
+import { faded, haloOf, opaque, plainBorder, ringOf, sharedSelection, type Border, type Layer, type Look, type Paint, type Part, type Shadow, type Theme } from '../core/design.ts';
 import { chevrons, gtkMarks, icon, upAndDown, windowSigns, type Files } from './images.ts';
 
 /**
@@ -197,7 +197,7 @@ export function kvantumFiles(theme: Theme): Files {
       }
     }
   }
-  for (const [state, paint] of [['normal', part.slider.rest], ['focused', part.slider.hover], ['pressed', part.slider.pressed], ['disabled', { bg: c.outline }]] as [string, Paint][]) {
+  for (const [state, paint] of [['normal', part.slider.rest], ['focused', part.slider.hover], ['pressed', part.slider.pressed], ['disabled', { bg: faded(theme, c.window, opaque(part.slider.rest.bg!)) }]] as [string, Paint][]) {
     const all = t.mark + 2 * t.halo;
     const more = (forms.knob ?? t.mark) - t.mark;
     const halo = haloOf(paint) ?? haloOf(part.slider.rest);

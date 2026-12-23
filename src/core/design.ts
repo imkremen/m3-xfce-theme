@@ -284,8 +284,10 @@ export const menuLine = ({ border, rest }: Part): string => {
 export const ringOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => one.inset);
 export const haloOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => !one.inset && !one.blur);
 
-/** Text of a disabled part where the toolkit has no opacity. */
-export const disabledText = ({ surfaces, metrics }: Design, surface: string): string => overlay(surface, surfaces.text, metrics.disabled);
+/** Colour of a disabled part where the toolkit has no opacity. */
+export const faded = ({ metrics }: Design, surface: string, color: string): string => overlay(surface, color, metrics.disabled);
+
+export const disabledText = (design: Design, surface: string): string => faded(design, surface, design.surfaces.text);
 
 /**
  * Selection in Qt programs. They write text in this colour on the window and on cards, and they also put
