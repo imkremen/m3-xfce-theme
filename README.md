@@ -15,7 +15,7 @@ A theme generator for Xfce with several styles. You give it one colour, a style 
 There are no ready-made themes in the project: `apply.sh` makes the one you chose on your computer in a few seconds (it needs `gjs`, which MX Linux has). There are four styles:
 
 - **Material 2025**, after Material 3: round buttons, backgrounds with a touch of the colour. The default.
-- **Material 2026**: the same shapes with the newest colours of Material, where the accent is the chosen colour itself and tints the backgrounds too.
+- **Material 2026**: the same shapes with the newest colours of Material, made from the chosen colour itself, which tints the backgrounds too.
 - **Facet**, after Fluent 2: small corners, thin borders, a short line beside what is selected.
 - **Pearl**, after macOS: capsules, the accent under what is selected, round window buttons on the left.
 
@@ -132,7 +132,7 @@ It works from a copy of the generator and the scripts in `~/.local/share/onecoat
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
-The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture. If the picture has several, up to four appear next to the button. For a grey picture Material takes its muted palette.
+The Colours of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture. If the picture has several, up to four appear next to the button. For a grey picture Material takes its muted palette.
 
 ### Languages
 

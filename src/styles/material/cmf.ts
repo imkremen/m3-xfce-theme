@@ -5,11 +5,24 @@ import { normalizeSeed } from '../../core/options.ts';
 import { levels, quietTones, quietest, statusColours, type Contrast, type Palette, type Role } from './palette.ts';
 
 /**
- * CMF, the one scheme that the Material rules of 2026 define: the accent is the chosen colour itself, as far as it can be read,
- * and the backgrounds carry a fifth of its chroma. Written after `scheme_cmf.ts` and `color_spec_2026.ts` of
+ * CMF, the one scheme that the Material rules of 2026 define: containers have the chosen colour itself, the accent is next to it
+ * and can be read, and the backgrounds carry a fifth of its chroma. Written after `scheme_cmf.ts` and `color_spec_2026.ts` of
  * material-color-utilities (Google, Apache-2.0), because the package on npm (0.4.0) does not have them yet.
- * Its optional second colour is left out.
+ * Its optional second colour is left out. The values are the library's own (test/cmf.json), except for quiet buttons and
+ * selected rows, which follow one rule for all of Material.
  */
+
+/** The tone at which a palette shows the most of its colour, coming from the light or from the dark end. */
+function fullest({ hue, chroma }: TonalPalette, from: 0 | 100): number {
+  let answer: number = from;
+  let best = Hct.from(hue, chroma, from).chroma;
+  for (let tone: number = from; best < chroma && tone >= 0 && tone <= 100;) {
+    tone += from ? -1 : 1;
+    const next = Hct.from(hue, chroma, tone).chroma;
+    if (next > best) [answer, best] = [tone, next];
+  }
+  return answer;
+}
 
 /** A red apart from the chosen colour, so that an error does not look like the accent. */
 function errorHue(hue: number): number {
@@ -46,18 +59,29 @@ export function createCmfPalette(seed: string, mode: Mode, contrast: Contrast = 
   const neutral = source.chroma * 0.2;
   const text = palette(neutral * 1.7);
 
-  // It moves away from the chosen colour only when it could not be read.
-  const wanted = source.chroma <= 12 ? (dark ? 80 : 40) : source.tone;
-  const accent = dark ? Math.max(wanted, seen(curves.accent)) : Math.min(wanted, seen(curves.accent));
-  const original = !dark && source.chroma <= 12 ? 90 : source.tone > 55 ? clampDouble(61, 90, source.tone) : clampDouble(30, 49, source.tone);
-  // On a middle tone neither white nor black text reaches the 7:1 of high contrast.
-  const container = level < 1 ? original : original > 55 ? Math.max(original, Tones.lighterUnsafe(0, 7.5)) : Math.min(original, Tones.darkerUnsafe(100, 7.5));
+  /** Moves the tone of a part until it has the contrast, and out of the middle tones, on which no text reads well. */
+  const settled = (tone: number, curve?: readonly [number, number, number]): number => {
+    const behind = hardest[mode];
+    const found = !curve || Tones.ratioOfTones(behind, tone) >= ratio(curve) ? tone : DynamicColor.foregroundTone(behind, ratio(curve));
+    return found >= 57 ? Math.max(65, found) : Math.min(49, found);
+  };
+  const edge = level > 0 ? curves.line : undefined;
+  /** An accent stands at least five tones apart from its container. */
+  const apart = (tone: number, from: number): number => settled(dark ? Math.max(tone, from + 5) : Math.min(tone, from - 5), curves.accent);
+
+  const faint = source.chroma <= 12;
+  const container = settled(!dark && faint ? 90 : source.tone > 55 ? clampDouble(61, 90, source.tone) : clampDouble(30, 49, source.tone), edge);
+  const accent = apart(faint ? (dark ? 80 : 40) : source.tone, container);
+  const secondContainer = settled(source.tone > 55 ? clampDouble(61, 90, source.tone) : clampDouble(20, 49, source.tone), edge);
+  const second = apart(source.tone, secondContainer);
+  const red = palette(Math.max(source.chroma, 50), errorHue(source.hue));
+  const error = apart(fullest(red, 100), settled(fullest(red, dark ? 0 : 100), edge));
   const on = (tone: number): number => DynamicColor.foregroundTone(tone, ratio(curves.on));
 
   // Quiet buttons and selected rows as with the other palettes: not as strong as the accent, but not grey on a coloured background.
   const quiet = palette(Math.max(Math.min(source.chroma * 0.5, quietest), neutral * 1.4));
   const quietTone = quietTones[contrast]?.[mode];
-  const tone = quietTone ?? (dark ? 25 : 90);
+  const tone = quietTone ?? settled(dark ? clampDouble(20, 49, fullest(quiet, 0)) : clampDouble(61, 90, fullest(quiet, 100)));
 
   const colours: Record<Exclude<Role, keyof ReturnType<typeof statusColours>>, number> = {
     ...(Object.fromEntries(Object.entries(grounds).map(([role, [tones, share]]) => [role, palette(neutral * share).tone(tones[mode])])) as Record<keyof typeof grounds, number>),
@@ -66,15 +90,15 @@ export function createCmfPalette(seed: string, mode: Mode, contrast: Contrast = 
     out: text.tone(seen(curves.outline)),
     olv: text.tone(seen(curves.line)),
     p: primary.tone(accent),
-    op: primary.tone(quietTone === undefined ? on(accent) : dark ? 0 : 100),
+    op: primary.tone(on(accent)),
     pc: primary.tone(container),
     opc: primary.tone(on(container)),
     sc: quiet.tone(tone),
     osc: quietTone === undefined ? quiet.tone(on(tone)) : text.tone(seen(curves.text[mode])),
-    t: tertiary.tone(accent),
-    tc: tertiary.tone(container),
-    otc: tertiary.tone(on(container)),
-    err: palette(Math.max(source.chroma, 50), errorHue(source.hue)).tone(seen(curves.accent)),
+    t: tertiary.tone(second),
+    tc: tertiary.tone(secondContainer),
+    otc: tertiary.tone(on(secondContainer)),
+    err: red.tone(error),
   };
   return Object.fromEntries(Object.entries({ ...colours, ...statusColours(contrast, mode) }).map(([role, color]) => [role, hexFromArgb(color).toUpperCase()])) as Palette;
 }
