@@ -37,3 +37,5 @@ export type Step = Common & (
 
 export const XFCE = ['XFCE'] as const;
 export const CINNAMON = ['X-CINNAMON'] as const;
+/** Desktops whose windows Openbox or labwc draws. */
+export const OPENBOX = ['OPENBOX', 'LABWC', 'WLROOTS', 'LXQT', 'LXDE', 'BUDGIE'] as const;

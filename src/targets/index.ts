@@ -10,7 +10,8 @@ import { cinnamonCss } from './cinnamon.ts';
 import { base16, coloursJson } from './colours.ts';
 import { sourceView } from './editor.ts';
 import { kvantumFiles } from './kvantum.ts';
-import { CINNAMON, XFCE, type Step } from './steps.ts';
+import { openboxFiles } from './openbox.ts';
+import { CINNAMON, OPENBOX, XFCE, type Step } from './steps.ts';
 import { alacritty, kitty, xfceTerminal, xfceTerminalSettings } from './terminal.ts';
 import { xfwm4Files } from './xfwm4.ts';
 
@@ -117,6 +118,16 @@ export const targets = {
     place: 'themes',
     folders: (theme) => ({ '': { 'cinnamon/cinnamon.css': cinnamonCss(theme) } }),
     steps: () => [{ do: 'gsettings', schema: 'org.cinnamon.theme', key: 'name', value: '{theme}', reread: 'cinnamon' }],
+  },
+  /**
+   * Window frames of Openbox and labwc, which LXQt, LXDE and Budgie use. Both keep the name of the theme in an XML file with
+   * everything else that the user has set, so nothing here chooses the theme for them.
+   */
+  openbox: {
+    desktops: OPENBOX,
+    place: 'themes',
+    folders: (theme) => ({ '': under('openbox-3', openboxFiles(theme)) }),
+    steps: () => [],
   },
   /**
    * Colour schemes of terminals. Putting a scheme where the program lists it changes nothing by itself; that the program

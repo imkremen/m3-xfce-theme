@@ -78,13 +78,13 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово), `vibrant`, насиченіша палітра, або `neutral`, майже сіра. `--contrast`: `standard` (типово), `medium` (лише Material) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--rules`: `2021` (типово) або `2025`, де акцент спокійніший, а темні фони темніші. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
+`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово), `vibrant`, насиченіша палітра, або `neutral`, майже сіра. `--contrast`: `standard` (типово), `medium` (лише Material) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--rules`: `2021` (типово) або `2025`, де акцент спокійніший, а темні фони темніші. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `openbox`, `terminal`, `editor`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
 
 | Команда | Що робить |
 |---|---|
 | `npm test` | тести генератора |
 | `npm run test:python` | тести `apply.sh`, `restore.sh`, розкладу й вікна в тимчасовій домашній теці |
-| `npm run test:pictures` | малює елементи GTK 2, 3, 4 і Qt опублікованою та вашою версією і показує, що змінилося на вигляд |
+| `npm run test:pictures` | малює елементи GTK 2, 3, 4 і Qt та рамки вікон Cinnamon і Openbox опублікованою та вашою версією і показує, що змінилося на вигляд |
 | `npm run bundle` | генератор одним файлом для `apply.sh` і таблиця кольорів для вікна |
 | `npm run typecheck` | перевірка типів |
 | `npm run design-system` | файли дизайн-системи в `dist/design-system/project` |
@@ -177,6 +177,8 @@ sudo apt install qt-style-kvantum
 `apply.sh` кладе колірну схему Onecoat серед готових схем Xfce Terminal, kitty, Alacritty і редакторів на GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), якщо ці програми встановлено. Саме по собі це нічого не змінює: схему ви обираєте в програмі.
 
 `sh tools/apply.sh --programs on M3-Violet-Dark` одразу дає ці кольори Xfce Terminal, kitty (від 0.38) і Mousepad, і вони йдуть за кожною зміною теми, зокрема за розкладом дня й ночі; `--programs off` повертає їхні попередні кольори. У вікні Onecoat це позначка «Термінал і текстовий редактор у кольорах теми». Для Alacritty додайте `"~/.config/alacritty/themes/onecoat.toml"` до `import` у своєму `alacritty.toml`: змінений файл він перечитує сам.
+
+На LXQt, LXDE, Budgie та з самим Openbox чи labwc тема має ще рамки вікон, меню й перемикач вікон для Openbox (`openbox-3/themerc`). Сам Onecoat їх не вмикає, бо ці програми тримають назву теми серед інших ваших налаштувань: виберіть тему в налаштуваннях Openbox (`obconf`, `obconf-qt`) або впишіть її назву в `<theme><name>` у `~/.config/labwc/rc.xml`. Це нове, на самих цих середовищах ще не перевірене; на пробному екрані Openbox 3.6 і labwc 0.7 намалювали все правильно.
 
 Усі кольори, крім «чорного», мають щонайменше такий контраст, як текст на фоні, і у світлій темі теж.
 

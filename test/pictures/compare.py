@@ -4,7 +4,7 @@
 python3 test/pictures/compare.py [BEFORE] [FOLDER]
 BEFORE is a commit (default: origin/main) or a path to its generator.js. The pictures stay in FOLDER
 (default: dist/pictures); nothing is sent anywhere. A difference is not an error: look whether you meant it.
-Needs xvfb, gjs, python3-gi, python3-cairo and, for each toolkit, its library; toolkits that are missing are named and left out.
+Needs xvfb, gjs, python3-gi, python3-gi-cairo, python3-cairo and, for each toolkit, its library or program; toolkits that are missing are named and left out.
 """
 import concurrent.futures
 import contextlib
@@ -34,7 +34,7 @@ THEMES = {
     'pearl-loud': ('pearl', 'light', LOUD),
 }
 OLD = {'material-dark': 'M3-Violet-Dark', 'material-light': 'M3-Violet-Light', 'material-loud': 'M3-Green-Light-Vibrant-Contrast-Tint3-Comfortable'}
-TOOLKITS = ['gtk2', 'gtk3', 'gtk4', 'qt']
+TOOLKITS = ['gtk2', 'gtk3', 'gtk4', 'qt', 'cinnamon', 'openbox']
 MISSING = 77
 
 
@@ -56,7 +56,9 @@ def make(generator, home, label):
         arguments = [f'{home}/choice.json', mode, made, 'rounded']
         with open(arguments[0], 'w', encoding='utf-8') as file:
             json.dump({'format': 1, 'style': style, 'options': options}, file)
-    done = subprocess.run(['gjs', '-m', generator, *arguments], capture_output=True, text=True)
+    # Without the name of a desktop every target is made.
+    env = {key: value for key, value in os.environ.items() if key != 'XDG_CURRENT_DESKTOP'}
+    done = subprocess.run(['gjs', '-m', generator, *arguments], capture_output=True, text=True, env=env)
     if done.returncode:
         if 'style' in done.stderr:
             return None
@@ -143,7 +145,7 @@ def main():
             lines.append(f'| {toolkit} | | not drawn: {reason} |')
             continue
         for name in THEMES:
-            if not names['before', name]:
+            if not names['before', name] or lacking[toolkit, name, 'before']:
                 lines.append(f'| {toolkit} | {name} | new |')
                 continue
             lines.append(f'| {toolkit} | {name} | {difference(*(f"{folder}/{toolkit}-{name}-{version}.png" for version in generators)) or "none"} |')

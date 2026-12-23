@@ -551,7 +551,8 @@ test('theme.json says what every target changes, and where', () => {
     return JSON.parse(String(foldersOf(made, only)[made.theme.name]!['theme.json'])).steps;
   };
   const all = stepsOf('material');
-  assert.deepEqual([...new Set(all.map((step) => step.target))], targetNames);
+  // The theme of Openbox is chosen by the user, in the settings of their desktop.
+  assert.deepEqual([...new Set(all.map((step) => step.target))], targetNames.filter((one) => one !== 'openbox'));
   for (const step of all.filter((one) => one.do === 'xfconf')) assert.deepEqual(step.desktops, ['XFCE'], step.property);
   assert.ok(stepsOf('material', ['kvantum']).every((step) => step.target === 'kvantum'));
   // Only a style with the buttons on the left changes their side; undoing it needs no step.
@@ -563,10 +564,11 @@ test('theme.json says what every target changes, and where', () => {
 test('a desktop gets only the targets of use there', () => {
   const but = (...left: string[]) => targetNames.filter((one) => !left.includes(one));
   assert.deepEqual(targetsFor(''), targetNames);
-  assert.deepEqual(targetsFor('XFCE'), but('cinnamon'));
-  assert.deepEqual(targetsFor('xfce'), but('cinnamon'));
-  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon'));
-  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4'));
+  assert.deepEqual(targetsFor('XFCE'), but('cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('xfce'), but('cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4', 'openbox'));
+  for (const desktop of ['LXQt', 'Budgie:GNOME', 'labwc:wlroots']) assert.deepEqual(targetsFor(desktop), but('xfwm4', 'cinnamon'), desktop);
 });
 
 test('colours.json has every surface of the theme by its name', () => {
@@ -668,6 +670,33 @@ test('GTK 3 names the accent as GTK 4 does, for Firefox and the portal of Xfce',
     assert.deepEqual(Object.keys(gtk3).sort(), ['accent_bg_color', 'accent_color', 'accent_fg_color']);
     assert.deepEqual(gtk3, defined('gtk-4.0/gtk.css'));
   }
+});
+
+test('Openbox gets plain colours, and coloured buttons keep their signs for the pointer', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    const files = foldersOf(made, ['openbox'])[made.theme.name]!;
+    const label = `${style.id} ${mode}`;
+    const rows = Object.fromEntries(String(files['openbox-3/themerc']).split('\n').filter((line) => /^[\w*]/.test(line)).map((line) => line.split(/: ?/) as [string, string]));
+    for (const [name, value] of Object.entries(rows)) assert.match(value, name.endsWith('color') ? /^#[0-9A-F]{6}$/i : /^(\d+|flat solid|parentrelative|left|center|shadow=n)$/, `${label}: ${name}`);
+    assert.equal(rows['window.active.title.bg.color'], made.theme.surfaces.raised, label);
+    assert.equal(rows['window.active.label.text.color'], made.theme.surfaces.text, label);
+    const [ground, ink] = ['menu.items.active.bg.color', 'menu.items.active.text.color'].map((name) => rows[name]!);
+    assert.ok(contrast(ground!, ink!) >= 4.5, `${label}: chosen menu item`);
+    assert.equal('openbox-3/close_hover.xbm' in files, made.theme.windowButtons.signs === 'hover', label);
+    for (const [file, text] of Object.entries(files).filter(([one]) => one.endsWith('.xbm'))) {
+      const size = Number(/_width (\d+)/.exec(String(text))![1]);
+      assert.equal(String(text).match(/0x[0-9a-f]{2}/g)!.length, size * Math.ceil(size / 8), `${label}: ${file}`);
+    }
+  }
+});
+
+test('the frames that Cinnamon draws have no shadow of ours and no round corners when maximized', () => {
+  const made = themeOf({ mode: 'dark' });
+  const css = String(foldersOf(made, ['gtk'])[made.theme.name]!['gtk-3.0/gtk.css']);
+  // muffin puts the state on the node itself, and only the last rule of equal weight counts.
+  assert.ok(css.indexOf('\ndecoration {') < css.indexOf('.ssd decoration {'));
+  assert.match(css, /\.ssd decoration\.maximized, \.ssd decoration\.tiled \{ border-radius: 0; box-shadow: none; \}/);
 });
 
 test('the Cinnamon shell gets CSS that St reads, made from the design', () => {

@@ -21,7 +21,7 @@ flowchart LR
   file[Theme file] --> style[Style]
   style --> design[Design: ready data]
   design --> check[Contrast check]
-  check --> targets[Targets: GTK, xfwm4, Kvantum, Cinnamon, icons]
+  check --> targets[Targets: GTK, xfwm4, Kvantum, Cinnamon, Openbox, icons]
   check --> preview[Preview in the window]
   targets --> recipe[Theme folders + recipe]
   recipe --> engine[Applying with a journal]
@@ -195,6 +195,7 @@ interface Target {
 | xfwm4 | yes, as a picture | no, the edge is not smoothed | yes | through picom |
 | GTK 2 (murrine) | no | no | no | no |
 | Cinnamon | to check | yes | to check | to check |
+| Openbox, labwc | not used | no | no | no |
 
 GTK 2 is simplified on purpose: there are few such programs, and drawing them with pictures would break Qt without Kvantum, which takes its colours from there.
 

@@ -104,6 +104,9 @@ decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-sha
 .background.csd:not(.popup) { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
 .background.csd.maximized, .background.csd.fullscreen, .background.csd.tiled, .background.solid-csd { border-radius: 0; }
 .maximized headerbar:first-child, .fullscreen headerbar, .tiled headerbar { border-radius: 0; }
+/* The frames that Cinnamon draws: it adds a shadow itself, and puts the state on the node, where the rules above do not see it. */
+.ssd decoration { margin: 0; box-shadow: 0 0 0 1px ${c.line}; }
+.ssd decoration.maximized, .ssd decoration.tiled { border-radius: 0; box-shadow: none; }
 button.titlebutton { ${square(part.button, t.control)} padding: 0; }
 ${windowButtons(theme, 'headerbar button.titlebutton, .titlebar button.titlebutton', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') })}
 

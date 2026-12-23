@@ -78,13 +78,13 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--rules`: `2021` (default) or `2025`, where the accent is calmer and dark backgrounds are darker. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--rules`: `2021` (default) or `2025`, where the accent is calmer and dark backgrounds are darker. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `openbox`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
 | `npm test` | tests of the generator |
 | `npm run test:python` | tests of `apply.sh`, `restore.sh`, the schedule and the window, in a temporary home folder |
-| `npm run test:pictures` | draws the widgets of GTK 2, 3, 4 and Qt with the published version and with yours, and lists what looks different |
+| `npm run test:pictures` | draws the widgets of GTK 2, 3, 4 and Qt and the window frames of Cinnamon and Openbox with the published version and with yours, and lists what looks different |
 | `npm run bundle` | the generator as one file for `apply.sh`, and the colour table for the window |
 | `npm run typecheck` | type check |
 | `npm run design-system` | design system files in `dist/design-system/project` |
@@ -185,6 +185,8 @@ Then log out and in. It does not matter whether you install it before the theme 
 `apply.sh` puts a colour scheme called Onecoat among the presets of Xfce Terminal, kitty, Alacritty and of editors with GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), where these programs are installed. By itself this changes nothing: you choose the scheme in the program.
 
 `sh tools/apply.sh --programs on M3-Violet-Dark` lets Xfce Terminal, kitty (0.38 and newer) and Mousepad take the colours at once and follow every change of the theme, day and night included; `--programs off` gives them their earlier colours back. In the Onecoat window this is the tick Terminal and text editor in the colours of the theme. For Alacritty add `"~/.config/alacritty/themes/onecoat.toml"` to `import` in your `alacritty.toml`; it reads a changed file again by itself.
+
+On LXQt, LXDE, Budgie and with plain Openbox or labwc the theme also has window frames, a menu and a window switcher for Openbox (`openbox-3/themerc`). Onecoat does not switch them on, because these programs keep the name of the theme among other settings of yours: choose the theme in the settings of Openbox (`obconf`, `obconf-qt`), or write its name into `<theme><name>` in `~/.config/labwc/rc.xml`. New and not tried yet on these desktops; Openbox 3.6 and labwc 0.7 drew it right on a test screen.
 
 All colours but "black" have at least the contrast of text on the background, in the light theme too.
 

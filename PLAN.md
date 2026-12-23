@@ -44,13 +44,13 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - done, not checked in the VM: Flatpak without the permission for `~/.themes`, through `~/.local/share/flatpak/extension/org.gtk.Gtk3theme.<name>/<architecture>/3.22`. libadwaita still needs the permission for `xdg-config/gtk-4.0`;
    - Firefox looks for the light pair of a dark theme by removing `-Dark` from the name (`Cobalt-a1b2c3`): try a link with that name. Our names must not start with `adw`, `Breeze` or `Yaru`.
 6. Cinnamon (Linux Mint): a target `cinnamon` from the description of the style. First version in PR #1, not seen in the VM: `src/targets/cinnamon.ts` writes `cinnamon/cinnamon.css` (panels, applets, window list, menus, main menu, calendar, dialogs, notifications, tooltips, OSD, Alt+Tab, workspaces, scroll bars, desklets), made only on Cinnamon; `apply.sh` does not switch Cinnamon to it yet. Its class names follow Cinnamon's default theme and still have to be checked against oomox-gtk-theme and in the VM.
-   - Frames: muffin draws them from the CSS of the current GTK 3 theme and does not read `metacity-1`, so no separate target is needed. Add rules for `window.background.ssd`, `decoration`, `headerbar.titlebar.default-decoration` and `button.titlebutton` to GTK 3; check the height of the title bar and the buttons. First see in the VM what the present theme gives unchanged.
+   - Frames: muffin draws them from the CSS of the current GTK 3 theme and does not read `metacity-1`, so no separate target is needed. Done, not checked in the VM: rules for `.ssd decoration`, so that the shadow is not drawn twice and a maximized window has no round corners; the title bar and the buttons were right as they were. `test/pictures/cinnamon.py` draws the frames the way muffin does. To check in the VM: the height of the title bar, the corners, the line around the window.
    - Panel, menu and the rest: `cinnamon/cinnamon.css`. Check the list of elements against `src/cinnamon/scss` in oomox-gtk-theme (GPL-3.0, compatible with ours) and Cinnamon's standard theme. The panel has four sides and three zones, its border can have only one colour. SVG where a shape is needed, no raster pictures.
    - Applying: `org.cinnamon.theme name`; the D-Bus method `ReloadTheme` reads it again without a new name, but does not help the frames.
    - A style set for Mint's "Themes": a JSON description in `/usr/share/cinnamon/styles.d` from the package (whether it appears there is not checked).
    - Pictures in the VM for the current and the previous version of Mint, and separately the transparency of Nemo's dialogs.
 7. Then desktops in this order (the size is a rough estimate). A new target comes only with automatic pictures, and is not switched on without asking after an update of the package:
-   - `openbox-3/themerc`, small: one file for Openbox, labwc, LXQt and Budgie;
+   - `openbox-3/themerc`, one file for Openbox, labwc, LXQt and Budgie: done, with automatic pictures from a real Openbox, seen once in labwc 0.7.1, not checked on the desktops themselves. The user chooses the theme by hand. Left: an adapter that writes the name into `rc.xml` (`lxqt-rc.xml`, `lxde-rc.xml`), so that the theme follows the schedule;
    - LXQt, small: the panel in `~/.local/share/lxqt/themes/<name>/lxqt-panel.qss`, chosen in `lxqt.conf`, picked up live; Kvantum already exists;
    - MATE, medium: `metacity-1/metacity-theme-3.xml` with colours through `gtk:custom(name, fallback)`, one XML for all colours; the panel through GTK 3; `marco-message reload-theme` reads it again;
    - Plasma, medium: the colour scheme, then frames (Aurorae only for another shape, because Breeze colours the frame from the scheme) and a global theme. Plasma does not apply a scheme with the same name again; the hash in our names already solves that. The kde-gtk-config service writes `gtk.css` itself, so the `@import` of item 5 is needed;
@@ -65,7 +65,7 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - done: the 16 terminal colours through HCT (`src/styles/terminal.ts`).
 9. Terminals and editors. Done, seen in Xfce Terminal 1.1.3 and Mousepad 0.6.1 under Xvfb, not checked in the VM: schemes for Xfce Terminal, kitty, Alacritty and GtkSourceView among the presets of the programs, and `--programs on` lets Xfce Terminal, kitty and Mousepad follow the theme. kitty and Alacritty were not run. The same choice is a tick in the window. Left: other programs through the files of item 5.
 10. Accessibility, cursors, paths:
-   - GTK 4.20 and newer: `transition` only without `prefers-reduced-motion`, high contrast also by `prefers-contrast`. Do not call our theme `HighContrast`: that is the name of the system one;
+   - GTK 4.20 and newer: `transition` only without `prefers-reduced-motion`, high contrast also by `prefers-contrast`. Tried and put off: GTK 4.14 calls `@media` an unknown rule, so every program would print a warning; come back to it when the oldest supported system has GTK 4.20. Do not call our theme `HighContrast`: that is the name of the system one;
    - WCAG 2.2 stays, do not move to APCA;
    - try the xfwm4 frame as a single SVG instead of the raster copies `-xhdpi`;
    - a coloured cursor: a separate target of low priority, XCursor and `cursors_scalable` (SVG) for Plasma;
@@ -74,7 +74,7 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
 
 To check in the VM first (everything from the research was read only in code and documentation):
 1. The colours of `gtk.css` in libadwaita 1.9 and newer.
-2. Cinnamon's frames with the present theme, unchanged.
+2. Cinnamon's frames: with the theme of 0.3.0 and with the two new rules.
 3. Whether open GTK 4 programs (4.22 and newer) update their colours when "reduce motion" is switched for 100 ms, as DankMaterialShell does.
 4. The theme as a Flatpak extension, hyphens in the name included.
 5. The themes in xfwl4 of Xfce 4.22 Pre1.
