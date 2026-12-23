@@ -204,6 +204,11 @@ test('calendars mark the chosen day, and icons of filled buttons take their text
   }
 });
 
+test('a dark theme names itself dark for programs of libhandy', () => {
+  // The library looks for this file when the desktop is dark, and takes Adwaita if it is missing.
+  for (const { files, theme } of variants) assert.equal('gtk-3.0/gtk-dark.css' in files, theme.mode === 'dark', theme.name);
+});
+
 test('checkboxes in lists keep their own background', () => {
   // They have the class of a cell, so a rule for `.view` with one more class would win over `check:checked`.
   for (const { files, palette: c } of variants) {

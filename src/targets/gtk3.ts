@@ -103,10 +103,13 @@ placessidebar .sidebar-icon:dir(rtl) { padding-left: 8px; }
 decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); margin: 12px; }
 .solid-csd decoration, .maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; margin: 0; box-shadow: none; }
 .csd.popup decoration, tooltip.csd decoration { border-radius: ${t.menuRadius}px; margin: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); }
-.csd headerbar:first-child, .csd .titlebar:not(headerbar) { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
-.background.csd:not(.popup) { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+.csd .titlebar { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+/* GTK draws the background of a window below its title bar, so rounding would cut two notches there. Only libhandy puts the title bar inside. */
+.background.csd.unified { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+/* A title bar of several parts is one surface: the outer one draws it with its round corners. */
+.titlebar headerbar { border-radius: 0; border-color: transparent; background-color: transparent; background-image: none; }
 .background.csd.maximized, .background.csd.fullscreen, .background.csd.tiled, .background.solid-csd { border-radius: 0; }
-.maximized headerbar:first-child, .fullscreen headerbar, .tiled headerbar { border-radius: 0; }
+.maximized .titlebar, .fullscreen .titlebar, .tiled .titlebar { border-radius: 0; }
 /* The frames that Cinnamon draws: it adds a shadow itself, and puts the state on the node, where the rules above do not see it. */
 .ssd decoration { margin: 0; box-shadow: 0 0 0 1px ${c.line}; }
 .ssd decoration.maximized, .ssd decoration.tiled { border-radius: 0; box-shadow: none; }

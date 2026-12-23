@@ -17,8 +17,8 @@ ${both('', chosen.rest, beside.rest)}
 /* Without focus Thunar itself draws the cell in theme_unfocused_selected_bg_color, and the style gives only
    the rectangle under the label, so it is transparent. The colour stays white, because the icon is multiplied by it. */
 .standard-view .view:active, .standard-view .view:selected:backdrop { background-color: rgba(255, 255, 255, 0); background-image: none; }
-/* Catfish makes the background of all sidebar cells transparent, so a gradient draws a checked check box. */
-${forms.mixed === 'square' ? '.sidebar check.view:checked' : '.sidebar check.view:checked, .sidebar check.view:indeterminate'} { background-image: linear-gradient(${part.check.selected!.rest.bg}, ${part.check.selected!.rest.bg}); }
+/* Catfish makes the background of all sidebar cells transparent, so a gradient draws a checked mark. */
+${['.sidebar check.view:checked', ...(forms.mixed === 'square' ? [] : ['.sidebar check.view:indeterminate']), ...(part.radio.selected!.rest.bg === part.check.selected!.rest.bg ? ['.sidebar radio.view:checked'] : [])].join(', ')} { background-image: linear-gradient(${part.check.selected!.rest.bg}, ${part.check.selected!.rest.bg}); }
 .sidebar .view:not(check):not(radio):active { ${flood(grey.rest.bg)} }
 ${both(':hover', chosen.hover, beside.hover)}
 .sidebar .view:not(check):not(radio):selected:backdrop { ${flood(grey.rest.bg)} }
