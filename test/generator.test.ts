@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
 import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
 import { answer, folders as foldersOf, make, themeOf } from '../src/generate.ts';
@@ -520,12 +521,17 @@ test('every language has every text of the program', () => {
 
 test('the scripts know our files, new ones and those of 0.2.1, and no one else\'s', () => {
   const css = String(variants[0]!.files['gtk-4.0/libadwaita.css']).split('\n')[0]!;
-  for (const script of ['apply.sh', 'restore.sh']) {
-    const ours = /^ours\(\) \{.*\}$/m.exec(readFileSync(new URL(`../tools/${script}`, import.meta.url), 'utf8'))![0];
-    const known = (line: string): boolean => execFileSync('sh', ['-c', `${ours}\nif printf '%s\\n' "$1" | ours /dev/stdin; then echo yes; fi`, 'sh', line], { encoding: 'utf8' }) === 'yes\n';
-    assert.ok(known(css), script);
-    assert.ok(known('/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */'), script);
-    assert.ok(!known('/* libadwaita colours of another theme */'), script);
+  const old = '/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */';
+  const script = readFileSync(new URL('../tools/restore.sh', import.meta.url), 'utf8');
+  const ours = /^ours\(\) \{.*\}$/m.exec(script)![0];
+  const inShell = (line: string): boolean => execFileSync('sh', ['-c', `${ours}\nif printf '%s\\n' "$1" | ours /dev/stdin; then echo yes; fi`, 'sh', line], { encoding: 'utf8' }) === 'yes\n';
+  const tools = fileURLToPath(new URL('../tools', import.meta.url));
+  const code = 'import sys; sys.path.insert(0, sys.argv[1]); import journal; print(journal.generated("/dev/stdin"))';
+  const inPython = (line: string): boolean => execFileSync('sh', ['-c', 'printf "%s\\n" "$1" | python3 -B -c "$2" "$3"', 'sh', line, code, tools], { encoding: 'utf8' }) === 'True\n';
+  for (const known of [inShell, inPython]) {
+    assert.ok(known(css));
+    assert.ok(known(old));
+    assert.ok(!known('/* libadwaita colours of another theme */'));
   }
 });
 
@@ -539,13 +545,30 @@ test('every target says where its folders go, and theme.json lists them', () => 
   assert.deepEqual(Object.keys(all).sort(), Object.keys(stored.folders).map((suffix) => name + suffix).sort());
 });
 
+test('theme.json says what every target changes, and where', () => {
+  const stepsOf = (style: string, only?: Parameters<typeof foldersOf>[1]): { target: string; do: string; desktops: string[]; property?: string; key?: string; value?: string }[] => {
+    const made = themeOf({ style, mode: 'dark' });
+    return JSON.parse(String(foldersOf(made, only)[made.theme.name]!['theme.json'])).steps;
+  };
+  const all = stepsOf('material');
+  // The theme of Openbox is chosen by the user, in the settings of their desktop.
+  assert.deepEqual([...new Set(all.map((step) => step.target))], targetNames.filter((one) => one !== 'openbox'));
+  for (const step of all.filter((one) => one.do === 'xfconf')) assert.deepEqual(step.desktops, ['XFCE'], step.property);
+  assert.ok(stepsOf('material', ['kvantum']).every((step) => step.target === 'kvantum'));
+  // Only a style with the buttons on the left changes their side; undoing it needs no step.
+  const sides = (style: string) => stepsOf(style).filter((step) => /button|DecorationLayout/.test(`${step.property}${step.key}`)).length;
+  assert.equal(sides('material'), 0);
+  assert.equal(sides('pearl'), 3);
+});
+
 test('a desktop gets only the targets of use there', () => {
   const but = (...left: string[]) => targetNames.filter((one) => !left.includes(one));
   assert.deepEqual(targetsFor(''), targetNames);
-  assert.deepEqual(targetsFor('XFCE'), but('cinnamon'));
-  assert.deepEqual(targetsFor('xfce'), but('cinnamon'));
-  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon'));
-  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4'));
+  assert.deepEqual(targetsFor('XFCE'), but('cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('xfce'), but('cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon', 'openbox'));
+  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4', 'openbox'));
+  for (const desktop of ['LXQt', 'Budgie:GNOME', 'labwc:wlroots']) assert.deepEqual(targetsFor(desktop), but('xfwm4', 'cinnamon'), desktop);
 });
 
 test('colours.json has every surface of the theme by its name', () => {
@@ -557,6 +580,41 @@ test('colours.json has every surface of the theme by its name', () => {
     assert.equal(file.mode, 'dark');
     assert.deepEqual(Object.keys(file.colours), [...surfaceNames]);
     for (const [key, value] of Object.entries(file.colours)) assert.match(value, /^#[0-9A-F]{6}$/i, `${style} ${key}`);
+  }
+});
+
+test('schemes for terminals and editors can be read, in every style', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) for (const seed of ['#6750A4', '#808080', '#FFFF00']) {
+    const made = themeOf({ style: style.id, mode, seed });
+    const { surfaces, terminal, readable } = made.theme;
+    const label = `${style.id} ${mode} ${seed}`;
+    assert.equal(terminal.length, 16);
+    // White is the text colour itself in some styles.
+    assert.equal(new Set([...terminal.slice(1, 7), ...terminal.slice(9, 15)]).size, 12, label);
+    for (const color of terminal) assert.match(color, /^#[0-9A-F]{6}$/, label);
+    const files = foldersOf(made, ['terminal', 'editor', 'colours'])[made.theme.name]!;
+    const text = (file: string): string => String(files[file]);
+    for (const file of ['terminal/xfce4-terminal.theme', 'terminal/kitty.conf', 'terminal/alacritty.toml', 'gtksourceview/onecoat.xml', 'colours.json', 'base16.yaml']) assert.doesNotMatch(text(file), /undefined|NaN|\[object/, `${label} ${file}`);
+    assert.ok(text('terminal/xfce4-terminal.theme').includes(`ColorPalette=${terminal.join(';')}\n`));
+    assert.deepEqual([...text('terminal/kitty.conf').matchAll(/^color\d+ (.+)$/gm)].map(([, color]) => color), terminal);
+    // Every text of the editor stands on the background of a list, unless it says another one.
+    for (const [, name, attributes] of text('gtksourceview/onecoat.xml').matchAll(/<style name="([^"]+)" ([^>]*)\/>/g)) {
+      const { foreground, background = surfaces.list } = Object.fromEntries([...attributes!.matchAll(/(\w+)="([^"]+)"/g)].map(([, key, value]) => [key, value])) as { foreground?: string; background?: string };
+      if (foreground && !['draw-spaces', 'right-margin'].includes(name!)) assert.ok(contrast(foreground, background) >= readable, `${label} ${name}: ${contrast(foreground, background)}`);
+    }
+    const base = Object.fromEntries([...text('base16.yaml').matchAll(/^  (base0[0-9A-F]): "(#[0-9A-F]{6})"$/gm)].map(([, key, value]) => [key, value]));
+    assert.equal(Object.keys(base).length, 16, label);
+    for (const key of ['base03', 'base05', 'base08', 'base09', 'base0A', 'base0B', 'base0C', 'base0D', 'base0E', 'base0F']) assert.ok(contrast(base[key]!, base['base00']!) >= readable, `${label} ${key}: ${contrast(base[key]!, base['base00']!)}`);
+  }
+});
+
+test('colours.json has the roles of Material in the form of matugen, for every style', () => {
+  for (const style of styles) {
+    const made = themeOf({ style: style.id, mode: 'light' });
+    const { colors, terminal } = JSON.parse(String(foldersOf(made, ['colours'])[made.theme.name]!['colours.json'])) as { colors: Record<string, Record<string, { color: string }>>; terminal: string[] };
+    assert.deepEqual(terminal, made.theme.terminal);
+    for (const role of ['primary', 'on_primary', 'surface', 'on_surface', 'surface_container_high', 'outline_variant', 'error']) assert.match(colors[role]!['default']!.color, /^#[0-9A-F]{6}$/, role);
+    assert.deepEqual(colors['primary'], { light: { color: made.theme.surfaces.accent }, default: { color: made.theme.surfaces.accent } });
   }
 });
 
@@ -612,6 +670,33 @@ test('GTK 3 names the accent as GTK 4 does, for Firefox and the portal of Xfce',
     assert.deepEqual(Object.keys(gtk3).sort(), ['accent_bg_color', 'accent_color', 'accent_fg_color']);
     assert.deepEqual(gtk3, defined('gtk-4.0/gtk.css'));
   }
+});
+
+test('Openbox gets plain colours, and coloured buttons keep their signs for the pointer', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    const files = foldersOf(made, ['openbox'])[made.theme.name]!;
+    const label = `${style.id} ${mode}`;
+    const rows = Object.fromEntries(String(files['openbox-3/themerc']).split('\n').filter((line) => /^[\w*]/.test(line)).map((line) => line.split(/: ?/) as [string, string]));
+    for (const [name, value] of Object.entries(rows)) assert.match(value, name.endsWith('color') ? /^#[0-9A-F]{6}$/i : /^(\d+|flat solid|parentrelative|left|center|shadow=n)$/, `${label}: ${name}`);
+    assert.equal(rows['window.active.title.bg.color'], made.theme.surfaces.raised, label);
+    assert.equal(rows['window.active.label.text.color'], made.theme.surfaces.text, label);
+    const [ground, ink] = ['menu.items.active.bg.color', 'menu.items.active.text.color'].map((name) => rows[name]!);
+    assert.ok(contrast(ground!, ink!) >= 4.5, `${label}: chosen menu item`);
+    assert.equal('openbox-3/close_hover.xbm' in files, made.theme.windowButtons.signs === 'hover', label);
+    for (const [file, text] of Object.entries(files).filter(([one]) => one.endsWith('.xbm'))) {
+      const size = Number(/_width (\d+)/.exec(String(text))![1]);
+      assert.equal(String(text).match(/0x[0-9a-f]{2}/g)!.length, size * Math.ceil(size / 8), `${label}: ${file}`);
+    }
+  }
+});
+
+test('the frames that Cinnamon draws have no shadow of ours and no round corners when maximized', () => {
+  const made = themeOf({ mode: 'dark' });
+  const css = String(foldersOf(made, ['gtk'])[made.theme.name]!['gtk-3.0/gtk.css']);
+  // muffin puts the state on the node itself, and only the last rule of equal weight counts.
+  assert.ok(css.indexOf('\ndecoration {') < css.indexOf('.ssd decoration {'));
+  assert.match(css, /\.ssd decoration\.maximized, \.ssd decoration\.tiled \{ border-radius: 0; box-shadow: none; \}/);
 });
 
 test('the Cinnamon shell gets CSS that St reads, made from the design', () => {

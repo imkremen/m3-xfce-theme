@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { contrast } from '../src/core/colour.ts';
 import { readings, unreadable } from '../src/core/contrast.ts';
 import { complete, valuesOf } from '../src/core/options.ts';
 import { readThemeFile } from '../src/core/theme-file.ts';
@@ -40,6 +41,32 @@ test('every style can be read in every colour and with every option', () => {
   }
 });
 
+test('every combination of the options of Material can be read', () => {
+  const [material] = styles;
+  const options = material!.options.filter((option) => option.type !== 'colour' && option.key !== 'density');
+  const combinations = options.reduce<Record<string, string>[]>((all, option) => all.flatMap((one) => (option.type === 'colour' ? [] : valuesOf(option).map((value) => ({ ...one, [option.key]: value })))), [{}]);
+  assert.equal(combinations.length, 3 * 4 * 3 * 2);
+  for (const seed of ['#6750A4', '#984717', '#36618E', '#FFFF00', '#808080']) for (const mode of ['dark', 'light'] as const) for (const values of combinations) {
+    const design = material!.design(complete(material!.options, { seed, ...values }), mode);
+    const label = `${seed} ${mode} ${JSON.stringify(values)}`;
+    assert.deepEqual(unreadable(design), [], label);
+    // Programs put icons and text in the usual colour on quiet buttons, and marks in the accent on selected parts.
+    const quiet = String(design.parts.button.rest.bg);
+    assert.ok(contrast(design.surfaces.text, quiet) >= design.readable, label);
+    assert.ok(contrast(design.surfaces.accent, quiet) >= 3, label);
+  }
+});
+
+test('more contrast is more contrast', () => {
+  for (const mode of ['dark', 'light'] as const) {
+    const [low, middle, high] = ['standard', 'medium', 'high'].map((level) => {
+      const { surfaces } = themeOf({ mode, contrast: level }).theme;
+      return contrast(surfaces.accentText, surfaces.window) + contrast(surfaces.dim, surfaces.window);
+    });
+    assert.ok(low! < middle! && middle! < high!, `${mode}: ${low} ${middle} ${high}`);
+  }
+});
+
 test('a design is plain data, with its colours in full', () => {
   for (const style of styles) {
     const design = style.design(complete(style.options, {}), 'dark');
@@ -55,7 +82,7 @@ test('a design is plain data, with its colours in full', () => {
 test('options: missing and wrong values become the default, with a warning', () => {
   const said: string[] = [];
   const values = complete(styles[0]!.options, { seed: '36618e', tint: 2, density: 'huge', colour: 'red' }, (text) => said.push(text));
-  assert.deepEqual(values, { seed: '#36618E', variant: 'tonal', tint: '2', density: 'compact', contrast: 'standard' });
+  assert.deepEqual(values, { seed: '#36618E', variant: 'tonal', tint: '2', density: 'compact', contrast: 'standard', rules: '2021' });
   assert.deepEqual(said, ['unknown option "colour"', 'density cannot be "huge", used compact']);
 });
 

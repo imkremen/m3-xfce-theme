@@ -3,8 +3,6 @@
 
 theme_file.py THEME            the choice as JSON, for generator.js
 theme_file.py --mode THEME     light or dark
-theme_file.py --window THEME   on which side its windows have their buttons, where the title is, and how round windows, menus
-                               and tooltips are
 theme_file.py --folders FOLDER FRAME ICONS
                                where the folders of a made theme go, one line each: themes or icons, and the suffix after the
                                name. FOLDER is the theme folder; the other two are for themes of earlier versions, which do
@@ -80,19 +78,14 @@ def main(words):
         for place, suffix in folders(*words[1:]):
             print(place, suffix)
         return
-    what = words.pop(0) if words and words[0] in ('--mode', '--window') else ''
+    what = words.pop(0) if words and words[0] == '--mode' else ''
     if len(words) != 1:
         sys.exit(__doc__)
     try:
         choice = load(words[0])
     except (OSError, ValueError) as error:
         sys.exit(f'cannot read {words[0]}: {error}')
-    if what == '--window':
-        window = (choice or {}).get('window', {})
-        corners = window.get('corners')
-        known = isinstance(corners, list) and len(corners) == 3 and all(isinstance(one, int) and 0 <= one < 100 for one in corners)
-        print('left' if window.get('side') == 'left' else 'right', 'center' if window.get('title') == 'center' else 'left', *(corners if known else (16, 12, 6)))
-    elif choice is None:
+    if choice is None:
         sys.exit(f'unknown theme "{words[0]}": use a file.json, or M3-COLOUR-Dark|Light[-Vibrant][-Contrast][-Tint0|2|3][-Comfortable], where COLOUR is a name from the wheel in the window or RRGGBB')
     elif what == '--mode':
         print('light' if choice.get('mode') == 'light' else 'dark')

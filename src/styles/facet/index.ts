@@ -3,6 +3,7 @@ import type { Design, Metrics, Mode, Surfaces } from '../../core/design.ts';
 import type { Values } from '../../core/options.ts';
 import { bordered, clear, flatIcons, flatMetrics, flatOptions, flatParts, messages, onto, reach, readableAt, solid, toneOf } from '../flat.ts';
 import type { Style } from '../style.ts';
+import { terminalColours } from '../terminal.ts';
 
 /**
  * After Fluent 2: small corners, a border that is darker below, a short line beside what is selected, a line under the
@@ -85,6 +86,7 @@ function design(values: Values, mode: Mode): Design {
     },
     windowButtons: { side: 'right', title: 'left', width: 46, height: metrics.bar, radius: 0, gap: 0, offset: 0, signs: 'always' },
     icons: flatIcons(surfaces, seed, mode),
+    terminal: terminalColours(surfaces, mode, readable),
     focusInner: onto(ink),
   };
 }

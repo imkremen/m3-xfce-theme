@@ -3,6 +3,7 @@ import type { Design, Metrics, Mode, Shadow, Surfaces } from '../../core/design.
 import type { Values } from '../../core/options.ts';
 import { flatIcons, flatMetrics, flatOptions, flatParts, messages, reach, readableAt, solid, toneOf } from '../flat.ts';
 import type { Style } from '../style.ts';
+import { terminalColours } from '../terminal.ts';
 
 /**
  * After macOS: capsules without borders, white handles with a soft shadow, the accent under what is selected, a soft ring
@@ -85,6 +86,7 @@ function design(values: Values, mode: Mode): Design {
     },
     windowButtons: { side: 'left', title: 'center', width: 16, height: 16, radius: 8, gap: 8, offset: 12, signs: 'hover' },
     icons: flatIcons(surfaces, seed, mode),
+    terminal: terminalColours(surfaces, mode, readable),
   };
 }
 

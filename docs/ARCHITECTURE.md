@@ -7,8 +7,8 @@ How what was built differs from the description below:
 - there are no gradients and no different corners of one element yet: none of the three styles needs them;
 - the schedule, the icon set, its corners and logos lie in files of their own next to the choice, not in the theme file: the engine will take them over;
 - the generator describes the preview not as SVG but as steps of drawing (`src/targets/preview.ts`): so text stays Pango text with its language and shortening, and the window draws the wallpaper. The window asks a running `gjs`, and without it takes the same steps and colours from `wheel.json`;
-- a target does not return steps of applying yet: it says on which desktops it is needed and where its folders go (`theme.json`, `folders`), and `apply.sh` copies and removes by that list;
-- the journal exists (`tools/journal.py`), but the steps themselves are still in `apply.sh`: it sets every setting through the journal, and `restore.sh` undoes by the journal backwards. The panel, picom and the tray stay as scripts;
+- a target returns its steps for the whole theme (`steps`, kinds in `src/targets/steps.ts`), and says on which desktops it is needed and where its folders go; `theme.json` holds both lists. `tools/steps.py` carries the steps out, `tools/journal.py` undoes them backwards. The kinds of steps are `xfconf`, `gsettings`, `file`, `folder`, `css` and `adapter`; there is no `ini`, because Kvantum needs more than a line and stays an adapter. The panel, picom, the tray and the copy for root stay in `apply.sh`;
+- there is no folder `app/`: the Python files lie in `tools/`;
 - the folder of the style after Fluent is called `facet`, after macOS `pearl`.
 
 ## Goal
@@ -21,7 +21,7 @@ flowchart LR
   file[Theme file] --> style[Style]
   style --> design[Design: ready data]
   design --> check[Contrast check]
-  check --> targets[Targets: GTK, xfwm4, Kvantum, Cinnamon, icons]
+  check --> targets[Targets: GTK, xfwm4, Kvantum, Cinnamon, Openbox, icons]
   check --> preview[Preview in the window]
   targets --> recipe[Theme folders + recipe]
   recipe --> engine[Applying with a journal]
@@ -195,6 +195,7 @@ interface Target {
 | xfwm4 | yes, as a picture | no, the edge is not smoothed | yes | through picom |
 | GTK 2 (murrine) | no | no | no | no |
 | Cinnamon | to check | yes | to check | to check |
+| Openbox, labwc | not used | no | no | no |
 
 GTK 2 is simplified on purpose: there are few such programs, and drawing them with pictures would break Qt without Kvantum, which takes its colours from there.
 

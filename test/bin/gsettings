@@ -1,8 +1,13 @@
 #!/bin/sh
-# Stand-in for the tests: gsettings get|set|reset SCHEMA KEY [VALUE]
-file=$STORE/gsettings/$3.value
+# Stand-in for the tests: gsettings get|set|reset SCHEMA KEY [VALUE]. Only the schema of GNOME is always there; another
+# one is in the system when $STORE has a folder for it.
+folder=$STORE/gsettings
+[ "$2" = org.gnome.desktop.interface ] || folder=$folder/$2
+[ -d "$folder" ] || [ "$folder" = "$STORE/gsettings" ] || { echo "No such schema “$2”" >&2; exit 1; }
+file=$folder/$3.value
 case $1 in
   get) [ ! -f "$file" ] || echo "'$(cat "$file")'" ;;
-  set) mkdir -p "$STORE/gsettings"; printf %s "$4" > "$file" ;;
+  set) mkdir -p "$folder"; printf %s "$4" > "$file" ;;
   reset) rm -f "$file" ;;
 esac
+[ -z "$CHANGES" ] || [ "$1" = get ] || echo "$2/$3=$4" >> "$CHANGES"

@@ -51,9 +51,11 @@ def read(path):
 
 def names(folder):
     try:
-        return {f[:-4] for f in os.listdir(folder) if f.endswith('.svg')}
+        # In order: which of several names becomes the file and which the link must not differ from run to run, or
+        # apply.sh takes the same theme for a new one.
+        return sorted(f[:-4] for f in os.listdir(folder) if f.endswith('.svg'))
     except FileNotFoundError:
-        return set()
+        return []
 
 
 def inline(source):

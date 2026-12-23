@@ -92,14 +92,149 @@ class Scripts(unittest.TestCase):
         self.run_script('restore.sh')
         self.assertEqual(self.settings(), {**EARLIER, 'xsettings/Net/ThemeName': 'Adwaita'})
 
-    def test_files_of_the_user_stay(self):
-        own = f'{self.home}/.config/gtk-4.0/gtk.css'
-        os.makedirs(os.path.dirname(own))
-        with open(own, 'w') as file:
-            file.write('/* mine */\n')
+    def write(self, path, text):
+        path = f'{self.home}/{path}'
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as file:
+            file.write(text)
+        return path
+
+    def test_a_style_sheet_of_the_user_gets_one_line_and_loses_it_again(self):
+        line = '@import url("onecoat.css");'
+        for text, expected in (('/* mine */\n', f'{line}\n/* mine */\n'),
+                               ('@import \'colors.css\';\nbutton { color: red; }', f'@import \'colors.css\';\n{line}\nbutton {{ color: red; }}'),
+                               ('', f'{line}\n')):
+            own = self.write('.config/gtk-4.0/gtk.css', text)
+            self.run_script('apply.sh', DARK)
+            self.run_script('apply.sh', LIGHT)
+            self.assertEqual(read(own), expected)
+            self.assertIn(self.light, read(f'{self.home}/.config/gtk-4.0/onecoat.css'))
+            self.run_script('restore.sh')
+            self.assertEqual(read(own), text)
+            self.assertEqual(os.listdir(f'{self.home}/.config/gtk-4.0'), ['gtk.css'])
+
+    def test_what_the_user_wrote_into_their_style_sheet_since_then_stays(self):
+        own = self.write('.config/gtk-4.0/gtk.css', '/* mine */\n')
         self.run_script('apply.sh', DARK)
+        with open(own, 'a') as file:
+            file.write('/* more */\n')
         self.run_script('restore.sh')
-        self.assertEqual(read(own), '/* mine */\n')
+        self.assertEqual(read(own), '/* mine */\n/* more */\n')
+
+    def test_a_style_sheet_that_cannot_be_written_stops_nothing(self):
+        # As on NixOS: a link to a file that is not the user's.
+        store = self.write('store.css', '/* theirs */\n')
+        os.chmod(store, 0o444)
+        os.makedirs(f'{self.home}/.config/gtk-4.0')
+        os.symlink(store, f'{self.home}/.config/gtk-4.0/gtk.css')
+        if os.access(store, os.W_OK):
+            self.skipTest('root may write everything')
+        self.assertIn('kept your own', self.run_script('apply.sh', DARK).stderr)
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.dark)
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+
+    def test_the_same_theme_again_changes_nothing(self):
+        self.run_script('apply.sh', DARK)
+        folder = f'{self.home}/.themes/{self.dark}'
+        before = os.stat(folder).st_ino
+        self.env['CHANGES'] = f'{self.home}/.changes'
+        self.run_script('apply.sh', DARK)
+        self.assertFalse(os.path.exists(self.env['CHANGES']))
+        self.assertEqual(os.stat(folder).st_ino, before)
+        # Files that are different have to be read again, which takes another name for a moment.
+        os.remove(f'{folder}/gtk-3.0/gtk.css')
+        self.run_script('apply.sh', DARK)
+        self.assertIn('/Net/ThemeName=Adwaita', read(self.env['CHANGES']))
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), self.dark)
+        self.assertTrue(os.path.exists(f'{folder}/gtk-3.0/gtk.css'))
+
+    def test_what_was_left_halfway_goes_away(self):
+        self.write('.local/share/onecoat/work.old/x', '')
+        self.run_script('apply.sh', DARK)
+        self.assertEqual([name for name in os.listdir(self.helper) if name.startswith('work')], [])
+
+    def test_the_portal_of_xfce_and_flatpak_are_served_where_they_are(self):
+        os.makedirs(f'{self.store}/gsettings/org.x.apps.portal')
+        self.programs('flatpak')
+        extensions = f'{self.home}/.local/share/flatpak/extension'
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(self.get('gsettings/org.x.apps.portal/color-scheme'), 'prefer-dark')
+        self.assertEqual(os.listdir(extensions), [f'org.gtk.Gtk3theme.{self.dark}'])
+        found = [folder for folder, _, files in os.walk(extensions) if 'gtk.css' in files]
+        self.assertEqual([os.path.basename(folder) for folder in found], ['3.22'])
+        self.run_script('apply.sh', LIGHT)
+        self.assertEqual(os.listdir(extensions), [f'org.gtk.Gtk3theme.{self.light}'])
+        self.assertEqual(self.get('gsettings/org.x.apps.portal/color-scheme'), 'default')
+        self.run_script('restore.sh')
+        self.assertIsNone(self.get('gsettings/org.x.apps.portal/color-scheme'))
+        self.assertFalse(os.path.exists(f'{self.home}/.local/share/flatpak'))
+
+    def programs(self, *names):
+        commands = f'{self.home}/bin'
+        os.makedirs(commands, exist_ok=True)
+        for name in names:
+            os.symlink('/bin/true', f'{commands}/{name}')
+        self.env['PATH'] = f'{commands}:{self.env["PATH"]}'
+
+    def test_terminals_and_editors_take_the_colours_only_when_asked(self):
+        self.programs('xfce4-terminal', 'kitty', 'mousepad')
+        self.set('xfce4-terminal/color-background', '#000000')
+        self.set('gsettings/org.xfce.mousepad.preferences.view/color-scheme', 'none')
+        theirs = self.write('.config/kitty/kitty.conf', 'font_size 12\n')
+        seen = lambda: (self.get('xfce4-terminal/color-background'), self.get('xfce4-terminal/color-palette'), self.get('gsettings/org.xfce.mousepad.preferences.view/color-scheme'),
+                        sorted(os.listdir(f'{self.home}/.config/kitty')))
+        before = ('#000000', None, 'none', ['kitty.conf', 'themes'])
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(seen(), before)
+        # Among the presets of the programs they are anyway.
+        for path in ('xfce4/terminal/colorschemes/onecoat.theme', 'gtksourceview-4/styles/onecoat.xml'):
+            self.assertIn('Onecoat', read(f'{self.home}/.local/share/{path}'))
+        self.run_script('apply.sh', '--programs', 'on', DARK)
+        background, palette, editor, files = seen()
+        self.assertIn(f'ColorBackground={background}\n', read(f'{self.home}/.local/share/xfce4/terminal/colorschemes/onecoat.theme'))
+        self.assertEqual((palette.count('#'), editor, files), (16, 'onecoat', ['dark-theme.auto.conf', 'kitty.conf', 'no-preference-theme.auto.conf', 'themes']))
+        self.run_script('apply.sh', LIGHT)
+        self.assertNotEqual(seen()[0], background)
+        self.assertEqual(seen()[3], ['kitty.conf', 'light-theme.auto.conf', 'no-preference-theme.auto.conf', 'themes'])
+        self.run_script('apply.sh', '--programs', 'off', LIGHT)
+        self.assertEqual(seen(), before)
+        self.run_script('restore.sh')
+        self.assertEqual(read(theirs), 'font_size 12\n')
+        self.assertEqual(os.listdir(f'{self.home}/.config/kitty'), ['kitty.conf'])
+        self.assertFalse(os.path.exists(f'{self.home}/.local/share/xfce4'))
+
+    def test_one_target_can_be_undone_without_the_others(self):
+        self.run_script('apply.sh', DARK)
+        subprocess.run(['python3', f'{ROOT}/tools/steps.py', 'undo', 'xfwm4', 'kvantum'], env=self.env, check=True)
+        self.assertEqual(self.settings(), {**self.settings(), 'xfwm4/general/theme': 'Greybird', 'xfwm4/general/title_alignment': 'center', 'xsettings/Net/ThemeName': self.dark})
+        self.assertFalse(os.path.exists(f'{self.home}/.config/Kvantum'))
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+
+    def test_cinnamon_without_any_xfce(self):
+        schemas = {'org.cinnamon.desktop.interface/gtk-theme': 'Mint-Y', 'org.cinnamon.desktop.interface/icon-theme': 'Mint-Y', 'org.cinnamon.theme/name': 'Mint-Y',
+                   'org.cinnamon.desktop.wm.preferences/button-layout': ':minimize,maximize,close', 'org.x.apps.portal/color-scheme': 'default'}
+        for name, value in schemas.items():
+            self.set(f'gsettings/{name}', value)
+        now = lambda: {name: self.get(f'gsettings/{name}') for name in schemas}
+        commands = f'{self.home}/bin'
+        os.makedirs(commands)
+        for name in ('gsettings', 'gjs', 'pkill', 'sleep', 'gdbus'):
+            os.symlink(f'{ROOT}/test/bin/{name}', f'{commands}/{name}')
+        self.env.update(PATH=f'{commands}:{os.environ["PATH"]}', XDG_CURRENT_DESKTOP='X-Cinnamon')
+        if shutil.which('xfconf-query', path=self.env['PATH']):
+            self.skipTest('Xfce is installed here')
+        self.assertNotIn('not found', self.run_script('apply.sh', DARK).stderr)
+        self.assertEqual(now(), {'org.cinnamon.desktop.interface/gtk-theme': self.dark, 'org.cinnamon.desktop.interface/icon-theme': f'{self.dark}-Icons', 'org.cinnamon.theme/name': self.dark,
+                                 'org.cinnamon.desktop.wm.preferences/button-layout': ':minimize,maximize,close', 'org.x.apps.portal/color-scheme': 'prefer-dark'})
+        self.run_script('apply.sh', self.file(style='pearl', mode='dark'))
+        self.assertEqual(now()['org.cinnamon.desktop.wm.preferences/button-layout'], 'close,minimize,maximize:')
+        self.run_script('apply.sh', LIGHT)
+        self.assertEqual(now()['org.cinnamon.desktop.wm.preferences/button-layout'], ':minimize,maximize,close')
+        self.assertNotIn('not found', self.run_script('restore.sh').stderr)
+        self.assertEqual(now(), schemas)
+        self.assertEqual({name: self.get(name) for name in EARLIER if name.startswith('xf') or name.startswith('xs')}, {name: value for name, value in EARLIER.items() if not name.startswith('gs')})
 
     def test_sizes_of_the_panel_come_back_after_icons_are_drawn_again(self):
         self.set('xfce4-panel/plugins/plugin-6', 'systray')
@@ -221,6 +356,17 @@ class Scripts(unittest.TestCase):
         self.set('xsettings/Net/ThemeName', other)
         self.run_script('apply.sh', '--switch')
         self.assertEqual(self.get('xsettings/Net/ThemeName'), now)
+
+    def test_our_schedule_waits_while_xfce_has_its_own(self):
+        self.set('xsettings/Xfce/ThemeSchedule/Enabled', 'true')
+        self.assertIn('the schedule of Xfce is on', self.run_script('apply.sh', '--schedule', '07:00-20:00', DARK).stderr)
+        other = self.light if self.get('xsettings/Net/ThemeName') == self.dark else self.dark
+        self.set('xsettings/Net/ThemeName', other)
+        self.run_script('apply.sh', '--switch')
+        self.assertEqual(self.get('xsettings/Net/ThemeName'), other)
+        self.set('xsettings/Xfce/ThemeSchedule/Enabled', 'false')
+        self.run_script('apply.sh', '--switch')
+        self.assertNotEqual(self.get('xsettings/Net/ThemeName'), other)
 
     def test_buttons_of_windows_change_sides_and_come_back(self):
         layout = 'xfwm4/general/button_layout'

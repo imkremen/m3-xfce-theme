@@ -26,7 +26,7 @@ The easiest way to choose is the Onecoat window (below). The choice is kept in a
 { "format": 1, "style": "pearl", "options": { "seed": "#36618E", "contrast": "high" }, "mode": "light" }
 ```
 
-`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has `variant` (`tonal`, `vibrant`) and `tint` (`0` to `3`). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
+`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has the `contrast` `medium`, `variant` (`tonal`, `vibrant`, `neutral`), `tint` (`0` to `3`) and `rules` (`2021`, `2025`: the edition of the Material specification). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
 
 For Material there is also a short form, a name:
 
@@ -78,13 +78,13 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--rules`: `2021` (default) or `2025`, where the accent is calmer and dark backgrounds are darker. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `openbox`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
 | `npm test` | tests of the generator |
 | `npm run test:python` | tests of `apply.sh`, `restore.sh`, the schedule and the window, in a temporary home folder |
-| `npm run test:pictures` | draws the widgets of GTK 2, 3, 4 and Qt with the published version and with yours, and lists what looks different |
+| `npm run test:pictures` | draws the widgets of GTK 2, 3, 4 and Qt and the window frames of Cinnamon and Openbox with the published version and with yours, and lists what looks different |
 | `npm run bundle` | the generator as one file for `apply.sh`, and the colour table for the window |
 | `npm run typecheck` | type check |
 | `npm run design-system` | design system files in `dist/design-system/project` |
@@ -111,7 +111,7 @@ sh tools/apply.sh --picom M3-Violet-Dark
 
 `picom.sh on` turns off the xfwm4 compositor, starts picom with `tools/picom.conf` and adds it to autostart. If picom ends by itself or is removed, the xfwm4 compositor turns on again: without any compositor the Conky clock has a black background. With picom, the Alt+Tab switcher shows large icons instead of window thumbnails, because only the xfwm4 compositor can draw thumbnails. `off` brings the thumbnails back. To turn off only picom, run `sh tools/picom.sh off`, then `apply.sh` without `--picom`. Window frames for picom have the suffix `-Picom`.
 
-`apply.sh` makes the theme, puts it in `~/.themes` and the icons in `~/.local/share/icons`, and turns them on. It needs `python3` (MX Linux has it). For libadwaita programs it also switches the system dark or light mode and writes the colours to `~/.config/gtk-4.0/gtk.css`; it does not touch a file that it did not create.
+`apply.sh` makes the theme, puts it in `~/.themes` and the icons in `~/.local/share/icons`, and turns them on. It needs `python3` (MX Linux has it). For libadwaita programs it also switches the system dark or light mode and writes the colours to `~/.config/gtk-4.0/gtk.css`. If you or another program already have a file there, it stays: the colours go into `onecoat.css` next to it, your file gets one `@import` line, and `restore.sh` removes only that line.
 
 On a screen with 2× window scaling, `apply.sh` chooses the `-xhdpi` frames by itself, and `picom.sh on` doubles the corner radius. After changing the scale, run both again.
 
@@ -131,7 +131,7 @@ It works from a copy of the generator and the scripts in `~/.local/share/onecoat
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
-The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture.
+The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture. If the picture has several, up to four appear next to the button. For a grey picture Material takes its muted palette.
 
 ### Languages
 
@@ -146,13 +146,13 @@ Off by default. In the Onecoat window you can choose, instead of Dark or Light:
 
 The same from the command line: `sh tools/apply.sh --schedule sun M3-Violet-Dark`, `--schedule 07:00-20:00`, `--schedule off`. Without the option the current choice stays.
 
-`apply.sh` makes both themes at once, so switching does not wait for the generator. `day_night.py` in autostart watches the time: it checks the clock every 30 seconds, so the theme is also corrected after sleep. If you choose a completely different theme in the Xfce settings, the schedule leaves it alone.
+`apply.sh` makes both themes at once, so switching does not wait for the generator. `day_night.py` in autostart watches the time: it checks the clock every 30 seconds, so the theme is also corrected after sleep. If you choose a completely different theme in the Xfce settings, the schedule leaves it alone. Xfce 4.22 will have a schedule of its own; while that one is on, ours waits.
 
 With `--system`, both themes are copied to `/usr/share`, and administrator programs opened after the switch use the same one as the rest. The password is needed once, not every time.
 
 ### Flatpak programs
 
-Most of them cannot see the home folder, so you need to give them access to the theme (read-only) once:
+Most of them cannot see the home folder. Where Flatpak is installed, `apply.sh` also puts the theme where Flatpak looks for theme extensions (`~/.local/share/flatpak/extension`), so GTK 3 programs should find it by themselves; this has not been tried out yet. If they do not, and for GTK 4 and libadwaita programs, give them access to the theme (read-only) once:
 
 ```sh
 flatpak override --user --filesystem=~/.themes:ro --filesystem=xdg-config/gtk-4.0:ro
@@ -180,16 +180,27 @@ Then log out and in. It does not matter whether you install it before the theme 
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` never uses Kvantum and brings back its earlier theme, `--qt auto` returns to the usual behaviour. The check is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself. If you already set this variable to another style, it stays.
 
+### Terminals and text editors
+
+`apply.sh` puts a colour scheme called Onecoat among the presets of Xfce Terminal, kitty, Alacritty and of editors with GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), where these programs are installed. By itself this changes nothing: you choose the scheme in the program.
+
+`sh tools/apply.sh --programs on M3-Violet-Dark` lets Xfce Terminal, kitty (0.38 and newer) and Mousepad take the colours at once and follow every change of the theme, day and night included; `--programs off` gives them their earlier colours back. In the Onecoat window this is the tick Terminal and text editor in the colours of the theme. For Alacritty add `"~/.config/alacritty/themes/onecoat.toml"` to `import` in your `alacritty.toml`; it reads a changed file again by itself.
+
+On LXQt, LXDE, Budgie and with plain Openbox or labwc the theme also has window frames, a menu and a window switcher for Openbox (`openbox-3/themerc`). Onecoat does not switch them on, because these programs keep the name of the theme among other settings of yours: choose the theme in the settings of Openbox (`obconf`, `obconf-qt`), or write its name into `<theme><name>` in `~/.config/labwc/rc.xml`. New and not tried yet on these desktops; Openbox 3.6 and labwc 0.7 drew it right on a test screen.
+
+All colours but "black" have at least the contrast of text on the background, in the light theme too.
+
 ### Colours for other programs
 
-Programs that read no theme, such as a status bar, a terminal or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
+Programs that read no theme, such as a status bar or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
 
 ```json
 { "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
-  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" },
+  "terminal": ["#36343A", "…"], "colors": { "primary": { "dark": { "color": "#CFBDFE" }, "default": { "color": "#CFBDFE" } }, "…": {} } }
 ```
 
-The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away.
+The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away. `terminal` has the 16 colours of a terminal. `colors` has the same colours by the names of the Material roles, in the form of [matugen](https://github.com/InioX/matugen), so its templates can use them: `matugen --import-json`. Next to it lies `base16.yaml`, a scheme for templates of [tinted-theming](https://github.com/tinted-theming/home).
 
 ## Icons
 

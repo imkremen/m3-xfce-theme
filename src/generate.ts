@@ -6,7 +6,7 @@ import { tweakValues } from './core/tweaks.ts';
 import { styles } from './styles/index.ts';
 import { colourName } from './styles/wheel.ts';
 import type { Files } from './targets/images.ts';
-import { everything, targetNames, targets, type Context, type Place, type TargetName } from './targets/index.ts';
+import { everything, stepsOf, targetNames, targets, type Context, type Place, type TargetName } from './targets/index.ts';
 import { preview } from './targets/preview.ts';
 import { version } from './version.ts';
 
@@ -49,10 +49,10 @@ export function make(choice: Omit<ThemeFile, 'format'>, mode: Mode, name?: strin
 
 /**
  * The folders of a theme: the theme itself, window frames of other shapes and icons. Its theme.json says how it can be
- * made again, what else the desktop has to do for it, and where every folder goes.
+ * made again, where every folder goes, and what has to change in the system for it.
  */
 export function folders({ theme, file }: Made, only: readonly TargetName[] = targetNames, context: Partial<Context> = {}): Record<string, Files> {
-  const { name, mode, metrics, parts, windowButtons: { side, title } } = theme;
+  const { name, mode } = theme;
   const made: Record<string, Files> = {
     '': {
       'index.theme': `[Desktop Entry]
@@ -75,8 +75,7 @@ IconTheme=${name}-Icons
       places[suffix] = targets[target].place;
     }
   }
-  const window = { side, title, corners: [metrics.windowRadius, metrics.menuRadius, parts.tooltip.radius] };
-  made['']!['theme.json'] = `${JSON.stringify({ ...file, mode, version, window, targets: only, folders: places }, null, 1)}\n`;
+  made['']!['theme.json'] = `${JSON.stringify({ ...file, mode, version, targets: only, folders: places, steps: stepsOf(theme, only) }, null, 1)}\n`;
   return Object.fromEntries(Object.entries(made).map(([suffix, files]) => [name + suffix, files]));
 }
 

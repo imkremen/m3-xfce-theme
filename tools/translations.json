@@ -89,7 +89,17 @@
   "Buttons": "አዝራሮች",
   "Fields": "መስኮች",
   "Menus": "ምናሌዎች",
-  "Default": "ነባሪ"
+  "Default": "ነባሪ",
+  "Contrast": "ንጽጽር",
+  "Usual": "መደበኛ",
+  "Higher": "ከፍ ያለ",
+  "Highest": "ከፍተኛ",
+  "Material rules": "የMaterial ደንቦች",
+  "Muted": "የደበዘዙ",
+  "Terminal and text editor in the colours of the theme": "ተርሚናል እና የጽሑፍ አርታዒ በገጽታው ቀለሞች",
+  "Open Qt and GTK 4 programs change after a restart": "ክፍት የQt እና GTK 4 ፕሮግራሞች ዳግም ከተከፈቱ በኋላ ይለወጣሉ",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ar": {
   "Style": "النمط",
@@ -181,7 +191,17 @@
   "Buttons": "الأزرار",
   "Fields": "الحقول",
   "Menus": "القوائم",
-  "Default": "الافتراضي"
+  "Default": "الافتراضي",
+  "Contrast": "التباين",
+  "Usual": "عادي",
+  "Higher": "أعلى",
+  "Highest": "الأعلى",
+  "Material rules": "قواعد Material",
+  "Muted": "خافتة",
+  "Terminal and text editor in the colours of the theme": "الطرفية ومحرر النصوص بألوان السمة",
+  "Open Qt and GTK 4 programs change after a restart": "تتغير برامج Qt وGTK 4 المفتوحة بعد إعادة تشغيلها",
+  "2021": "2021",
+  "2025": "2025"
  },
  "bg": {
   "Style": "Стил",
@@ -273,7 +293,17 @@
   "Buttons": "Бутони",
   "Fields": "Полета",
   "Menus": "Менюта",
-  "Default": "По подразбиране"
+  "Default": "По подразбиране",
+  "Contrast": "Контраст",
+  "Usual": "Обикновен",
+  "Higher": "По-висок",
+  "Highest": "Най-висок",
+  "Material rules": "Правила на Material",
+  "Muted": "Приглушени",
+  "Terminal and text editor in the colours of the theme": "Терминалът и текстовият редактор в цветовете на темата",
+  "Open Qt and GTK 4 programs change after a restart": "Отворените програми с Qt и GTK 4 се променят след рестартирането им",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ca": {
   "Style": "Estil",
@@ -365,7 +395,17 @@
   "Buttons": "Botons",
   "Fields": "Camps",
   "Menus": "Menús",
-  "Default": "Per defecte"
+  "Default": "Per defecte",
+  "Contrast": "Contrast",
+  "Usual": "Normal",
+  "Higher": "Més alt",
+  "Highest": "Màxim",
+  "Material rules": "Regles de Material",
+  "Muted": "Apagats",
+  "Terminal and text editor in the colours of the theme": "Terminal i editor de text amb els colors del tema",
+  "Open Qt and GTK 4 programs change after a restart": "Els programes Qt i GTK 4 oberts canvien quan es reinicien",
+  "2021": "2021",
+  "2025": "2025"
  },
  "cs": {
   "Style": "Styl",
@@ -457,7 +497,17 @@
   "Buttons": "Tlačítka",
   "Fields": "Pole",
   "Menus": "Nabídky",
-  "Default": "Výchozí"
+  "Default": "Výchozí",
+  "Contrast": "Kontrast",
+  "Usual": "Běžný",
+  "Higher": "Vyšší",
+  "Highest": "Nejvyšší",
+  "Material rules": "Pravidla Material",
+  "Muted": "Tlumené",
+  "Terminal and text editor in the colours of the theme": "Terminál a textový editor v barvách motivu",
+  "Open Qt and GTK 4 programs change after a restart": "Otevřené programy Qt a GTK 4 se změní po restartu",
+  "2021": "2021",
+  "2025": "2025"
  },
  "da": {
   "Style": "Stil",
@@ -549,7 +599,17 @@
   "Buttons": "Knapper",
   "Fields": "Felter",
   "Menus": "Menuer",
-  "Default": "Standard"
+  "Default": "Standard",
+  "Contrast": "Kontrast",
+  "Usual": "Normal",
+  "Higher": "Højere",
+  "Highest": "Højest",
+  "Material rules": "Material-regler",
+  "Muted": "Dæmpede",
+  "Terminal and text editor in the colours of the theme": "Terminal og teksteditor i temaets farver",
+  "Open Qt and GTK 4 programs change after a restart": "Åbne Qt- og GTK 4-programmer skifter efter en genstart",
+  "2021": "2021",
+  "2025": "2025"
  },
  "de": {
   "Style": "Stil",
@@ -641,7 +701,17 @@
   "Buttons": "Schaltflächen",
   "Fields": "Felder",
   "Menus": "Menüs",
-  "Default": "Standard"
+  "Default": "Standard",
+  "Contrast": "Kontrast",
+  "Usual": "Normal",
+  "Higher": "Höher",
+  "Highest": "Am höchsten",
+  "Material rules": "Material-Regeln",
+  "Muted": "Gedämpft",
+  "Terminal and text editor in the colours of the theme": "Terminal und Texteditor in den Farben des Themas",
+  "Open Qt and GTK 4 programs change after a restart": "Offene Qt- und GTK-4-Programme ändern sich nach einem Neustart",
+  "2021": "2021",
+  "2025": "2025"
  },
  "el": {
   "Style": "Στυλ",
@@ -733,7 +803,17 @@
   "Buttons": "Κουμπιά",
   "Fields": "Πεδία",
   "Menus": "Μενού",
-  "Default": "Προεπιλογή"
+  "Default": "Προεπιλογή",
+  "Contrast": "Αντίθεση",
+  "Usual": "Συνηθισμένη",
+  "Higher": "Υψηλότερη",
+  "Highest": "Υψηλότατη",
+  "Material rules": "Κανόνες Material",
+  "Muted": "Απαλά",
+  "Terminal and text editor in the colours of the theme": "Τερματικό και επεξεργαστής κειμένου στα χρώματα του θέματος",
+  "Open Qt and GTK 4 programs change after a restart": "Τα ανοιχτά προγράμματα Qt και GTK 4 αλλάζουν μετά από επανεκκίνησή τους",
+  "2021": "2021",
+  "2025": "2025"
  },
  "es": {
   "Style": "Estilo",
@@ -825,7 +905,17 @@
   "Buttons": "Botones",
   "Fields": "Campos",
   "Menus": "Menús",
-  "Default": "Predeterminado"
+  "Default": "Predeterminado",
+  "Contrast": "Contraste",
+  "Usual": "Normal",
+  "Higher": "Más alto",
+  "Highest": "Máximo",
+  "Material rules": "Reglas de Material",
+  "Muted": "Apagados",
+  "Terminal and text editor in the colours of the theme": "Terminal y editor de texto con los colores del tema",
+  "Open Qt and GTK 4 programs change after a restart": "Los programas Qt y GTK 4 abiertos cambian al reiniciarlos",
+  "2021": "2021",
+  "2025": "2025"
  },
  "et": {
   "Style": "Stiil",
@@ -917,7 +1007,17 @@
   "Buttons": "Nupud",
   "Fields": "Väljad",
   "Menus": "Menüüd",
-  "Default": "Vaikimisi"
+  "Default": "Vaikimisi",
+  "Contrast": "Kontrast",
+  "Usual": "Tavaline",
+  "Higher": "Suurem",
+  "Highest": "Suurim",
+  "Material rules": "Materiali reeglid",
+  "Muted": "Tuhmid",
+  "Terminal and text editor in the colours of the theme": "Terminal ja tekstiredaktor teema värvides",
+  "Open Qt and GTK 4 programs change after a restart": "Avatud Qt ja GTK 4 programmid muutuvad pärast taaskäivitamist",
+  "2021": "2021",
+  "2025": "2025"
  },
  "eu": {
   "Style": "Estiloa",
@@ -1009,7 +1109,17 @@
   "Buttons": "Botoiak",
   "Fields": "Eremuak",
   "Menus": "Menuak",
-  "Default": "Lehenetsia"
+  "Default": "Lehenetsia",
+  "Contrast": "Kontrastea",
+  "Usual": "Arrunta",
+  "Higher": "Handiagoa",
+  "Highest": "Handiena",
+  "Material rules": "Material arauak",
+  "Muted": "Motelduak",
+  "Terminal and text editor in the colours of the theme": "Terminala eta testu-editorea gaiaren koloreetan",
+  "Open Qt and GTK 4 programs change after a restart": "Irekita dauden Qt eta GTK 4 programak berrabiarazi ondoren aldatzen dira",
+  "2021": "2021",
+  "2025": "2025"
  },
  "fa": {
   "Style": "سبک",
@@ -1101,7 +1211,17 @@
   "Buttons": "دکمه‌ها",
   "Fields": "فیلدها",
   "Menus": "منوها",
-  "Default": "پیش‌فرض"
+  "Default": "پیش‌فرض",
+  "Contrast": "تضاد",
+  "Usual": "معمولی",
+  "Higher": "بیشتر",
+  "Highest": "بیشترین",
+  "Material rules": "قواعد Material",
+  "Muted": "ملایم",
+  "Terminal and text editor in the colours of the theme": "پایانه و ویرایشگر متن با رنگ‌های پوسته",
+  "Open Qt and GTK 4 programs change after a restart": "برنامه‌های باز Qt و GTK 4 پس از راه‌اندازی دوباره تغییر می‌کنند",
+  "2021": "2021",
+  "2025": "2025"
  },
  "fi": {
   "Style": "Tyyli",
@@ -1193,7 +1313,17 @@
   "Buttons": "Painikkeet",
   "Fields": "Kentät",
   "Menus": "Valikot",
-  "Default": "Oletus"
+  "Default": "Oletus",
+  "Contrast": "Kontrasti",
+  "Usual": "Tavallinen",
+  "Higher": "Suurempi",
+  "Highest": "Suurin",
+  "Material rules": "Material-säännöt",
+  "Muted": "Hillityt",
+  "Terminal and text editor in the colours of the theme": "Pääte ja tekstieditori teeman väreissä",
+  "Open Qt and GTK 4 programs change after a restart": "Avoinna olevat Qt- ja GTK 4 -ohjelmat muuttuvat uudelleenkäynnistyksen jälkeen",
+  "2021": "2021",
+  "2025": "2025"
  },
  "fil": {
   "Style": "Estilo",
@@ -1285,7 +1415,17 @@
   "Buttons": "Mga button",
   "Fields": "Mga field",
   "Menus": "Mga menu",
-  "Default": "Default"
+  "Default": "Default",
+  "Contrast": "Contrast",
+  "Usual": "Karaniwan",
+  "Higher": "Mas mataas",
+  "Highest": "Pinakamataas",
+  "Material rules": "Mga panuntunan ng Material",
+  "Muted": "Mapusyaw",
+  "Terminal and text editor in the colours of the theme": "Terminal at text editor sa mga kulay ng tema",
+  "Open Qt and GTK 4 programs change after a restart": "Magbabago ang mga bukas na programang Qt at GTK 4 kapag binuksan muli",
+  "2021": "2021",
+  "2025": "2025"
  },
  "fr": {
   "Style": "Style",
@@ -1377,7 +1517,17 @@
   "Buttons": "Boutons",
   "Fields": "Champs",
   "Menus": "Menus",
-  "Default": "Par défaut"
+  "Default": "Par défaut",
+  "Contrast": "Contraste",
+  "Usual": "Normal",
+  "Higher": "Plus élevé",
+  "Highest": "Maximal",
+  "Material rules": "Règles de Material",
+  "Muted": "Sourdes",
+  "Terminal and text editor in the colours of the theme": "Terminal et éditeur de texte aux couleurs du thème",
+  "Open Qt and GTK 4 programs change after a restart": "Les programmes Qt et GTK 4 ouverts changent après leur redémarrage",
+  "2021": "2021",
+  "2025": "2025"
  },
  "gl": {
   "Style": "Estilo",
@@ -1469,7 +1619,17 @@
   "Buttons": "Botóns",
   "Fields": "Campos",
   "Menus": "Menús",
-  "Default": "Predeterminado"
+  "Default": "Predeterminado",
+  "Contrast": "Contraste",
+  "Usual": "Normal",
+  "Higher": "Máis alto",
+  "Highest": "Máximo",
+  "Material rules": "Regras de Material",
+  "Muted": "Apagadas",
+  "Terminal and text editor in the colours of the theme": "Terminal e editor de texto coas cores do tema",
+  "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos cambian ao reinicialos",
+  "2021": "2021",
+  "2025": "2025"
  },
  "he": {
   "Style": "סגנון",
@@ -1561,7 +1721,17 @@
   "Buttons": "כפתורים",
   "Fields": "שדות",
   "Menus": "תפריטים",
-  "Default": "ברירת מחדל"
+  "Default": "ברירת מחדל",
+  "Contrast": "ניגודיות",
+  "Usual": "רגילה",
+  "Higher": "גבוהה יותר",
+  "Highest": "הגבוהה ביותר",
+  "Material rules": "כללי Material",
+  "Muted": "עמומים",
+  "Terminal and text editor in the colours of the theme": "מסוף ועורך טקסט בצבעי ערכת הנושא",
+  "Open Qt and GTK 4 programs change after a restart": "תוכניות Qt ו-GTK 4 פתוחות ישתנו לאחר הפעלה מחדש",
+  "2021": "2021",
+  "2025": "2025"
  },
  "hi": {
   "Style": "शैली",
@@ -1653,7 +1823,17 @@
   "Buttons": "बटन",
   "Fields": "फ़ील्ड",
   "Menus": "मेनू",
-  "Default": "डिफ़ॉल्ट"
+  "Default": "डिफ़ॉल्ट",
+  "Contrast": "कंट्रास्ट",
+  "Usual": "सामान्य",
+  "Higher": "अधिक",
+  "Highest": "सबसे अधिक",
+  "Material rules": "Material के नियम",
+  "Muted": "हल्के",
+  "Terminal and text editor in the colours of the theme": "टर्मिनल और टेक्स्ट एडिटर थीम के रंगों में",
+  "Open Qt and GTK 4 programs change after a restart": "खुले Qt और GTK 4 प्रोग्राम दोबारा खोलने पर बदलते हैं",
+  "2021": "2021",
+  "2025": "2025"
  },
  "hr": {
   "Style": "Stil",
@@ -1745,7 +1925,17 @@
   "Buttons": "Gumbi",
   "Fields": "Polja",
   "Menus": "Izbornici",
-  "Default": "Zadano"
+  "Default": "Zadano",
+  "Contrast": "Kontrast",
+  "Usual": "Obični",
+  "Higher": "Viši",
+  "Highest": "Najviši",
+  "Material rules": "Pravila Materiala",
+  "Muted": "Prigušene",
+  "Terminal and text editor in the colours of the theme": "Terminal i uređivač teksta u bojama teme",
+  "Open Qt and GTK 4 programs change after a restart": "Otvoreni programi Qt i GTK 4 mijenjaju se nakon ponovnog pokretanja",
+  "2021": "2021",
+  "2025": "2025"
  },
  "hu": {
   "Style": "Stílus",
@@ -1837,7 +2027,17 @@
   "Buttons": "Gombok",
   "Fields": "Mezők",
   "Menus": "Menük",
-  "Default": "Alapértelmezett"
+  "Default": "Alapértelmezett",
+  "Contrast": "Kontraszt",
+  "Usual": "Szokásos",
+  "Higher": "Nagyobb",
+  "Highest": "Legnagyobb",
+  "Material rules": "Material-szabályok",
+  "Muted": "Tompa",
+  "Terminal and text editor in the colours of the theme": "Terminál és szövegszerkesztő a téma színeiben",
+  "Open Qt and GTK 4 programs change after a restart": "A megnyitott Qt- és GTK 4-programok újraindítás után változnak meg",
+  "2021": "2021",
+  "2025": "2025"
  },
  "id": {
   "Style": "Gaya",
@@ -1929,7 +2129,17 @@
   "Buttons": "Tombol",
   "Fields": "Kolom",
   "Menus": "Menu",
-  "Default": "Bawaan"
+  "Default": "Bawaan",
+  "Contrast": "Kontras",
+  "Usual": "Biasa",
+  "Higher": "Lebih tinggi",
+  "Highest": "Tertinggi",
+  "Material rules": "Aturan Material",
+  "Muted": "Redup",
+  "Terminal and text editor in the colours of the theme": "Terminal dan editor teks dengan warna tema",
+  "Open Qt and GTK 4 programs change after a restart": "Program Qt dan GTK 4 yang terbuka berubah setelah dimulai ulang",
+  "2021": "2021",
+  "2025": "2025"
  },
  "is": {
   "Style": "Stíll",
@@ -2021,7 +2231,17 @@
   "Buttons": "Hnappar",
   "Fields": "Reitir",
   "Menus": "Valmyndir",
-  "Default": "Sjálfgefið"
+  "Default": "Sjálfgefið",
+  "Contrast": "Birtuskil",
+  "Usual": "Venjuleg",
+  "Higher": "Meiri",
+  "Highest": "Mest",
+  "Material rules": "Reglur Material",
+  "Muted": "Daufir",
+  "Terminal and text editor in the colours of the theme": "Skjáhermir og textaritill í litum þemans",
+  "Open Qt and GTK 4 programs change after a restart": "Opin Qt- og GTK 4-forrit breytast eftir endurræsingu",
+  "2021": "2021",
+  "2025": "2025"
  },
  "it": {
   "Style": "Stile",
@@ -2113,7 +2333,17 @@
   "Buttons": "Pulsanti",
   "Fields": "Campi",
   "Menus": "Menu",
-  "Default": "Predefinito"
+  "Default": "Predefinito",
+  "Contrast": "Contrasto",
+  "Usual": "Normale",
+  "Higher": "Più alto",
+  "Highest": "Massimo",
+  "Material rules": "Regole di Material",
+  "Muted": "Smorzati",
+  "Terminal and text editor in the colours of the theme": "Terminale ed editor di testo nei colori del tema",
+  "Open Qt and GTK 4 programs change after a restart": "I programmi Qt e GTK 4 aperti cambiano dopo il riavvio",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ja": {
   "Style": "スタイル",
@@ -2205,7 +2435,17 @@
   "Buttons": "ボタン",
   "Fields": "入力欄",
   "Menus": "メニュー",
-  "Default": "デフォルト"
+  "Default": "デフォルト",
+  "Contrast": "コントラスト",
+  "Usual": "通常",
+  "Higher": "高め",
+  "Highest": "最高",
+  "Material rules": "Material の規則",
+  "Muted": "控えめ",
+  "Terminal and text editor in the colours of the theme": "端末とテキストエディターもテーマの配色にする",
+  "Open Qt and GTK 4 programs change after a restart": "開いている Qt と GTK 4 のプログラムは再起動後に変わります",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ka": {
   "Style": "სტილი",
@@ -2297,7 +2537,17 @@
   "Buttons": "ღილაკები",
   "Fields": "ველები",
   "Menus": "მენიუები",
-  "Default": "ნაგულისხმევი"
+  "Default": "ნაგულისხმევი",
+  "Contrast": "კონტრასტი",
+  "Usual": "ჩვეულებრივი",
+  "Higher": "უფრო მაღალი",
+  "Highest": "უმაღლესი",
+  "Material rules": "Material-ის წესები",
+  "Muted": "მკრთალი",
+  "Terminal and text editor in the colours of the theme": "ტერმინალი და ტექსტური რედაქტორი თემის ფერებში",
+  "Open Qt and GTK 4 programs change after a restart": "გახსნილი Qt და GTK 4 პროგრამები გადატვირთვის შემდეგ შეიცვლება",
+  "2021": "2021",
+  "2025": "2025"
  },
  "kk": {
   "Style": "Стиль",
@@ -2389,7 +2639,17 @@
   "Buttons": "Батырмалар",
   "Fields": "Өрістер",
   "Menus": "Мәзірлер",
-  "Default": "Әдепкі"
+  "Default": "Әдепкі",
+  "Contrast": "Контраст",
+  "Usual": "Қалыпты",
+  "Higher": "Жоғарырақ",
+  "Highest": "Ең жоғары",
+  "Material rules": "Material ережелері",
+  "Muted": "Бәсең",
+  "Terminal and text editor in the colours of the theme": "Терминал мен мәтін редакторы тақырып түстерінде",
+  "Open Qt and GTK 4 programs change after a restart": "Ашық Qt және GTK 4 бағдарламалары қайта іске қосылғаннан кейін өзгереді",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ko": {
   "Style": "스타일",
@@ -2481,7 +2741,17 @@
   "Buttons": "버튼",
   "Fields": "입력란",
   "Menus": "메뉴",
-  "Default": "기본값"
+  "Default": "기본값",
+  "Contrast": "대비",
+  "Usual": "보통",
+  "Higher": "높게",
+  "Highest": "가장 높게",
+  "Material rules": "Material 규칙",
+  "Muted": "은은하게",
+  "Terminal and text editor in the colours of the theme": "터미널과 텍스트 편집기도 테마 색상으로",
+  "Open Qt and GTK 4 programs change after a restart": "열려 있는 Qt 및 GTK 4 프로그램은 다시 시작하면 바뀝니다",
+  "2021": "2021",
+  "2025": "2025"
  },
  "lt": {
   "Style": "Stilius",
@@ -2573,7 +2843,17 @@
   "Buttons": "Mygtukai",
   "Fields": "Laukai",
   "Menus": "Meniu",
-  "Default": "Numatytieji"
+  "Default": "Numatytieji",
+  "Contrast": "Kontrastas",
+  "Usual": "Įprastas",
+  "Higher": "Didesnis",
+  "Highest": "Didžiausias",
+  "Material rules": "Material taisyklės",
+  "Muted": "Prislopintos",
+  "Terminal and text editor in the colours of the theme": "Terminalas ir teksto rengyklė temos spalvomis",
+  "Open Qt and GTK 4 programs change after a restart": "Atvertos Qt ir GTK 4 programos pasikeičia paleidus iš naujo",
+  "2021": "2021",
+  "2025": "2025"
  },
  "mk": {
   "Style": "Стил",
@@ -2665,7 +2945,17 @@
   "Buttons": "Копчиња",
   "Fields": "Полиња",
   "Menus": "Менија",
-  "Default": "Стандардно"
+  "Default": "Стандардно",
+  "Contrast": "Контраст",
+  "Usual": "Обичен",
+  "Higher": "Повисок",
+  "Highest": "Највисок",
+  "Material rules": "Правила на Material",
+  "Muted": "Пригушени",
+  "Terminal and text editor in the colours of the theme": "Терминал и уредувач на текст во боите на темата",
+  "Open Qt and GTK 4 programs change after a restart": "Отворените програми со Qt и GTK 4 се менуваат по рестартирање",
+  "2021": "2021",
+  "2025": "2025"
  },
  "mr": {
   "Style": "शैली",
@@ -2757,7 +3047,17 @@
   "Buttons": "बटणे",
   "Fields": "फील्ड",
   "Menus": "मेनू",
-  "Default": "पूर्वनिर्धारित"
+  "Default": "पूर्वनिर्धारित",
+  "Contrast": "कॉन्ट्रास्ट",
+  "Usual": "नेहमीचा",
+  "Higher": "अधिक",
+  "Highest": "सर्वाधिक",
+  "Material rules": "Material चे नियम",
+  "Muted": "फिकट",
+  "Terminal and text editor in the colours of the theme": "टर्मिनल आणि मजकूर संपादक थीमच्या रंगांत",
+  "Open Qt and GTK 4 programs change after a restart": "उघडे Qt आणि GTK 4 प्रोग्राम पुन्हा सुरू केल्यावर बदलतात",
+  "2021": "2021",
+  "2025": "2025"
  },
  "nb": {
   "Style": "Stil",
@@ -2849,7 +3149,17 @@
   "Buttons": "Knapper",
   "Fields": "Felt",
   "Menus": "Menyer",
-  "Default": "Standard"
+  "Default": "Standard",
+  "Contrast": "Kontrast",
+  "Usual": "Vanlig",
+  "Higher": "Høyere",
+  "Highest": "Høyest",
+  "Material rules": "Material-regler",
+  "Muted": "Dempede",
+  "Terminal and text editor in the colours of the theme": "Terminal og tekstredigerer i temaets farger",
+  "Open Qt and GTK 4 programs change after a restart": "Åpne Qt- og GTK 4-programmer endres etter omstart",
+  "2021": "2021",
+  "2025": "2025"
  },
  "nl": {
   "Style": "Stijl",
@@ -2941,7 +3251,17 @@
   "Buttons": "Knoppen",
   "Fields": "Velden",
   "Menus": "Menu's",
-  "Default": "Standaard"
+  "Default": "Standaard",
+  "Contrast": "Contrast",
+  "Usual": "Normaal",
+  "Higher": "Hoger",
+  "Highest": "Hoogst",
+  "Material rules": "Material-regels",
+  "Muted": "Gedempt",
+  "Terminal and text editor in the colours of the theme": "Terminal en teksteditor in de kleuren van het thema",
+  "Open Qt and GTK 4 programs change after a restart": "Geopende Qt- en GTK 4-programma’s veranderen na een herstart",
+  "2021": "2021",
+  "2025": "2025"
  },
  "pl": {
   "Style": "Styl",
@@ -3033,7 +3353,17 @@
   "Buttons": "Przyciski",
   "Fields": "Pola",
   "Menus": "Menu",
-  "Default": "Domyślne"
+  "Default": "Domyślne",
+  "Contrast": "Kontrast",
+  "Usual": "Zwykły",
+  "Higher": "Wyższy",
+  "Highest": "Najwyższy",
+  "Material rules": "Zasady Material",
+  "Muted": "Stonowane",
+  "Terminal and text editor in the colours of the theme": "Terminal i edytor tekstu w kolorach motywu",
+  "Open Qt and GTK 4 programs change after a restart": "Otwarte programy Qt i GTK 4 zmienią się po ponownym uruchomieniu",
+  "2021": "2021",
+  "2025": "2025"
  },
  "pt": {
   "Style": "Estilo",
@@ -3125,7 +3455,17 @@
   "Buttons": "Botões",
   "Fields": "Campos",
   "Menus": "Menus",
-  "Default": "Predefinição"
+  "Default": "Predefinição",
+  "Contrast": "Contraste",
+  "Usual": "Normal",
+  "Higher": "Mais alto",
+  "Highest": "Máximo",
+  "Material rules": "Regras do Material",
+  "Muted": "Suaves",
+  "Terminal and text editor in the colours of the theme": "Terminal e editor de texto nas cores do tema",
+  "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos mudam depois de reiniciados",
+  "2021": "2021",
+  "2025": "2025"
  },
  "pt_BR": {
   "Style": "Estilo",
@@ -3217,7 +3557,17 @@
   "Buttons": "Botões",
   "Fields": "Campos",
   "Menus": "Menus",
-  "Default": "Padrão"
+  "Default": "Padrão",
+  "Contrast": "Contraste",
+  "Usual": "Normal",
+  "Higher": "Mais alto",
+  "Highest": "Máximo",
+  "Material rules": "Regras do Material",
+  "Muted": "Suaves",
+  "Terminal and text editor in the colours of the theme": "Terminal e editor de texto nas cores do tema",
+  "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos mudam depois de reiniciados",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ro": {
   "Style": "Stil",
@@ -3309,7 +3659,17 @@
   "Buttons": "Butoane",
   "Fields": "Câmpuri",
   "Menus": "Meniuri",
-  "Default": "Implicit"
+  "Default": "Implicit",
+  "Contrast": "Contrast",
+  "Usual": "Obișnuit",
+  "Higher": "Mai ridicat",
+  "Highest": "Maxim",
+  "Material rules": "Reguli Material",
+  "Muted": "Estompate",
+  "Terminal and text editor in the colours of the theme": "Terminal și editor de text în culorile temei",
+  "Open Qt and GTK 4 programs change after a restart": "Programele Qt și GTK 4 deschise se schimbă după repornire",
+  "2021": "2021",
+  "2025": "2025"
  },
  "ru": {
   "Style": "Стиль",
@@ -3401,7 +3761,17 @@
   "Buttons": "Кнопки",
   "Fields": "Поля",
   "Menus": "Меню",
-  "Default": "По умолчанию"
+  "Default": "По умолчанию",
+  "Contrast": "Контраст",
+  "Usual": "Обычный",
+  "Higher": "Повышенный",
+  "Highest": "Самый высокий",
+  "Material rules": "Правила Material",
+  "Muted": "Приглушённые",
+  "Terminal and text editor in the colours of the theme": "Терминал и текстовый редактор в цветах темы",
+  "Open Qt and GTK 4 programs change after a restart": "Открытые программы Qt и GTK 4 изменятся после перезапуска",
+  "2021": "2021",
+  "2025": "2025"
  },
  "sk": {
   "Style": "Štýl",
@@ -3493,7 +3863,17 @@
   "Buttons": "Tlačidlá",
   "Fields": "Polia",
   "Menus": "Ponuky",
-  "Default": "Predvolené"
+  "Default": "Predvolené",
+  "Contrast": "Kontrast",
+  "Usual": "Bežný",
+  "Higher": "Vyšší",
+  "Highest": "Najvyšší",
+  "Material rules": "Pravidlá Material",
+  "Muted": "Tlmené",
+  "Terminal and text editor in the colours of the theme": "Terminál a textový editor vo farbách témy",
+  "Open Qt and GTK 4 programs change after a restart": "Otvorené programy Qt a GTK 4 sa zmenia po reštarte",
+  "2021": "2021",
+  "2025": "2025"
  },
  "sl": {
   "Style": "Slog",
@@ -3585,7 +3965,17 @@
   "Buttons": "Gumbi",
   "Fields": "Polja",
   "Menus": "Meniji",
-  "Default": "Privzeto"
+  "Default": "Privzeto",
+  "Contrast": "Kontrast",
+  "Usual": "Običajen",
+  "Higher": "Višji",
+  "Highest": "Najvišji",
+  "Material rules": "Pravila Material",
+  "Muted": "Zadržane",
+  "Terminal and text editor in the colours of the theme": "Terminal in urejevalnik besedil v barvah teme",
+  "Open Qt and GTK 4 programs change after a restart": "Odprti programi Qt in GTK 4 se spremenijo po ponovnem zagonu",
+  "2021": "2021",
+  "2025": "2025"
  },
  "sq": {
   "Style": "Stili",
@@ -3677,7 +4067,17 @@
   "Buttons": "Butonat",
   "Fields": "Fushat",
   "Menus": "Menytë",
-  "Default": "Parazgjedhje"
+  "Default": "Parazgjedhje",
+  "Contrast": "Kontrasti",
+  "Usual": "I zakonshëm",
+  "Higher": "Më i lartë",
+  "Highest": "Më i larti",
+  "Material rules": "Rregullat e Material",
+  "Muted": "Të zbehta",
+  "Terminal and text editor in the colours of the theme": "Terminali dhe redaktori i tekstit me ngjyrat e temës",
+  "Open Qt and GTK 4 programs change after a restart": "Programet e hapura Qt dhe GTK 4 ndryshojnë pas rinisjes",
+  "2021": "2021",
+  "2025": "2025"
  },
  "sr": {
   "Style": "Стил",
@@ -3769,7 +4169,17 @@
   "Buttons": "Дугмад",
   "Fields": "Поља",
   "Menus": "Менији",
-  "Default": "Подразумевано"
+  "Default": "Подразумевано",
+  "Contrast": "Контраст",
+  "Usual": "Обичан",
+  "Higher": "Виши",
+  "Highest": "Највиши",
+  "Material rules": "Правила Material-а",
+  "Muted": "Пригушене",
+  "Terminal and text editor in the colours of the theme": "Терминал и уређивач текста у бојама теме",
+  "Open Qt and GTK 4 programs change after a restart": "Отворени програми Qt и GTK 4 мењају се после поновног покретања",
+  "2021": "2021",
+  "2025": "2025"
  },
  "sv": {
   "Style": "Stil",
@@ -3861,7 +4271,17 @@
   "Buttons": "Knappar",
   "Fields": "Fält",
   "Menus": "Menyer",
-  "Default": "Standard"
+  "Default": "Standard",
+  "Contrast": "Kontrast",
+  "Usual": "Vanlig",
+  "Higher": "Högre",
+  "Highest": "Högst",
+  "Material rules": "Material-regler",
+  "Muted": "Dämpade",
+  "Terminal and text editor in the colours of the theme": "Terminal och textredigerare i temats färger",
+  "Open Qt and GTK 4 programs change after a restart": "Öppna Qt- och GTK 4-program ändras efter en omstart",
+  "2021": "2021",
+  "2025": "2025"
  },
  "th": {
   "Style": "สไตล์",
@@ -3953,7 +4373,17 @@
   "Buttons": "ปุ่ม",
   "Fields": "ช่องป้อน",
   "Menus": "เมนู",
-  "Default": "ค่าเริ่มต้น"
+  "Default": "ค่าเริ่มต้น",
+  "Contrast": "คอนทราสต์",
+  "Usual": "ปกติ",
+  "Higher": "สูงขึ้น",
+  "Highest": "สูงสุด",
+  "Material rules": "กฎของ Material",
+  "Muted": "หม่น",
+  "Terminal and text editor in the colours of the theme": "เทอร์มินัลและโปรแกรมแก้ไขข้อความใช้สีของธีม",
+  "Open Qt and GTK 4 programs change after a restart": "โปรแกรม Qt และ GTK 4 ที่เปิดอยู่จะเปลี่ยนหลังเริ่มใหม่",
+  "2021": "2021",
+  "2025": "2025"
  },
  "tr": {
   "Style": "Stil",
@@ -4045,7 +4475,17 @@
   "Buttons": "Düğmeler",
   "Fields": "Alanlar",
   "Menus": "Menüler",
-  "Default": "Varsayılan"
+  "Default": "Varsayılan",
+  "Contrast": "Karşıtlık",
+  "Usual": "Olağan",
+  "Higher": "Daha yüksek",
+  "Highest": "En yüksek",
+  "Material rules": "Material kuralları",
+  "Muted": "Soluk",
+  "Terminal and text editor in the colours of the theme": "Uçbirim ve metin düzenleyici temanın renklerinde",
+  "Open Qt and GTK 4 programs change after a restart": "Açık Qt ve GTK 4 programları yeniden başlatılınca değişir",
+  "2021": "2021",
+  "2025": "2025"
  },
  "uk": {
   "Style": "Стиль",
@@ -4137,7 +4577,17 @@
   "Buttons": "Кнопки",
   "Fields": "Поля",
   "Menus": "Меню",
-  "Default": "Типово"
+  "Default": "Типово",
+  "Contrast": "Контраст",
+  "Usual": "Звичайний",
+  "Higher": "Вищий",
+  "Highest": "Найвищий",
+  "Material rules": "Правила Material",
+  "Muted": "Приглушені",
+  "Terminal and text editor in the colours of the theme": "Термінал і текстовий редактор у кольорах теми",
+  "Open Qt and GTK 4 programs change after a restart": "Відкриті програми Qt і GTK 4 зміняться після перезапуску",
+  "2021": "2021",
+  "2025": "2025"
  },
  "vi": {
   "Style": "Kiểu",
@@ -4229,7 +4679,17 @@
   "Buttons": "Nút",
   "Fields": "Ô nhập",
   "Menus": "Menu",
-  "Default": "Mặc định"
+  "Default": "Mặc định",
+  "Contrast": "Độ tương phản",
+  "Usual": "Thường",
+  "Higher": "Cao hơn",
+  "Highest": "Cao nhất",
+  "Material rules": "Quy tắc Material",
+  "Muted": "Trầm",
+  "Terminal and text editor in the colours of the theme": "Thiết bị đầu cuối và trình soạn thảo theo màu của chủ đề",
+  "Open Qt and GTK 4 programs change after a restart": "Các chương trình Qt và GTK 4 đang mở sẽ đổi sau khi khởi động lại",
+  "2021": "2021",
+  "2025": "2025"
  },
  "zh_CN": {
   "Style": "样式",
@@ -4321,7 +4781,17 @@
   "Buttons": "按钮",
   "Fields": "输入框",
   "Menus": "菜单",
-  "Default": "默认"
+  "Default": "默认",
+  "Contrast": "对比度",
+  "Usual": "普通",
+  "Higher": "较高",
+  "Highest": "最高",
+  "Material rules": "Material 规则",
+  "Muted": "低调",
+  "Terminal and text editor in the colours of the theme": "终端和文本编辑器也使用主题颜色",
+  "Open Qt and GTK 4 programs change after a restart": "已打开的 Qt 和 GTK 4 程序重启后才会改变",
+  "2021": "2021",
+  "2025": "2025"
  },
  "zh_TW": {
   "Style": "樣式",
@@ -4413,6 +4883,16 @@
   "Buttons": "按鈕",
   "Fields": "輸入欄",
   "Menus": "選單",
-  "Default": "預設"
+  "Default": "預設",
+  "Contrast": "對比",
+  "Usual": "一般",
+  "Higher": "較高",
+  "Highest": "最高",
+  "Material rules": "Material 規則",
+  "Muted": "低調",
+  "Terminal and text editor in the colours of the theme": "終端機和文字編輯器也使用主題顏色",
+  "Open Qt and GTK 4 programs change after a restart": "已開啟的 Qt 和 GTK 4 程式重新啟動後才會改變",
+  "2021": "2021",
+  "2025": "2025"
  }
 }

@@ -46,7 +46,6 @@ main() {
     [ -e /etc/xdg/autostart/picom.desktop ] || rm -f "$login/picom.desktop"
   fi
   rm -f "$HOME/.config/picom/onecoat.conf" "$HOME/.config/picom/m3.conf"
-  sh "$here/qt.sh" off
 
   # The journal puts back what apply.sh changed, unless someone changed it since: then it was a choice of the user.
   current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
@@ -57,9 +56,7 @@ main() {
     put_back "$defaults"
   fi
   python3 "$here/journal.py" migrate
-  python3 "$here/journal.py" undo
-  user4=$HOME/.config/gtk-4.0/gtk.css
-  if ours "$user4"; then rm -f "$user4"; fi
+  python3 "$here/steps.py" undo
 
   panel=
   if [ -s "$helper/before-panel" ]; then put_back "$helper/before-panel"; panel=1; fi

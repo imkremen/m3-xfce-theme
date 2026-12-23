@@ -1,26 +1,38 @@
 #!/usr/bin/env python3
-"""Changes of desktop settings that can always be taken back. apply.sh changes settings only here; restore.sh undoes.
+"""Changes of the system that can always be taken back. steps.py and apply.sh change things only here.
 
 journal.py set CHANNEL PROPERTY TYPE VALUE    sets an xfconf property; CHANNEL gsettings with PROPERTY "SCHEMA KEY"
                                              sets a GNOME setting (TYPE is not used there)
-journal.py undo [PROPERTY...]                 puts back what was there before, all or these properties
-journal.py migrate                            takes over the notes of versions before 0.4 ("before", "buttons")
+journal.py migrate                            takes over the notes of versions before 0.4 and what they left
 
-Before the first change of a setting the journal writes down what it was, and with each change what we write. The note
-comes before the change itself, so a change that stops halfway loses nothing. A
-setting that someone changed after us is theirs: the next change writes down their value as the one to go back to,
-and undo leaves it as it is. So nothing has to be written down by hand, and undo needs no list of its own.
+Before the first change of a thing the journal writes down what it was, and with each change what we wrote. A thing that
+someone changed after us is theirs: the next change writes down their value as the one to go back to, and undo leaves
+it as it is. So nothing has to be written down by hand, and undo needs no list of its own. The note is written before
+the change itself, and undo crosses out one note after the other: what stops halfway is finished the next time.
+
+Besides xfconf channels and `gsettings` there are these channels:
+file      PROPERTY is a path from ~, the value a hash of its contents
+folder    the same for a whole folder
+line      PROPERTY is a path from ~, a tab and a line of ours in a file of the user
+adapter   PROPERTY is the name of a script in ADAPTERS, the value what it was told
 """
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 HELPER = os.path.expanduser('~/.local/share/onecoat')
 JOURNAL = f'{HELPER}/journal.json'
-# A setting that did not exist: undo removes it again.
+# A thing that did not exist: undo removes it again.
 MISSING = None
+# How each adapter is undone. They keep what was there before themselves.
+ADAPTERS = {'kvantum': ['qt.sh', 'off']}
+# Changes that belong to no target, but to a choice of the user such as --menu-icons.
+USER = 'user'
 
 
 def read(path=None):
@@ -33,15 +45,56 @@ def read(path=None):
 
 
 def write(journal):
+    """The order of the lines is the order of the changes."""
+    if not journal:
+        if os.path.exists(JOURNAL):
+            os.remove(JOURNAL)
+        return
     os.makedirs(HELPER, exist_ok=True)
     with open(f'{JOURNAL}.new', 'w', encoding='utf-8') as file:
-        json.dump(journal, file, indent=1, sort_keys=True)
+        json.dump(journal, file, indent=1)
     os.replace(f'{JOURNAL}.new', JOURNAL)
 
 
 def run(*command):
-    done = subprocess.run(command, capture_output=True, text=True)
+    """What a command prints, or nothing when it fails or the system does not have it."""
+    try:
+        done = subprocess.run(command, capture_output=True, text=True)
+    except OSError:
+        return MISSING
     return done.stdout.rstrip('\n') if done.returncode == 0 else MISSING
+
+
+def home(path):
+    return os.path.expanduser(path)
+
+
+def contents(path):
+    """A hash of a file or a folder, or nothing when it is not there."""
+    if os.path.isdir(path):
+        digest = hashlib.sha256()
+        for folder, folders, files in os.walk(path):
+            folders.sort()
+            for name in sorted(files):
+                full = os.path.join(folder, name)
+                digest.update(f'{os.path.relpath(full, path)}\0{contents(full)}\0'.encode())
+        return digest.hexdigest()
+    try:
+        with open(path, 'rb') as file:
+            return hashlib.sha256(file.read()).hexdigest()
+    except OSError:
+        return MISSING
+
+
+def lines(path):
+    with open(path, encoding='utf-8', newline='') as file:
+        return file.read().split('\n')
+
+
+def rewrite(path, all_lines):
+    """In place, so that a link of the user stays a link."""
+    with open(path, 'w', encoding='utf-8', newline='') as file:
+        file.write('\n'.join(all_lines))
 
 
 def current(channel, prop):
@@ -49,10 +102,25 @@ def current(channel, prop):
         value = run('gsettings', 'get', *prop.split())
         # An empty answer is a setting that the system does not know.
         return value.strip("'") if value else MISSING
+    if channel in ('file', 'folder'):
+        return contents(home(prop))
+    if channel == 'line':
+        path, line = prop.split('\t', 1)
+        try:
+            return 'there' if line in lines(home(path)) else MISSING
+        except (OSError, UnicodeDecodeError):
+            return MISSING
+    if channel == 'adapter':
+        return read().get(key(channel, prop), {}).get('ours')
     return run('xfconf-query', '-c', channel, '-p', prop)
 
 
 def put(channel, prop, kind, value):
+    if channel in ('file', 'folder', 'line', 'adapter'):
+        if value is not MISSING:
+            raise ValueError(f'{channel} has no value to put back')
+        remove(channel, prop)
+        return
     if channel == 'gsettings':
         command = ['gsettings', 'reset', *prop.split()] if value is MISSING else ['gsettings', 'set', *prop.split(), value]
     elif value is MISSING:
@@ -60,7 +128,28 @@ def put(channel, prop, kind, value):
     else:
         command = ['xfconf-query', '-c', channel, '-p', prop, '-n', '-t', kind, '-s', value]
     # Not every desktop has GNOME settings; xfconf has to work.
-    subprocess.run(command, capture_output=True, check=channel != 'gsettings' and value is not MISSING)
+    try:
+        subprocess.run(command, capture_output=True, check=channel != 'gsettings' and value is not MISSING)
+    except FileNotFoundError:
+        if value is not MISSING:
+            raise
+
+
+def remove(channel, prop):
+    if channel == 'adapter':
+        if prop in ADAPTERS:
+            subprocess.run(['sh', f'{HERE}/{ADAPTERS[prop][0]}', *ADAPTERS[prop][1:]], check=True)
+        return
+    path, _, line = prop.partition('\t')
+    path = home(path)
+    if channel == 'line':
+        left = lines(path)
+        left.remove(line)
+        rewrite(path, left)
+    elif os.path.isdir(path) and not os.path.islink(path):
+        shutil.rmtree(path)
+    else:
+        os.remove(path)
 
 
 def key(channel, prop):
@@ -72,48 +161,98 @@ def is_ours(entry, value):
     return value == entry.get('ours') or 'changing' in entry and value == entry['changing']
 
 
-def note(journal, channel, prop, kind, before, ours):
-    """Writes down a change; the value from before stays, unless the setting was not ours any more."""
+def note(journal, channel, prop, kind, before, ours, target=None):
+    """Writes down a change; the value from before stays, unless the thing was not ours any more."""
     entry = journal.get(key(channel, prop))
     if entry is None or not is_ours(entry, before):
         entry = {'before': before}
-    journal[key(channel, prop)] = {**entry, 'type': kind, 'ours': ours}
+    journal[key(channel, prop)] = {**entry, 'type': kind, 'ours': ours, **({'target': target} if target else {})}
 
 
-def set_value(channel, prop, kind, value):
-    journal = read()
+def set_value(channel, prop, kind, value, target=USER):
     before = current(channel, prop)
-    note(journal, channel, prop, kind, before, value)
+    journal = read()
+    note(journal, channel, prop, kind, before, value, target)
+    entry = journal[key(channel, prop)]
+    entry.pop('changing', None)
+    if before == value:
+        write(journal)
+        return
     # Until the change is made, the value that it replaces counts as ours too.
-    journal[key(channel, prop)]['changing'] = before
+    entry['changing'] = before
     write(journal)
     put(channel, prop, kind, value)
+    del entry['changing']
+    write(journal)
+
+
+def place(channel, prop, source, target):
+    """A file or folder of ours at a path from ~, complete or not at all. Whether it may go there the caller has to know."""
+    path = home(prop)
+    ours = contents(source)
+    journal = read()
+    before = current(channel, prop)
+    if before == ours and key(channel, prop) in journal:
+        note(journal, channel, prop, '', before, ours, target)
+        journal[key(channel, prop)].pop('changing', None)
+        write(journal)
+        return
+    # Nothing of anyone else is ever replaced, so there is nothing to go back to.
+    entry = journal.get(key(channel, prop), {})
+    made, folder = entry.get('folders', []), os.path.dirname(path)
+    while not os.path.isdir(folder):
+        made = [*made, f'~{folder[len(home("~")):]}']
+        folder = os.path.dirname(folder)
+    journal[key(channel, prop)] = {'before': MISSING, 'type': '', 'ours': ours, 'target': target, **({'folders': made} if made else {}), 'changing': before}
+    write(journal)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    new = f'{path}.onecoat-new'
+    if channel == 'folder':
+        shutil.rmtree(new, ignore_errors=True)
+        shutil.copytree(source, new)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+    else:
+        shutil.copyfile(source, new)
+    os.replace(new, path)
     del journal[key(channel, prop)]['changing']
     write(journal)
 
 
-def undo(only=()):
-    journal = read()
-    for name, entry in sorted(journal.items()):
+def undo(wanted=lambda channel, prop, entry: True):
+    """Puts back what was there before, the last change first."""
+    for name, entry in reversed(list(read().items())):
         channel, prop = name.split('\t', 1)
-        if only and prop not in only:
+        if not wanted(channel, prop, entry):
             continue
-        if is_ours(entry, current(channel, prop)):
+        now = current(channel, prop)
+        if is_ours(entry, now) and now != entry.get('before'):
             put(channel, prop, entry.get('type', 'string'), entry.get('before'))
-        del journal[name]
-    if journal:
+        journal = read()
+        journal.pop(name, None)
+        # Folders that we made for a file of ours go too. One that has another file of ours goes with that one.
+        for folder in entry.get('folders', []):
+            try:
+                os.rmdir(home(folder))
+            except OSError:
+                other = next((one for of, one in journal.items() if of.split('\t')[1].startswith(f'{folder}/')), None)
+                if other is not None:
+                    other['folders'] = [*other.get('folders', []), folder]
         write(journal)
-    elif os.path.exists(JOURNAL):
-        os.remove(JOURNAL)
 
 
-def ours(theme):
-    """A theme that apply.sh made: the first line of the file that only ours have, in Ukrainian until 0.2.1."""
+def generated(path):
+    """A file of ours: its first line says so, in Ukrainian until 0.2.1."""
     try:
-        with open(os.path.expanduser(f'~/.themes/{theme}/gtk-4.0/libadwaita.css'), encoding='utf-8') as file:
+        with open(home(path), encoding='utf-8') as file:
             return bool(re.match(r'/\* .*: (generated from|згенеровано з) #', file.readline()))
     except (OSError, UnicodeDecodeError):
         return False
+
+
+def ours(theme):
+    """A theme that apply.sh made."""
+    return generated(f'~/.themes/{theme}/gtk-4.0/libadwaita.css')
 
 
 def taken_over():
@@ -132,7 +271,7 @@ def taken_over():
 
 def migrate():
     """Notes of versions before 0.4: lines of channel, property, type and the value from before, empty for none.
-    What is set now counts as ours where the notes still count."""
+    What is set now counts as ours where the notes still count. Their files and Kvantum were in no notes at all."""
     journal = read()
     counts = taken_over()
     for name in ('before', 'buttons'):
@@ -140,8 +279,8 @@ def migrate():
         if not os.path.exists(path):
             continue
         with open(path, encoding='utf-8') as file:
-            lines = file.read().splitlines()
-        for line in lines:
+            notes = file.read().splitlines()
+        for line in notes:
             parts = line.split('\t')
             if len(parts) != 4 or key(parts[0], parts[1]) in journal or name == 'before' and not counts(parts[0], parts[1]):
                 continue
@@ -150,6 +289,14 @@ def migrate():
             if now != (before or MISSING):
                 journal[key(channel, prop)] = {'before': before or MISSING, 'type': kind, 'ours': now}
         os.remove(path)
+    style = '~/.config/gtk-4.0/gtk.css'
+    if key('file', style) not in journal and generated(style):
+        journal[key('file', style)] = {'before': MISSING, 'type': '', 'ours': contents(home(style))}
+    if key('adapter', 'kvantum') not in journal and os.path.exists(f'{HELPER}/qt'):
+        journal[key('adapter', 'kvantum')] = {'before': MISSING, 'type': '', 'ours': ''}
+    # The first journals did not say what a change was for. All but one belonged to the theme.
+    for name, entry in journal.items():
+        entry.setdefault('target', USER if name.endswith('/Gtk/MenuImages') else 'earlier')
     if journal:
         write(journal)
 
@@ -157,8 +304,6 @@ def migrate():
 def main(words):
     if words[:1] == ['set'] and len(words) == 5:
         set_value(*words[1:])
-    elif words[:1] == ['undo']:
-        undo(words[1:])
     elif words == ['migrate']:
         migrate()
     else:
