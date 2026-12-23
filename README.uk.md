@@ -45,7 +45,7 @@ Facet і Pearl лише наслідують форми й кольори цих
 Завантажте `.deb` зі сторінки [Releases](https://github.com/imkremen/onecoat/releases), потім:
 
 ```sh
-sudo apt install ./onecoat_0.3.0_all.deb
+sudo apt install ./onecoat_0.4.0_all.deb
 onecoat --panel M3-Violet-Dark
 ```
 
@@ -233,7 +233,7 @@ sudo apt install qt-style-kvantum
 
 ## Обмеження
 
-- Версію 0.3.0 перевірено на MX Linux 25.4 у віртуальній машині й коротше в живій сесії Xubuntu 26.04, не на справжньому екрані HiDPI.
+- Версію 0.4.0 перевірено на MX Linux 25.4 у віртуальній машині, а версію 0.3.0, коротше, в живій сесії Xubuntu 26.04; на справжньому екрані HiDPI не перевіряли жодної.
 - Поле тексту FeatherPad, екран galculator і редактор Geany беруть кольори з власних налаштувань. Firefox має власний вигляд і бере лише темний чи світлий режим.
 - VLC і luckyBackup написані на Qt 5 і лишаються світлими, доки не встановлено `qt5-gtk2-platformtheme` (`sudo apt install qt5-gtk2-platformtheme`). Кольорові написи luckyBackup задає сама програма, частину з них на темному тлі погано видно.
 - Програми Qt, запущені з термінала через `sudo`, мають інший вигляд: `sudo` не передає їм `QT_QPA_PLATFORMTHEME`. З меню вони виглядають як слід.

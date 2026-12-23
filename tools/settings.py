@@ -648,11 +648,16 @@ class Window(Gtk.ApplicationWindow):
         # Single places of the design, hidden at first: they stay in the theme file as overrides.
         self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
         self.quiet = False
-        more = Gtk.Expander(label=tr('Individual parts'))
+        # GTK puts the label of an expander that is wider than it on the wrong side, cut off, where people read from the right.
+        # So this one is only as wide as its label, and what it opens stands below it.
+        more = Gtk.Expander(label=tr('Individual parts'), halign=Gtk.Align.START)
         page.add(more)
+        parts = Gtk.Revealer(transition_type=Gtk.RevealerTransitionType.NONE)
+        more.bind_property('expanded', parts, 'reveal-child')
         more.connect('notify::expanded', lambda *_: self.reveal(more))
         grid = Gtk.Grid(row_spacing=5, column_spacing=24, margin_start=12, margin_top=8)
-        more.add(grid)
+        parts.add(grid)
+        page.add(parts)
         grid.attach(Gtk.Label(label=f'<b>{tr("Corners")}</b>', use_markup=True, xalign=0), 0, 0, 4, 1)
         self.spins = {}
         # Two in a row, so that the window still fits a screen 768 px high when this is open.
