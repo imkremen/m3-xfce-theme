@@ -3,26 +3,26 @@ import sys, gi
 gi.require_version('Gtk', '4.0')
 from gi.repository import Gtk, GLib, Graphene, Gdk, Gsk
 S = Gtk.StateFlags
-def chk(a, i=False): c = Gtk.CheckButton(label='Прапорець'); c.set_active(a); c.set_inconsistent(i); return c
-def rad(a): c = Gtk.CheckButton(label='Перемикач'); o = Gtk.CheckButton(); c._o = o; c.set_group(o); c.set_active(a); return c
+def chk(a, i=False): c = Gtk.CheckButton(label='Check box'); c.set_active(a); c.set_inconsistent(i); return c
+def rad(a): c = Gtk.CheckButton(label='Radio button'); o = Gtk.CheckButton(); c._o = o; c.set_group(o); c.set_active(a); return c
 def cls(b, *c): [b.add_css_class(x) for x in c]; return b
 def linked():
     b = cls(Gtk.Box(), 'linked')
-    for i, x in enumerate(('Один', 'Два')): t = Gtk.ToggleButton(label=x); t.set_active(i == 0); b.append(t)
+    for i, x in enumerate(('One', 'Two')): t = Gtk.ToggleButton(label=x); t.set_active(i == 0); b.append(t)
     return b
 def lb(): l = Gtk.ListBox(); l.append(Gtk.Label(label='ListBox')); return l
 def fb(): l = Gtk.FlowBox(); l.append(Gtk.Label(label='FlowBox')); return l
 def nb():
-    n = Gtk.Notebook(); [n.append_page(Gtk.Label(label=x), Gtk.Label(label='Вкл ' + x)) for x in 'АБ']; return n
-def cbt(): c = Gtk.ComboBoxText.new_with_entry(); c.append_text('Вибір'); c.set_active(0); return c
-def ent(t): e = Gtk.Entry(text=t, placeholder_text='Підказка'); return e
+    n = Gtk.Notebook(); [n.append_page(Gtk.Label(label=x), Gtk.Label(label='Tab ' + x)) for x in 'AB']; return n
+def cbt(): c = Gtk.ComboBoxText.new_with_entry(); c.append_text('Choice'); c.set_active(0); return c
+def ent(t): e = Gtk.Entry(text=t, placeholder_text='Hint'); return e
 def lv():
-    f = Gtk.SignalListItemFactory(); f.connect('bind', lambda _, i: i.set_child(Gtk.Label(label=i.get_item().get_string()))); return Gtk.ListView(model=Gtk.SingleSelection(model=Gtk.StringList.new(['Рядок'])), factory=f)
-kinds = [('кнопка', lambda: Gtk.Button(label='Кнопка')), ('основна', lambda: cls(Gtk.Button(label='Гаразд'), 'suggested-action')), ('пласка', lambda: cls(Gtk.Button(label='Плаский'), 'flat')), ('значок', lambda: Gtk.Button(icon_name='folder-open-symbolic')), ('linked', linked), ('посилання', lambda: Gtk.LinkButton(uri='x:', label='Посилання')),
- ('прапорець', lambda: chk(False)), ('прапорець+', lambda: chk(True)), ('частково', lambda: chk(False, True)), ('radio', lambda: rad(False)), ('radio+', lambda: rad(True)), ('тумблер', lambda: Gtk.Switch()), ('тумблер+', lambda: Gtk.Switch(active=True)), ('поле', lambda: ent('')), ('поле з текстом', lambda: ent('Текст')), ('лічильник', lambda: Gtk.SpinButton.new_with_range(0, 9, 1)),
- ('dropdown', lambda: Gtk.DropDown.new_from_strings(['Вибір'])), ('MenuButton', lambda: Gtk.MenuButton(label='Меню', popover=Gtk.Popover())), ('combo з полем', cbt), ('повзунок', lambda: Gtk.Scale.new_with_range(0, 0, 9, 1)), ('розгортач', lambda: Gtk.Expander(label='Розгортач')), ('вкладки', nb), ('список', lb), ('FlowBox', fb), ('ListView', lv)]
+    f = Gtk.SignalListItemFactory(); f.connect('bind', lambda _, i: i.set_child(Gtk.Label(label=i.get_item().get_string()))); return Gtk.ListView(model=Gtk.SingleSelection(model=Gtk.StringList.new(['Row'])), factory=f)
+kinds = [('button', lambda: Gtk.Button(label='Button')), ('primary', lambda: cls(Gtk.Button(label='OK'), 'suggested-action')), ('flat', lambda: cls(Gtk.Button(label='Flat'), 'flat')), ('icon', lambda: Gtk.Button(icon_name='folder-open-symbolic')), ('linked', linked), ('link', lambda: Gtk.LinkButton(uri='x:', label='Link')),
+ ('check', lambda: chk(False)), ('check+', lambda: chk(True)), ('mixed', lambda: chk(False, True)), ('radio', lambda: rad(False)), ('radio+', lambda: rad(True)), ('switch', lambda: Gtk.Switch()), ('switch+', lambda: Gtk.Switch(active=True)), ('field', lambda: ent('')), ('field with text', lambda: ent('Text')), ('spin', lambda: Gtk.SpinButton.new_with_range(0, 9, 1)),
+ ('dropdown', lambda: Gtk.DropDown.new_from_strings(['Choice'])), ('MenuButton', lambda: Gtk.MenuButton(label='Menu', popover=Gtk.Popover())), ('combo with field', cbt), ('slider', lambda: Gtk.Scale.new_with_range(0, 0, 9, 1)), ('expander', lambda: Gtk.Expander(label='Expander')), ('tabs', nb), ('list', lb), ('FlowBox', fb), ('ListView', lv)]
 half = sys.argv[1]; kinds = kinds[:13] if half == 'a' else kinds[13:]
-states = [('звичайний', 0), ('наведення', S.PRELIGHT), ('фокус', 'f'), ('вимкнено', 'd')]
+states = [('normal', 0), ('hover', S.PRELIGHT), ('focus', 'f'), ('disabled', 'd')]
 def leaves(w):
     yield w
     c = w.get_first_child()
@@ -34,7 +34,7 @@ def act(app):
     for y, (n, mk) in enumerate(kinds):
         g.attach(Gtk.Label(label=n, xalign=0), 0, y + 1, 1, 1)
         for x, (_, st) in enumerate(states):
-            b = Gtk.Box(); b.set_size_request(230, 30); w = mk(); w.set_valign(3); w.set_hexpand(n in ('повзунок', 'прапорець', 'список', 'FlowBox', 'ListView')); b.append(w); 
+            b = Gtk.Box(); b.set_size_request(230, 30); w = mk(); w.set_valign(3); w.set_hexpand(n in ('slider', 'check', 'list', 'FlowBox', 'ListView')); b.append(w); 
             if st == 'd': w.set_sensitive(False)
             elif st == S.PRELIGHT: [c.set_state_flags(st, False) for c in leaves(w)]
             if st == 'f':

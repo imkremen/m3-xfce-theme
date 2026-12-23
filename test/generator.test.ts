@@ -3,14 +3,17 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
-import { sharedSelection, unfocusedSelection } from '../src/core/design.ts';
-import { folders as foldersOf, themeOf } from '../src/generate.ts';
+import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
+import { answer, folders as foldersOf, make, themeOf } from '../src/generate.ts';
 import { bundle } from '../src/hosts/bundle.ts';
+import { targetNames, targetsFor } from '../src/targets/index.ts';
+import { previewColours, previewFlags, previewWords, scene, signs, type Step } from '../src/targets/preview.ts';
 import { compare, readMockPalettes } from '../src/styles/material/compare.ts';
 import { contrastNames, createPalette, tints, variantNames } from '../src/styles/material/palette.ts';
 import { checkContrast } from '../src/styles/material/states.ts';
 import { densities, tokens } from '../src/styles/material/tokens.ts';
 import { styles } from '../src/styles/index.ts';
+import { tweakOverrides, tweaks, tweakValues } from '../src/core/tweaks.ts';
 import { wheel } from '../src/styles/wheel.ts';
 import { ownFolder } from '../src/targets/icon-folder.ts';
 import { iconFiles } from '../src/targets/icons.ts';
@@ -70,7 +73,7 @@ test('vibrant changes the palette and the default name', () => {
 
 test('the mockup palettes are read and compared', () => {
   assert.equal(Object.keys(readMockPalettes()).length, 3);
-  const blueDark = compare().find((x) => x.name === 'синій' && x.mode === 'dark')!;
+  const blueDark = compare().find((x) => x.name === 'blue' && x.mode === 'dark')!;
   assert.deepEqual(blueDark.differences.map((d) => d.role), ['bg']);
 });
 
@@ -237,7 +240,7 @@ test('high contrast reaches 7:1 in every state and outlines controls', () => {
   }
   const { theme, files } = generate({ seed: '#6750A4', mode: 'dark', contrast: 'high' });
   assert.match(theme.origin, /high contrast/);
-  for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /Високий контраст \*\//);
+  for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /High contrast \*\//);
 });
 
 test('selection turns grey in unfocused windows, headings and motion are set', () => {
@@ -501,6 +504,9 @@ test('every language has every text of the program', () => {
   for (const [, row] of window.matchAll(/^MODES = \{(.+)\}$/gm)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, row] of window.matchAll(/, \{('[a-z]+': '[^}]+)\}, /g)) for (const [, text] of row!.matchAll(/: '([^']+)'/g)) texts.add(text!);
   for (const [, text] of read('tools/apply.sh').matchAll(/\$\(words \w+ '([^']+)'\)/g)) texts.add(text!);
+  // The preview comes from the generator, which leaves the words to the window.
+  for (const text of previewWords) texts.add(text);
+  for (const { title } of tweaks) texts.add(title);
   for (const [, text] of read('packaging/onecoat-settings.desktop').matchAll(/^Comment=(.+)$/gm)) texts.add(text!);
   assert.ok(Object.keys(table).length >= 48);
   for (const [code, words] of Object.entries(table)) {
@@ -521,4 +527,108 @@ test('the scripts know our files, new ones and those of 0.2.1, and no one else\'
     assert.ok(known('/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */'), script);
     assert.ok(!known('/* libadwaita colours of another theme */'), script);
   }
+});
+
+test('every target says where its folders go, and theme.json lists them', () => {
+  const made = themeOf({ seed: '#36618E', mode: 'light' });
+  const all = foldersOf(made, undefined, { corners: ['sharp'], frames: ['-Picom'] });
+  const { name } = made.theme;
+  const stored = JSON.parse(String(all[name]!['theme.json'])) as { targets: string[]; folders: Record<string, string> };
+  assert.deepEqual(stored.targets, targetNames);
+  assert.deepEqual(stored.folders, { '': 'themes', '-Picom': 'themes', '-Icons-Sharp': 'icons' });
+  assert.deepEqual(Object.keys(all).sort(), Object.keys(stored.folders).map((suffix) => name + suffix).sort());
+});
+
+test('a desktop gets only the targets of use there', () => {
+  const but = (...left: string[]) => targetNames.filter((one) => !left.includes(one));
+  assert.deepEqual(targetsFor(''), targetNames);
+  assert.deepEqual(targetsFor('XFCE'), but('cinnamon'));
+  assert.deepEqual(targetsFor('xfce'), but('cinnamon'));
+  assert.deepEqual(targetsFor('ubuntu:GNOME'), but('xfwm4', 'cinnamon'));
+  assert.deepEqual(targetsFor('X-Cinnamon'), but('xfwm4'));
+});
+
+test('colours.json has every surface of the theme by its name', () => {
+  for (const style of ['material', 'facet', 'pearl']) {
+    const made = themeOf({ style, mode: 'dark' });
+    const file = JSON.parse(String(foldersOf(made, ['colours'])[made.theme.name]!['colours.json'])) as { format: number; name: string; mode: string; colours: Record<string, string> };
+    assert.equal(file.format, 1);
+    assert.equal(file.name, made.theme.name);
+    assert.equal(file.mode, 'dark');
+    assert.deepEqual(Object.keys(file.colours), [...surfaceNames]);
+    for (const [key, value] of Object.entries(file.colours)) assert.match(value, /^#[0-9A-F]{6}$/i, `${style} ${key}`);
+  }
+});
+
+test('the preview comes from the design, with every colour, word and sign known to the window', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    for (const step of scene(made.theme)) {
+      const colours = Object.entries(step).filter(([key]) => ['colour', 'fill', 'line'].includes(key)).map(([, value]) => String(value));
+      for (const colour of colours) assert.ok((previewColours as readonly string[]).includes(colour) || /^#[0-9A-F]{6}$/.test(colour), `${style.id}: ${colour}`);
+      if (step.do === 'text') assert.ok((previewWords as readonly string[]).includes(step.words), step.words);
+      if (step.do === 'sign') assert.ok(step.kind in signs, step.kind);
+      if (step.when) assert.ok((previewFlags as readonly string[]).includes(step.when.replace('!', '')), step.when);
+    }
+  }
+});
+
+test('the running generator shows exactly the choice, with overrides and a colour of one\'s own', () => {
+  type Answer = { colours: Record<string, string>; scene: Step[]; warnings: string[]; error?: string };
+  const ask = (choice: object, mode = 'dark'): Answer => JSON.parse(answer(`${JSON.stringify({ choice, mode })}\n`)) as Answer;
+  const plain = ask({ format: 1, style: 'material', options: { seed: '#C08A2B' } });
+  assert.deepEqual(Object.keys(plain.colours), [...previewColours]);
+  assert.equal(plain.colours['accent'], themeOf({ seed: '#C08A2B', mode: 'dark' }).theme.surfaces.accent);
+  const buttonOf = (one: Answer) => one.scene.find((step) => step.do === 'rect' && step.fill === 'button') as Extract<Step, { do: 'rect' }>;
+  const round = ask({ format: 1, style: 'material', options: { seed: '#C08A2B' }, overrides: { 'parts.button.radius': 3 } });
+  assert.equal(buttonOf(round).radius, 3);
+  assert.notEqual(buttonOf(plain).radius, 3);
+  assert.match(ask({ format: 1, style: 'nothing', options: {} }).error!, /unknown style/);
+  assert.match(ask({ format: 1, style: 'material', options: {} }, 'grey').error!, /mode/);
+  assert.ok(JSON.parse(answer('not json')).error);
+});
+
+test('every tweak of the window changes its places in every style, and only them', () => {
+  for (const style of styles) {
+    const plain = themeOf({ style: style.id, mode: 'dark' });
+    for (const tweak of tweaks) {
+      const value = tweak.min + 1 === tweakValues(plain.theme)[tweak.key] ? tweak.min + 2 : tweak.min + 1;
+      const made = make({ style: style.id, options: {}, overrides: tweakOverrides(tweak, value) }, 'dark');
+      assert.deepEqual(made.warnings, [], `${style.id} ${tweak.key}`);
+      assert.equal(tweakValues(made.theme)[tweak.key], value);
+      for (const other of tweaks) if (other !== tweak) assert.equal(tweakValues(made.theme)[other.key], tweakValues(plain.theme)[other.key]);
+      const css = (one: typeof made) => String(foldersOf(one, ['gtk'])[one.theme.name]!['gtk-3.0/gtk.css']);
+      assert.notEqual(css(made).replaceAll(made.theme.name, ''), css(plain).replaceAll(plain.theme.name, ''), `${style.id} ${tweak.key}`);
+    }
+  }
+});
+
+test('GTK 3 names the accent as GTK 4 does, for Firefox and the portal of Xfce', () => {
+  for (const style of styles) {
+    const made = themeOf({ style: style.id, mode: 'light' });
+    const files = foldersOf(made, ['gtk'])[made.theme.name]!;
+    const defined = (file: string) => Object.fromEntries([...String(files[file]).matchAll(/^@define-color (accent_(?:bg_|fg_)?color) (\S+);$/gm)].map(([, name, value]) => [name, value]));
+    const gtk3 = defined('gtk-3.0/gtk.css');
+    assert.deepEqual(Object.keys(gtk3).sort(), ['accent_bg_color', 'accent_color', 'accent_fg_color']);
+    assert.deepEqual(gtk3, defined('gtk-4.0/gtk.css'));
+  }
+});
+
+test('the Cinnamon shell gets CSS that St reads, made from the design', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) {
+    const made = themeOf({ style: style.id, mode });
+    const css = String(foldersOf(made, ['cinnamon'])[made.theme.name]!['cinnamon/cinnamon.css']);
+    const label = `${style.id} ${mode}`;
+    assert.match(css.split('\n')[0]!, /generated from/, label);
+    for (const selector of ['.panel-bottom', '.applet-box', '.popup-menu-item:active', '.menu-application-button-selected', '#notification', '.switcher-list .item-box:selected', '.modal-dialog-button:default', '.tooltip']) {
+      assert.ok(css.includes(selector), `${label}: ${selector}`);
+    }
+    // Things of GTK that St does not know.
+    assert.doesNotMatch(css, /alpha\(|-gtk-|\boutline(?:-\w+)?:|min-height|@define-color|undefined|NaN/, label);
+    assert.equal(css.split('{').length, css.split('}').length, label);
+    for (const [, value] of css.matchAll(/[ {;](?:color|background-color|border-color|border(?:-(?:top|bottom|left|right))?): ([^;]+);/g)) assert.match(value!, /#[0-9A-F]{6}|rgba\(|transparent|\b0\b/i, `${label}: ${value}`);
+    assert.ok(css.includes(`.panel-top, .panel-bottom, .panel-left, .panel-right { background-color: ${made.theme.surfaces.raised};`), label);
+  }
+  const round = make({ style: 'material', options: {}, overrides: { 'parts.menuItem.radius': 2 } }, 'dark');
+  assert.match(String(foldersOf(round, ['cinnamon'])[round.theme.name]!['cinnamon/cinnamon.css']), /\.popup-menu-item \{[^}]*border-radius: 2px;/);
 });

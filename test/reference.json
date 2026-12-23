@@ -6,16 +6,17 @@
   "frames -xhdpi": "8f98a2b3f1187e85",
   "frames -Picom-xhdpi": "2fe5e76095a0cc49",
   "index.theme": "24962074578676fd",
-  "gtk-2.0/gtkrc": "92ac8b5b1f72c586",
-  "gtk-3.0/gtk.css": "c7f42eecd3699763",
-  "gtk-4.0/gtk.css": "02b1f66d6901b006",
+  "gtk-2.0/gtkrc": "f694f7e0b76d18a4",
+  "gtk-3.0/gtk.css": "1ee990f4710b0bfa",
+  "gtk-4.0/gtk.css": "c639f1e2adb6d87a",
   "gtk-4.0/libadwaita.css": "890ca7a052c4be21",
   "gtk-3.0/assets": "33091cb89871ba21",
   "gtk-4.0/assets": "f235cd14f64135fd",
   "xfwm4": "0293e20231a89b75",
   "xfwm4/themerc": "ed5513516f7ad86a",
   "Kvantum/NAME.kvconfig": "3f453796bae3c08b",
-  "Kvantum/NAME.svg": "35ed487a8d31839e"
+  "Kvantum/NAME.svg": "35ed487a8d31839e",
+  "colours.json": "0a4a82b139a09534"
  },
  "light": {
   "icons": "6773382d6528f99d",
@@ -24,16 +25,17 @@
   "frames -xhdpi": "1cf12d2aea538dbb",
   "frames -Picom-xhdpi": "e66527e019661125",
   "index.theme": "24962074578676fd",
-  "gtk-2.0/gtkrc": "ec0e97e8245c6dbf",
-  "gtk-3.0/gtk.css": "d617b24105c3229f",
-  "gtk-4.0/gtk.css": "f53543bc76515581",
+  "gtk-2.0/gtkrc": "0fdc1da595f73d85",
+  "gtk-3.0/gtk.css": "466309259da8ba29",
+  "gtk-4.0/gtk.css": "77cd70654a4e61e3",
   "gtk-4.0/libadwaita.css": "5801783e50b12891",
   "gtk-3.0/assets": "07fa8d228ad5d22b",
   "gtk-4.0/assets": "db1d9067620572a3",
   "xfwm4": "39064659b65c081f",
   "xfwm4/themerc": "d9a105eb7e30435b",
   "Kvantum/NAME.kvconfig": "512fd61867068eef",
-  "Kvantum/NAME.svg": "1532a4a4d0094756"
+  "Kvantum/NAME.svg": "1532a4a4d0094756",
+  "colours.json": "4438b84291673b6a"
  },
  "grey": {
   "icons": "83242a7738e346da",
@@ -42,16 +44,17 @@
   "frames -xhdpi": "7f4b4f6b749e798e",
   "frames -Picom-xhdpi": "35ba1c1227e46b10",
   "index.theme": "24962074578676fd",
-  "gtk-2.0/gtkrc": "e686dc2e70d15256",
-  "gtk-3.0/gtk.css": "98299ba1d5990379",
-  "gtk-4.0/gtk.css": "c681340b50ab716d",
+  "gtk-2.0/gtkrc": "6e9781cb9d3d4a22",
+  "gtk-3.0/gtk.css": "ca98679f3177bcde",
+  "gtk-4.0/gtk.css": "dbfce83207fb61d8",
   "gtk-4.0/libadwaita.css": "2e401da2f8e27e30",
   "gtk-3.0/assets": "8f29a9c94e3ab142",
   "gtk-4.0/assets": "40be927d233ff988",
   "xfwm4": "0077ebf0120bd4c4",
   "xfwm4/themerc": "e748553ce91928b6",
   "Kvantum/NAME.kvconfig": "9b8239755afbebc8",
-  "Kvantum/NAME.svg": "bd7754da6fdd4dab"
+  "Kvantum/NAME.svg": "bd7754da6fdd4dab",
+  "colours.json": "4e72af31bf8853de"
  },
  "everything": {
   "icons": "07a784d42ecdb07e",
@@ -60,16 +63,17 @@
   "frames -xhdpi": "81ba5014007be3eb",
   "frames -Picom-xhdpi": "dd8be0837e6e4212",
   "index.theme": "24962074578676fd",
-  "gtk-2.0/gtkrc": "c074bbb77ffe6e9e",
-  "gtk-3.0/gtk.css": "fe0b4ff828da3703",
-  "gtk-4.0/gtk.css": "42b54273e6f6e58d",
+  "gtk-2.0/gtkrc": "c7a3e1dfbe48e807",
+  "gtk-3.0/gtk.css": "a00a786db159a904",
+  "gtk-4.0/gtk.css": "238f82bbb83b8e87",
   "gtk-4.0/libadwaita.css": "58f5bec68359eac9",
   "gtk-3.0/assets": "41ce209f75e19cbe",
   "gtk-4.0/assets": "d7c7c404f8d130bb",
   "xfwm4": "93d92faab5039b05",
   "xfwm4/themerc": "4a4f7853fb0c3477",
   "Kvantum/NAME.kvconfig": "a5e260e69972992a",
-  "Kvantum/NAME.svg": "35caecfcf9ad99f5"
+  "Kvantum/NAME.svg": "35caecfcf9ad99f5",
+  "colours.json": "6b4a8dc0e62859a0"
  },
  "own": {
   "icons": "9a5a22817dd26811",
@@ -78,15 +82,16 @@
   "frames -xhdpi": "fbb27c5c1fcb2fa5",
   "frames -Picom-xhdpi": "a365797ee1d65dba",
   "index.theme": "24962074578676fd",
-  "gtk-2.0/gtkrc": "2da63ead7b733877",
-  "gtk-3.0/gtk.css": "e8123e63021ae998",
-  "gtk-4.0/gtk.css": "753b5cea72d99182",
+  "gtk-2.0/gtkrc": "532e00d1409ab438",
+  "gtk-3.0/gtk.css": "1db123370c5d80f0",
+  "gtk-4.0/gtk.css": "3affec5d67379d79",
   "gtk-4.0/libadwaita.css": "0c6b0daf559a142b",
   "gtk-3.0/assets": "2ea587d3aaf9af47",
   "gtk-4.0/assets": "31ab9870e73f2c64",
   "xfwm4": "06aa581375441e55",
   "xfwm4/themerc": "be279116f00a27de",
   "Kvantum/NAME.kvconfig": "6a6e95975d083860",
-  "Kvantum/NAME.svg": "b80478d3d1ace314"
+  "Kvantum/NAME.svg": "b80478d3d1ace314",
+  "colours.json": "9ab1770f54dde5d5"
  }
 }

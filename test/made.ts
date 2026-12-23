@@ -8,6 +8,6 @@ import type { Files } from '../src/targets/images.ts';
 export function generate(options: Options): { theme: Theme; files: Files; icons: Files; frames: Record<string, Files> } {
   const made = themeOf(options);
   const { name } = made.theme;
-  const { [name]: files, ...frames } = folders(made, ['gtk', 'xfwm4', 'kvantum']);
+  const { [name]: files, ...frames } = folders(made, ['gtk', 'xfwm4', 'kvantum', 'colours']);
   return { theme: made.theme, files: files!, icons: iconFiles(made.theme), frames: Object.fromEntries(Object.entries(frames).map(([folder, all]) => [folder.slice(name.length), all!])) };
 }

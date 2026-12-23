@@ -1,31 +1,31 @@
-# Стан і перевірки
+# State and checks
 
-- Готово: прототип дизайну в `prototype/` (3 екрани).
-- Готово: генератор теми в `src/` (gtk-2.0, gtk-3.0, gtk-4.0, xfwm4, набір значків). Використання й обмеження в `README.md`.
-- Перевірено в MX Linux 25.4 (xfwm4 4.20) у VirtualBox на `M3-Violet-Dark` і `M3-Violet-Light`: панель, Whisker Menu, рамки вікон, Thunar, термінал, сповіщення, значки.
-- Перевірено там само з picom 12.5: згладжені кути вікон і Whisker Menu, `picom.sh on` і `off`, автозапуск після входу; `tools/mx-updater-icons.sh` (значок видно після нового входу).
-- Перевірено там само: програми GTK 3, GTK 4 (pavucontrol), libadwaita (Baobab, Simple Scan), Qt 6 (MX Tools, MX Tweak, MX User Manager, FeatherPad, qpdfview).
-- Перевірено там само: усі 12 тем на робочому столі, індикатори `tasklist`, діалог вибору файлу, згладжені кути меню з picom і без нього.
-- Готово: дизайн-система (`design-system/`, приватна сторінка https://claude.ai/artifact/SzT1HuoyfZrLDn4Lo2Zyj2). Прогалини й порядок робіт: `design-system/COMPARISON.md`.
-- Перевірено там само: високий контраст (`-Contrast`, темна й світла), кольори успіху й попередження, розтягування вікна за край 4 px, рамки `-xhdpi` з масштабом 2×.
-- Перевірено там само: близько ста програм із меню, які запускаються без прав root (перше вікно кожної), на `M3-Violet-Dark`. Програми, що лишаються без теми, перелічено в `README.md`.
-- Перевірено там само: `apply.sh --system` і програми з правами root (GParted, Synaptic, gufw, Disk Manager, LightDM Greeter), VLC і luckyBackup з `qt5-gtk2-platformtheme`.
-- Перевірено там само: сіре виділення без фокуса (Thunar, GTK 4), меню без значків, заголовки GTK 4, значки вікна «Параметри», темна й світла тема.
-- Перевірено там само: світла тема в усіх групах програм, аркуші станів GTK 3, GTK 4 і Qt в обох темах після переходу на `components.ts`, спільні плитки значків, `--icons sharp`.
-- Перевірено там само: вікно «Тема M3» (зміна кольору, режиму, кутів, логотипів, picom туди й назад), доповнення значків командою автозапуску.
-- Перевірено там само: створення тем через gjs, коло (миша й стрілки), тонування й прев'ю у вікні, одна рамка вікна повідомлення GTK 3, CSS восьми різних тем справжніми GTK 3 і 4.
-- Перевірено там само: перемикання за розкладом туди й назад без виходу із сеансу (вікна, значки, лоток), вимкнення розкладу, вибір «За сонцем» і «За годинами» у вікні, колір зі шпалер, просторий режим (Thunar, GTK 4, Qt).
-- Перевірено там само: вікна, притиснуті до краю (Thunar, термінал, libadwaita), аварійне завершення picom, системна копія обох тем із розкладом, Timeshift із правами root, MX Package Installer, MX Boot Repair, MX Snapshot (перше вікно кожної), Mousepad (GTK 3) із Flathub із доступом до `~/.themes` і без нього, GNOME Calculator (libadwaita) із Flathub із доступом до `~/.config/gtk-4.0` і без нього.
-- Перевірено там само, після справжнього входу: доповнення значків нової програми в обох темах розкладу, `day_night.py` і `picom.sh watch` запускаються по одному разу, годинник Conky прозорий.
-- Перевірено там само: `apply.sh --system` прибирає попередні системні копії, які сам створив.
-- Перевірено там само: встановлення пакета `.deb`, команда `m3-xfce-theme`, вікно з меню; `restore.sh` повертає ті самі параметри, які були до теми.
-- Перевірено там само 2026-12-22: стани близько ста програм (меню, наведення, вибраний рядок, контекстне меню, списки, фокус, вкладки, вікна параметрів), `M3-Cobalt-Dark-Comfortable` і `M3-Cobalt-Light-Comfortable`.
-- Перевірено там само 2026-12-22: пакет `qt-style-kvantum`, вхід після перезавантаження з ним (MX Tools, MX Tweak, VLC), без нього і з пакетом, встановленим уже після теми, до входу ще MX User Manager, MX Package Installer, FeatherPad, qpdfview.
-- Перевірено там само 2026-12-22, пакет 0.3.0 поверх 0.2.1: оновлення теми й скриптів після справжнього входу, зі збереженням логотипів, picom і розкладу; чужу тему воно не змінює; `apply.sh` без параметра `title_alignment`; `restore` після зміни лише теми GTK.
-- Перевірено в живій сесії Xubuntu 26.04.1 (Xfce 4.20, GTK 3.24.52, gdk-pixbuf 2.44.5) 2026-12-22, пакет 0.3.0: встановлення із залежностями, `M3-Cobalt-Dark` і `M3-Cobalt-Light`, рамки й PNG, панель, Thunar, GNOME Calculator (GTK 4), FeatherPad (Kvantum), вікно «M3 Theme», picom, оновлення під час входу, `restore`. Не перевірено там: встановлена система, `--system`, розклад.
-- Перевірено в MX Linux 2026-12-22: пакет `onecoat` 0.3.0 поверх `m3-xfce-theme` 0.2.1 (apt прибирає старий), перший і другий вхід після цього: тема, логотипи, розклад, picom, автозапуск і копії налаштувань перейшли на нові шляхи.
-- Перевірено в MX Linux 2026-12-22: `test/pictures/compare.py`: одна версія з собою не дає відмінностей у всіх чотирьох бібліотеках; 0.2.1 проти 0.3.0 показує лише стрілки адресного рядка Thunar і Kvantum.
-- Перевірено в MX Linux 2026-12-23 (стилі, ще не випущено): знімки Material до і після переходу на стилі однакові (`compare.py`, три теми, GTK 2, GTK 3, GTK 4, Qt); знімки Facet і Pearl у темному й світлому переглянуто; наживо термінал, Thunar, Whisker Menu, вікно параметрів вигляду; кнопки вікна ліворуч і назад, кути picom, розклад, `restore.sh`, набір Papirus, вікно зі стилями.
-- Для Facet і Pearl не перевірено широкий набір програм, як це зроблено для Material, а високий контраст і великі кнопки переглянуто лише тестом читабельності.
-- Не перевірено: справжній екран HiDPI (у VM неможливо, лише масштаб 2×).
-- Макет онлайн (приватний): https://claude.ai/artifact/X6VxGFKUmcbNTY1YaLB5Cd
+- Done: a prototype of the design in `prototype/` (3 screens).
+- Done: the theme generator in `src/` (gtk-2.0, gtk-3.0, gtk-4.0, xfwm4, a set of icons). Use and limits are in `README.md`.
+- Checked in MX Linux 25.4 (xfwm4 4.20) in VirtualBox with `M3-Violet-Dark` and `M3-Violet-Light`: panel, Whisker Menu, window frames, Thunar, terminal, notifications, icons.
+- Checked there with picom 12.5: smooth corners of windows and Whisker Menu, `picom.sh on` and `off`, autostart after login; `tools/mx-updater-icons.sh` (the icon shows after a new login).
+- Checked there: programs of GTK 3, GTK 4 (pavucontrol), libadwaita (Baobab, Simple Scan), Qt 6 (MX Tools, MX Tweak, MX User Manager, FeatherPad, qpdfview).
+- Checked there: all 12 themes on the desktop, the indicators of `tasklist`, the file dialog, smooth corners of menus with and without picom.
+- Done: the design system (`design-system/`, private page https://claude.ai/artifact/SzT1HuoyfZrLDn4Lo2Zyj2). Gaps and the order of work: `design-system/COMPARISON.md`.
+- Checked there: high contrast (`-Contrast`, dark and light), colours of success and warning, resizing a window by its 4 px edge, `-xhdpi` frames at 2× scale.
+- Checked there: about a hundred programs from the menu that start without root rights (the first window of each), with `M3-Violet-Dark`. Programs that stay without the theme are listed in `README.md`.
+- Checked there: `apply.sh --system` and programs with root rights (GParted, Synaptic, gufw, Disk Manager, LightDM Greeter), VLC and luckyBackup with `qt5-gtk2-platformtheme`.
+- Checked there: the grey selection without focus (Thunar, GTK 4), menus without icons, headings of GTK 4, icons of the Settings window, dark and light theme.
+- Checked there: the light theme in all groups of programs, sheets of the states of GTK 3, GTK 4 and Qt in both themes after moving to `components.ts`, the common icon tiles, `--icons sharp`.
+- Checked there: the "M3 Theme" window (changing colour, mode, corners, logos, picom on and off), completing icons by the autostart command.
+- Checked there: making themes through gjs, the wheel (mouse and arrows), the tint and the preview in the window, the single frame of a GTK 3 message window, the CSS of eight different themes with real GTK 3 and 4.
+- Checked there: switching by the schedule both ways without leaving the session (windows, icons, tray), switching the schedule off, choosing "By the sun" and "By the clock" in the window, colour from the wallpaper, the comfortable density (Thunar, GTK 4, Qt).
+- Checked there: windows tiled to an edge (Thunar, terminal, libadwaita), a crash of picom, the system copy of both themes with a schedule, Timeshift with root rights, MX Package Installer, MX Boot Repair, MX Snapshot (the first window of each), Mousepad (GTK 3) from Flathub with and without access to `~/.themes`, GNOME Calculator (libadwaita) from Flathub with and without access to `~/.config/gtk-4.0`.
+- Checked there, after a real login: completing the icons of a new program in both themes of the schedule, `day_night.py` and `picom.sh watch` start once each, the Conky clock is transparent.
+- Checked there: `apply.sh --system` removes earlier system copies that it made itself.
+- Checked there: installing the `.deb` package, the command `m3-xfce-theme`, the window from the menu; `restore.sh` puts back the same settings that were there before the theme.
+- Checked there 2026-12-22: the states of about a hundred programs (menus, hover, the selected row, the context menu, lists, focus, tabs, settings windows), `M3-Cobalt-Dark-Comfortable` and `M3-Cobalt-Light-Comfortable`.
+- Checked there 2026-12-22: the package `qt-style-kvantum`, login after a restart with it (MX Tools, MX Tweak, VLC), without it, and with the package installed only after the theme, before the login; also MX User Manager, MX Package Installer, FeatherPad, qpdfview.
+- Checked there 2026-12-22, package 0.3.0 over 0.2.1: updating the theme and the scripts after a real login, keeping logos, picom and the schedule; it does not change a theme of someone else; `apply.sh` without the setting `title_alignment`; `restore` after a change of the GTK theme only.
+- Checked in a live session of Xubuntu 26.04.1 (Xfce 4.20, GTK 3.24.52, gdk-pixbuf 2.44.5) 2026-12-22, package 0.3.0: installing with dependencies, `M3-Cobalt-Dark` and `M3-Cobalt-Light`, frames and PNG, panel, Thunar, GNOME Calculator (GTK 4), FeatherPad (Kvantum), the "M3 Theme" window, picom, the update at login, `restore`. Not checked there: an installed system, `--system`, the schedule.
+- Checked in MX Linux 2026-12-22: the package `onecoat` 0.3.0 over `m3-xfce-theme` 0.2.1 (apt removes the old one), the first and the second login after it: the theme, logos, schedule, picom, autostart and the copies of settings moved to the new paths.
+- Checked in MX Linux 2026-12-22: `test/pictures/compare.py`: a version against itself gives no differences in all four toolkits; 0.2.1 against 0.3.0 shows only the arrows of Thunar's address bar and Kvantum.
+- Checked in MX Linux 2026-12-23 (styles, not released yet): the pictures of Material before and after the move to styles are the same (`compare.py`, three themes, GTK 2, GTK 3, GTK 4, Qt); the pictures of Facet and Pearl in dark and light were looked through; live: the terminal, Thunar, Whisker Menu, the appearance settings window; window buttons to the left and back, picom corners, the schedule, `restore.sh`, the Papirus set, the window with styles.
+- Facet and Pearl were not checked in a broad set of programs, as Material was, and high contrast and large buttons were looked at only by the test of legibility.
+- Not checked: a real HiDPI screen (impossible in the VM, only 2× scale).
+- The mock-up online (private): https://claude.ai/artifact/X6VxGFKUmcbNTY1YaLB5Cd

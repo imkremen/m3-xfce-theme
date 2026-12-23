@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -125,9 +125,9 @@ Without it the panel is not changed.
 
 ### The Onecoat window
 
-After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has the styles, a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, the options of the chosen style, the icon set, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once; nothing in the system changes until you press Apply. The window only runs `apply.sh` and `picom.sh`.
+After the first run of `apply.sh` you can change all of this without commands: Settings → Onecoat. It has the styles, a wheel of 24 colours (click or use the arrow keys; pointing at a colour only shows it in the preview), dark or light theme, the options of the chosen style, the icon set, icon corners and logos, icons in menus, automatic icons for new programs, picom and a copy for administrator programs (the system asks for the password). The preview shows your choice on your own wallpaper at once, exactly as the theme will look; nothing in the system changes until you press Apply. Under Individual parts you can change the corners of buttons, fields, menus and windows of any style; they are saved as `overrides` in the theme file, and Default takes them away. The window only runs `apply.sh` and `picom.sh`.
 
-It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour and the `overrides` of your theme file until you choose another colour or style.
+It works from a copy of the generator and the scripts in `~/.local/share/onecoat` (less than 1 MB), so you can remove the project folder. After changes in the project, run `apply.sh` from there to update the copy. The window keeps your own colour until you choose another one, and the `overrides` of your theme file until you choose another style.
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
@@ -180,6 +180,17 @@ Then log out and in. It does not matter whether you install it before the theme 
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` never uses Kvantum and brings back its earlier theme, `--qt auto` returns to the usual behaviour. The check is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself. If you already set this variable to another style, it stays.
 
+### Colours for other programs
+
+Programs that read no theme, such as a status bar, a terminal or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
+
+```json
+{ "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+```
+
+The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away.
+
 ## Icons
 
 The icon set does not depend on the style. Besides ours you can choose any set installed in the system, in the window or with `--icon-set Papirus`; if it has a dark and a light half, such as `Papirus-Dark` and `Papirus-Light`, the right one is used. `--icon-set own` goes back. The rest of this section is about our set.
@@ -214,7 +225,7 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 ## Design system
 
-`design-system/` describes the colours, sizes and components of the theme; the values come from `src/`. A comparison with macOS, Windows and Ubuntu and a list of improvements are in `design-system/COMPARISON.md` (in Ukrainian).
+`design-system/` describes the colours, sizes and components of the theme; the values come from `src/`. A comparison with macOS, Windows and Ubuntu and a list of improvements are in `design-system/COMPARISON.md`.
 
 ## Limits
 

@@ -14,6 +14,10 @@ EARLIER = {
     'xfwm4/general/theme': 'Greybird', 'xfwm4/general/title_alignment': 'center', 'gsettings/color-scheme': 'default',
 }
 
+# The notes of version 0.3 about EARLIER.
+NOTES = ('xsettings\t/Net/ThemeName\tstring\tGreybird\nxsettings\t/Net/IconThemeName\tstring\tPapirus\nxsettings\t/Gtk/MenuImages\tbool\ttrue\n'
+         'xfwm4\t/general/theme\tstring\tGreybird\nxfwm4\t/general/title_alignment\tstring\tcenter\ngsettings\torg.gnome.desktop.interface color-scheme\tstring\tdefault\n')
+
 
 def read(path):
     with open(path) as file:
@@ -247,6 +251,22 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', '--icon-set', 'own', DARK)
         self.assertTrue(shown().endswith('-Icons-Sharp'), shown())
 
+    def test_dark_or_light_does_not_depend_on_the_words_of_a_style(self):
+        for name in ('Some', 'Some-Dark'):
+            os.makedirs(f'{self.home}/.icons/{name}')
+            open(f'{self.home}/.icons/{name}/index.theme', 'w').close()
+        # Each comment says the opposite, as another style might.
+        for name, folder, words, scheme, icons in ((self.dark, 'material-dark', 'New, light, #6750A4', 'prefer-dark', 'Some-Dark'),
+                                                   (self.light, 'material-light', 'New, dark, #6750A4', 'default', 'Some')):
+            made = f'{self.home}/made/{folder}'
+            shutil.copytree(f'{self.built}/{folder}', made)
+            index = f'{made}/{name}/index.theme'
+            text = re.sub('^Comment=.*$', f'Comment={words}', read(index), flags=re.M)
+            with open(index, 'w') as file:
+                file.write(text)
+            self.run_script('apply.sh', '--icon-set', 'Some', name, made)
+            self.assertEqual((self.get('gsettings/color-scheme'), self.get('xsettings/Net/IconThemeName')), (scheme, icons), name)
+
     def test_themes_of_earlier_versions_go_away(self):
         for name in ('M3-Violet-Dark', 'M3-Violet-Dark-Picom', 'Mine'):
             os.makedirs(f'{self.home}/.themes/{name}')
@@ -255,6 +275,71 @@ class Scripts(unittest.TestCase):
             file.write('M3-Violet-Dark\nMine\n../.themes\n')
         self.run_script('apply.sh', DARK)
         self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted(['Mine', self.dark]))
+
+    def test_frames_and_icons_go_where_the_theme_says(self):
+        self.run_script('apply.sh', '--picom', '--icons', 'sharp', DARK)
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted([self.dark, f'{self.dark}-Picom']))
+        self.assertTrue(os.path.isdir(f'{self.home}/.local/share/icons/{self.dark}-Icons-Sharp'))
+        self.assertEqual(self.get('xfwm4/general/theme'), f'{self.dark}-Picom')
+        self.run_script('apply.sh', '--icons', 'rounded', LIGHT)
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [self.light])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), [f'{self.light}-Icons', 'hicolor'])
+        self.run_script('restore.sh')
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [])
+
+    def test_a_folder_with_every_shape_gives_only_the_chosen_one(self):
+        self.run_script('apply.sh', self.dark, f'{self.built}/material-dark')
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [self.dark])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), sorted([f'{self.dark}-Icons', 'hicolor']))
+        # The next theme keeps the corners.
+        self.run_script('apply.sh', LIGHT)
+        self.assertEqual(self.get('xsettings/Net/IconThemeName'), f'{self.light}-Icons')
+        self.run_script('apply.sh', '--picom', '--icons', 'sharp', self.dark, f'{self.built}/material-dark')
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted([self.dark, f'{self.dark}-Picom']))
+        self.assertEqual(self.get('xsettings/Net/IconThemeName'), f'{self.dark}-Icons-Sharp')
+
+    def test_programs_find_the_colours_of_the_theme_in_use(self):
+        self.run_script('apply.sh', DARK)
+        colours = json.loads(read(f'{self.helper}/colours.json'))
+        self.assertEqual((colours['name'], colours['mode']), (self.dark, 'dark'))
+        self.run_script('apply.sh', '--schedule', '07:00-20:00', DARK)
+        self.assertEqual(json.loads(read(f'{self.helper}/colours.json'))['name'], self.get('xsettings/Net/ThemeName'))
+        self.run_script('restore.sh')
+        self.assertFalse(os.path.exists(self.helper))
+
+    def test_a_setting_that_the_user_changed_after_us_stays(self):
+        self.run_script('apply.sh', DARK)
+        self.set('xfwm4/general/title_alignment', 'right')
+        self.run_script('apply.sh', LIGHT)
+        self.set('xsettings/Gtk/MenuImages', 'false')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), {**EARLIER, 'xfwm4/general/title_alignment': 'right', 'xsettings/Gtk/MenuImages': 'false'})
+
+    def test_notes_of_earlier_versions_become_the_journal(self):
+        # As version 0.3 left them: its theme is on, and its notes say what was there before.
+        self.run_script('apply.sh', DARK)
+        os.remove(f'{self.helper}/journal.json')
+        os.makedirs(f'{self.home}/.themes/{self.dark}', exist_ok=True)
+        with open(f'{self.helper}/before', 'w') as file:
+            file.write(NOTES)
+        with open(f'{self.helper}/buttons', 'w') as file:
+            file.write('xfwm4\t/general/button_layout\tstring\tO|HMC\nxsettings\t/Gtk/DecorationLayout\tstring\t\n')
+        self.set('xfwm4/general/button_layout', 'CHM|')
+        self.set('xsettings/Gtk/DecorationLayout', 'close,minimize,maximize:')
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), EARLIER)
+        self.assertEqual((self.get('xfwm4/general/button_layout'), self.get('xsettings/Gtk/DecorationLayout')), ('O|HMC', None))
+
+    def test_notes_of_earlier_versions_after_another_gtk_theme(self):
+        # The user chose another GTK theme after version 0.3, and kept its icons.
+        self.run_script('apply.sh', DARK)
+        os.remove(f'{self.helper}/journal.json')
+        with open(f'{self.helper}/before', 'w') as file:
+            file.write(NOTES)
+        self.set('xsettings/Net/ThemeName', 'Adwaita')
+        self.run_script('apply.sh', LIGHT)
+        self.run_script('restore.sh')
+        self.assertEqual(self.settings(), {**EARLIER, 'xsettings/Net/ThemeName': 'Adwaita'})
 
     def test_qt_choice_stays(self):
         kvantum = f'{self.home}/.config/Kvantum/kvantum.kvconfig'

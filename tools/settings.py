@@ -49,9 +49,30 @@ def tr(text):
     return WORDS.get(text, text)
 
 
-def setting(channel, name):
-    asked = subprocess.run(['xfconf-query', '-c', channel, '-p', name], capture_output=True, text=True)
+def output(*command):
+    """What a command prints, or nothing when it fails or the system does not have it."""
+    try:
+        asked = subprocess.run(command, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ''
     return asked.stdout.strip() if asked.returncode == 0 else ''
+
+
+# Where the settings of XFCE are on other desktops. The window works there too; apply.sh is still for XFCE.
+ELSEWHERE = {('xsettings', '/Net/ThemeName'): 'gtk-theme', ('xsettings', '/Net/IconThemeName'): 'icon-theme'}
+
+
+def setting(channel, name):
+    found = output('xfconf-query', '-c', channel, '-p', name)
+    if found or (channel, name) not in ELSEWHERE or shutil.which('xfconf-query'):
+        return found
+    schema = 'org.cinnamon.desktop.interface' if 'X-CINNAMON' in desktop() else 'org.gnome.desktop.interface'
+    return output('gsettings', 'get', schema, ELSEWHERE[channel, name]).strip("'")
+
+
+def desktop():
+    """The names of the desktop, as XDG_CURRENT_DESKTOP lists them."""
+    return [name.strip().upper() for name in os.environ.get('XDG_CURRENT_DESKTOP', '').split(':') if name.strip()]
 
 
 def read(path):
@@ -62,11 +83,12 @@ def read(path):
 
 
 class Styles:
-    """wheel.json: 24 colours, the styles with their options, and how every theme made from them looks."""
+    """wheel.json: 24 colours, the styles with their options, and how every theme made from them looks.
+    The generator makes these tables; the window uses them for the wheel, and for the preview where gjs does not run."""
     def __init__(self):
         with open(f'{HERE}/wheel.json', encoding='utf-8') as file:
             table = json.load(file)
-        self.wheel, self.parts = table['colours'], table['preview']
+        self.wheel, self.parts, self.signs, self.tweaks = table['colours'], table['preview'], table['signs'], table['tweaks']
         self.all = {style['id']: style for style in table['styles']}
 
     def options(self, style):
@@ -79,8 +101,67 @@ class Styles:
         row = self.all[style]['looks'][' '.join([mode, *key])][index]
         return {part: rgb(row[i * 7:i * 7 + 7]) for i, part in enumerate(self.parts)}
 
-    def shape(self, style, values):
-        return self.all[style]['shapes'][' '.join(values[option['key']] for option in self.options(style) if option.get('sizes'))]
+    def sizes(self, style, values):
+        return ' '.join(values[option['key']] for option in self.options(style) if option.get('sizes'))
+
+    def scene(self, style, values):
+        """The steps of the preview for the options of size."""
+        return self.all[style]['scenes'][self.sizes(style, values)]
+
+    def tweaked(self, style, values, overrides):
+        """The value of each tweak: the overrides, else the design for the options of size."""
+        found = dict(self.all[style]['tweaks'][self.sizes(style, values)])
+        for tweak in self.tweaks:
+            if tweak['paths'][0] in overrides:
+                found[tweak['key']] = overrides[tweak['paths'][0]]
+        return found
+
+
+class Generator:
+    """The generator, running as long as the window: the preview of exactly the choice, with its overrides and a colour
+    of one's own. Without gjs, or when it fails, preview() gives None and the window uses the tables of wheel.json."""
+    def __init__(self, command=None):
+        self.answers = {}
+        try:
+            self.process = subprocess.Popen(command or ['gjs', '-m', f'{HERE}/generator.js', 'preview'], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                            stderr=subprocess.DEVNULL, text=True, encoding='utf-8')
+        except OSError:
+            self.process = None
+
+    def preview(self, choice, mode):
+        key = json.dumps([choice, mode], sort_keys=True)
+        if key not in self.answers:
+            if len(self.answers) > 200:
+                self.answers.clear()
+            self.answers[key] = self.ask({'choice': choice, 'mode': mode})
+        return self.answers[key]
+
+    def ask(self, question):
+        if not self.process:
+            return None
+        try:
+            self.process.stdin.write(json.dumps(question) + '\n')
+            self.process.stdin.flush()
+            line = self.process.stdout.readline()
+            answer = json.loads(line)
+        except (OSError, ValueError):
+            line = answer = None
+        if not line:
+            self.stop()
+            return None
+        # A choice that cannot be made is shown as the tables have it.
+        return None if 'error' in answer else answer
+
+    def stop(self):
+        if self.process:
+            self.process.kill()
+            self.process.wait()
+            for pipe in (self.process.stdin, self.process.stdout):
+                try:
+                    pipe.close()
+                except OSError:
+                    pass
+            self.process = None
 
 
 def rgb(colour):
@@ -240,9 +321,12 @@ class Wheel(Gtk.DrawingArea):
 
 def wallpaper(width, height):
     """The picture on the user's desktop, large enough to cover the given size, or None."""
-    listed = subprocess.run(['xfconf-query', '-c', 'xfce4-desktop', '-l', '-v'], capture_output=True, text=True).stdout
+    listed = output('xfconf-query', '-c', 'xfce4-desktop', '-l', '-v')
+    # Other desktops keep it as an address. The dark one of GNOME first: the preview is more often dark.
+    others = [output('gsettings', 'get', schema, key).strip("'") for schema in ('org.cinnamon.desktop.background', 'org.gnome.desktop.background') for key in ('picture-uri-dark', 'picture-uri')] if not listed else []
+    others = [GLib.filename_from_uri(uri)[0] for uri in others if uri.startswith('file://')]
     # Until the user picks a picture, nothing is stored, and xfdesktop shows its own xfce-x.svg (MX puts another picture there).
-    for path in re.findall(r'/last-image\s+(/.*)', listed) + ['/usr/share/backgrounds/xfce/xfce-x.svg']:
+    for path in re.findall(r'/last-image\s+(/.*)', listed) + others + ['/usr/share/backgrounds/xfce/xfce-x.svg']:
         try:
             _, wide, high = GdkPixbuf.Pixbuf.get_file_info(path)
             scale = max(width / wide, height / high)
@@ -268,46 +352,37 @@ def rounded(context, x, y, width, height, radius):
 
 
 class Preview(Gtk.DrawingArea):
-    """A small desktop in the chosen look. It is only a drawing: nothing changes before Apply."""
+    """A small desktop in the chosen look. It is only a drawing: nothing changes before Apply.
+    What it shows comes from the generator (scene in src/targets/preview.ts); this only paints the steps."""
     WIDTH, HEIGHT = 356, 228
 
-    def __init__(self, look):
+    def __init__(self, look, signs):
         super().__init__(halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
         self.set_size_request(self.WIDTH, self.HEIGHT)
-        self.look = look
+        self.look, self.signs = look, signs
         self.wallpaper = wallpaper(self.WIDTH, self.HEIGHT)
         self.get_accessible().set_name(tr('Preview'))
         self.connect('draw', self.draw)
         self.connect('state-flags-changed', lambda *_: self.queue_draw())
 
-    def text(self, context, x, y, room, words, colour, bold=False, middle=False):
+    def text(self, context, x, y, room, words, colour, middle=False):
         layout = self.create_pango_layout('')
-        layout.set_markup(f'<span size="8500"{" weight=" + chr(34) + "bold" + chr(34) if bold else ""}>{GLib.markup_escape_text(words)}</span>')
+        layout.set_markup(f'<span size="8500">{GLib.markup_escape_text(words)}</span>')
         size = fit(layout, room)
         context.move_to((x - size.width / 2 if middle else x) - size.x, y - size.height / 2)
         context.set_source_rgb(*colour)
         PangoCairo.show_layout(context, layout)
 
-    def sign(self, context, kind, x, y, size, colour):
+    def sign(self, context, kind, x, y, size, colour, sharp):
         """An outline on a 24 px grid, like the icons of the theme."""
         context.save()
         context.translate(x, y)
         context.scale(size / 24, size / 24)
         context.set_source_rgb(*colour)
         context.set_line_width(2)
-        sharp = self.sharp
         context.set_line_cap(cairo.LINE_CAP_SQUARE if sharp else cairo.LINE_CAP_ROUND)
         context.set_line_join(cairo.LINE_JOIN_MITER if sharp else cairo.LINE_JOIN_ROUND)
-        lines = {
-            'folder': [(3, 19, 3, 5, 10, 5, 12, 8, 21, 8, 21, 19, 3, 19)],
-            'terminal': [(3, 4, 21, 4, 21, 20, 3, 20, 3, 4), (7, 9, 10, 12, 7, 15), (13, 15, 17, 15)],
-            'sliders': [(4, 8, 20, 8), (4, 16, 20, 16), (15, 5, 15, 11), (9, 13, 9, 19)],
-            'grid': [(x, y, x + 6, y, x + 6, y + 6, x, y + 6, x, y) for x in (4, 14) for y in (4, 14)],
-            'close': [(7, 7, 17, 17), (17, 7, 7, 17)],
-            'check': [(5, 12, 10, 17, 19, 7)],
-            'play': [(9, 7, 17, 12, 9, 17, 9, 7)],
-        }[kind]
-        for points in lines:
+        for points in self.signs[kind]:
             context.move_to(*points[:2])
             for i in range(2, len(points), 2):
                 context.line_to(*points[i:i + 2])
@@ -320,16 +395,16 @@ class Preview(Gtk.DrawingArea):
         context.restore()
 
     def draw(self, _, context):
-        looks, *rest = self.look()
+        looks, flags = self.look()
         context.push_group()
         rounded(context, 0, 0, self.WIDTH, self.HEIGHT, 8)
         context.clip()
-        self.desktop(context, looks[0], *rest)
+        self.paint(context, *looks[0], flags)
         if len(looks) > 1:
             # Day and night: the second one below the diagonal. It is a picture of its own,
             # because cairo draws lines past a slanting clip.
             context.push_group()
-            self.desktop(context, looks[1], *rest)
+            self.paint(context, *looks[1], flags)
             context.pop_group_to_source()
             context.new_path()
             context.move_to(self.WIDTH * 0.72, 0)
@@ -341,112 +416,57 @@ class Preview(Gtk.DrawingArea):
         context.pop_group_to_source()
         context.paint_with_alpha(1 if self.is_sensitive() else 0.38)
 
-    def desktop(self, context, c, shape, sharp, coloured, menu_icons, smooth):
-        self.sharp = sharp
-        large = shape['control'] > 24
-        # The whole desktop is drawn smaller than it is.
-        corner = shape['window'] * 0.75
-        small = shape['row'] * 0.6
-        if self.wallpaper:
-            Gdk.cairo_set_source_pixbuf(context, self.wallpaper, (self.WIDTH - self.wallpaper.get_width()) / 2, (self.HEIGHT - self.wallpaper.get_height()) / 2)
-        else:
-            context.set_source_rgb(*c['tile'])
-        context.paint()
+    def paint(self, context, colours, steps, flags):
+        """The steps of the generator. Colours go by name; one that starts with # is a colour of its own."""
+        def colour(name):
+            return colours[name] if name in colours else rgb(name)
 
-        context.rectangle(0, 0, 28, self.HEIGHT)
-        context.set_source_rgb(*c['raised'])
-        context.fill()
-        for i, kind in enumerate(('folder', 'terminal', 'sliders', 'play')):
-            self.sign(context, kind, 6, 10 + i * 26, 16, c['text'])
-        # Marks of open windows; the first one is active.
-        for i, (long, colour) in enumerate(((8, 'accent'), (4, 'dim'))):
-            context.rectangle(1, 18 + i * 26 - long / 2, 1.5, long)
-            context.set_source_rgb(*c[colour])
-            context.fill()
-        self.sign(context, 'grid', 6, self.HEIGHT - 24, 16, c['accent'])
-
-        left, top, width, height = 42, 14, 300, 200
-        if smooth:
-            for i in range(6):
-                rounded(context, left - i, top + 3 - i, width + 2 * i, height + 2 * i, corner + i)
-                context.set_source_rgba(0, 0, 0, 0.05)
-                context.fill()
-        rounded(context, left, top, width, height, corner)
-        context.set_source_rgb(*c['window'])
-        context.fill()
-        context.save()
-        rounded(context, left, top, width, height, corner)
-        context.clip()
-        context.rectangle(left, top, width, 26)
-        context.set_source_rgb(*c['raised'])
-        context.fill()
-        context.restore()
-        if shape['title'] == 'center':
-            self.text(context, left + width / 2, top + 13, 180, tr('Files'), c['text'], middle=True)
-        else:
-            self.text(context, left + 14, top + 13, 250, tr('Files'), c['text'])
-        if shape['side'] == 'left':
-            for i, part in enumerate(('close', 'minimize', 'maximize')):
-                context.arc(left + 16 + i * 15, top + 13, 5, 0, 2 * math.pi)
-                context.set_source_rgb(*c[part])
-                context.fill()
-        else:
-            self.sign(context, 'close', left + width - 24, top + 6, 14, c['text'])
-
-        rounded(context, left + 10, top + 34, 104, 122, 6)
-        context.set_source_rgb(*c['list'])
-        context.fill()
-        # Height of a row and of a button.
-        line, tall = (32, 30) if large else (26, 24)
-        rounded(context, left + 14, top + 38, 96, line - 4, max(small, 0.01))
-        context.set_source_rgb(*c['row'])
-        context.fill()
-        if c['marker'] != c['row']:
-            rounded(context, left + 14, top + 38 + (line - 4) / 2 - 6, 2, 12, 1)
-            context.set_source_rgb(*c['marker'])
-            context.fill()
-        rows = ((tr('Documents'), 'folder'), (tr('Music'), 'play'), (tr('Terminal'), 'terminal'))
-        for i, (words, kind) in enumerate(rows):
-            colour = c['onRow'] if i == 0 else c['text']
-            if menu_icons:
-                self.sign(context, kind, left + 19, top + 38 + (line - 4) / 2 - 7 + i * line, 14, colour)
-            self.text(context, left + (39 if menu_icons else 21), top + 38 + (line - 4) / 2 + i * line, 71 if menu_icons else 89, words, colour)
-
-        for i, kind in enumerate(('folder', 'sliders', 'play')):
-            x, y = left + 126 + i * 56, top + 36
-            rounded(context, x, y, 44, 44, 0.01 if self.sharp else 12)
-            context.set_source_rgb(*(c['folder'] if kind == 'folder' else c['tile']))
-            context.fill()
-            if kind == 'play' and coloured:
-                # Stands for the logo of a program.
-                context.arc(x + 22, y + 22, 14, 0, 2 * math.pi)
-                context.set_source_rgb(0.95, 0.45, 0.1)
-                context.fill()
-                self.sign(context, 'play', x + 10, y + 10, 24, (1, 1, 1))
+        def shape(x, y, width, height, radius):
+            if radius > 0:
+                rounded(context, x, y, width, height, radius)
             else:
-                self.sign(context, kind, x + 10, y + 10, 24, c['folderMark'] if kind == 'folder' else c['mark'])
+                context.rectangle(x, y, width, height)
 
-        rounded(context, left + 127, top + 95, 16, 16, shape['check'])
-        context.set_source_rgb(*c['accent'])
-        context.fill()
-        self.sign(context, 'check', left + 129, top + 97, 12, c['onAccent'])
-        self.text(context, left + 150, top + 103, 144, tr('Plain text'), c['text'])
-        self.text(context, left + 150, top + 120, 144, tr('Secondary text'), c['dim'])
-        rounded(context, left + 126, top + 140, 160, 4, 2)
-        context.set_source_rgb(*c['line'])
-        context.fill()
-        rounded(context, left + 126, top + 140, 96, 4, 2)
-        context.set_source_rgb(*c['accent'])
-        context.fill()
-
-        for x, wide, words, ground, mark in ((left + 126, 74, tr('Close'), 'button', 'onButton'), (left + 206, 84, tr('Save'), 'accent', 'onAccent')):
-            rounded(context, x + 0.5, top + height - 9.5 - tall, wide - 1, tall - 1, min(shape['button'], (tall - 1) / 2))
-            context.set_source_rgb(*c[ground])
-            context.fill_preserve()
-            context.set_source_rgb(*c['buttonLine' if ground == 'button' else ground])
-            context.set_line_width(1)
-            context.stroke()
-            self.text(context, x + wide / 2, top + height - 10 - tall / 2, wide - 12, words, c[mark], middle=True)
+        for step in steps:
+            when = step.get('when', '')
+            if when and flags.get(when.lstrip('!'), False) == when.startswith('!'):
+                continue
+            kind = step['do']
+            if kind == 'wallpaper':
+                if self.wallpaper:
+                    Gdk.cairo_set_source_pixbuf(context, self.wallpaper, (self.WIDTH - self.wallpaper.get_width()) / 2, (self.HEIGHT - self.wallpaper.get_height()) / 2)
+                else:
+                    context.set_source_rgb(*colour(step['colour']))
+                context.paint()
+            elif kind == 'rect':
+                context.save()
+                if 'clip' in step:
+                    shape(*step['clip'])
+                    context.clip()
+                shape(*step['at'], step['radius'])
+                context.set_source_rgb(*colour(step['fill']))
+                if 'line' in step:
+                    context.fill_preserve()
+                    context.set_source_rgb(*colour(step['line']))
+                    context.set_line_width(1)
+                    context.stroke()
+                else:
+                    context.fill()
+                context.restore()
+            elif kind == 'shadow':
+                x, y, width, height = step['at']
+                for i in range(6):
+                    rounded(context, x - i, y + 3 - i, width + 2 * i, height + 2 * i, step['radius'] + i)
+                    context.set_source_rgba(0, 0, 0, 0.05)
+                    context.fill()
+            elif kind == 'circle':
+                context.arc(*step['at'], 0, 2 * math.pi)
+                context.set_source_rgb(*colour(step['fill']))
+                context.fill()
+            elif kind == 'text':
+                self.text(context, *step['at'], tr(step['words']), colour(step['colour']), middle=step.get('middle', False))
+            elif kind == 'sign':
+                self.sign(context, step['kind'], *step['at'], colour(step['colour']), flags.get('sharp', False))
 
 
 class Choice:
@@ -501,6 +521,8 @@ class Window(Gtk.ApplicationWindow):
         outside.add(columns)
         self.picom_was = '-Picom' in setting('xfwm4', '/general/theme')
         self.styles = Styles()
+        self.generator = Generator()
+        self.connect('destroy', lambda _: self.generator.stop())
         seeds = [colour['seed'] for colour in self.styles.wheel]
         self.before = chosen_before()
         style = self.before['style'] if self.before.get('style') in self.styles.all else 'material'
@@ -518,8 +540,9 @@ class Window(Gtk.ApplicationWindow):
         columns.add(page)
         self.wheel = Wheel(self.styles.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
         self.preview = Preview(lambda: (
-            [self.look(self.wheel.shown() or 0, shown) for shown in self.shown()], self.styles.shape(self.style.get(), self.values()),
-            self.corners.get() == 'sharp', self.logos.get() == 'color', self.menus.get_active(), self.picom.get_active()))
+            [self.pictured(mode) for mode in self.shown()],
+            {'sharp': self.corners.get() == 'sharp', 'coloured': self.logos.get() == 'color', 'menuIcons': self.menus.get_active(), 'smooth': self.picom.get_active()}),
+            self.styles.signs)
         looks.add(self.wheel)
         find = Gtk.Button(label=tr('Colour of the wallpaper'), halign=Gtk.Align.CENTER)
         find.connect('clicked', self.find_colour)
@@ -583,6 +606,29 @@ class Window(Gtk.ApplicationWindow):
             self.picom.set_label(tr('Smooth corners: install the picom package first'))
         self.system = self.tick(grid, 1, tr('Also for administrator programs (asks for the password)'), False)
 
+        # Single places of the design, hidden at first: they stay in the theme file as overrides.
+        self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
+        self.quiet = False
+        more = Gtk.Expander(label=tr('Individual parts'))
+        page.add(more)
+        grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12, margin_top=8)
+        more.add(grid)
+        grid.attach(Gtk.Label(label=f'<b>{tr("Corners")}</b>', use_markup=True, xalign=0), 0, 0, 4, 1)
+        self.spins = {}
+        # Two in a row, so that the window still fits a screen 768 px high when this is open.
+        for place, tweak in enumerate(self.styles.tweaks):
+            row, column = 1 + place // 2, place % 2 * 2
+            label = Gtk.Label(label=tr(tweak['title']), xalign=0)
+            spin = Gtk.SpinButton.new_with_range(tweak['min'], tweak['max'], 1)
+            spin.get_accessible().set_name(f'{tr("Corners")} {tr(tweak["title"])}')
+            spin.connect('value-changed', lambda button, tweak=tweak: self.tweak(tweak, button.get_value_as_int()))
+            grid.attach(label, column, row, 1, 1)
+            grid.attach(spin, column + 1, row, 1, 1)
+            self.spins[tweak['key']] = spin
+        default = Gtk.Button(label=tr('Default'), halign=Gtk.Align.START)
+        default.connect('clicked', lambda _: self.untweak())
+        grid.attach(default, 0, 2 + (len(self.styles.tweaks) - 1) // 2, 2, 1)
+
         bottom = Gtk.Box(spacing=8)
         outside.pack_end(bottom, False, False, 0)
         self.spinner = Gtk.Spinner()
@@ -627,6 +673,8 @@ class Window(Gtk.ApplicationWindow):
             if key in self.forms[style]:
                 self.forms[style][key].set(value)
         self.pages.set_visible_child_name(style)
+        # Places of one style mean something else in another.
+        self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
         self.show_choice()
 
     def tick(self, grid, row, text, active):
@@ -666,14 +714,50 @@ class Window(Gtk.ApplicationWindow):
     def look(self, index, mode=None):
         return self.styles.look(self.style.get(), index, mode or self.mode_now(), self.values())
 
+    def choice(self, index=None):
+        """The theme file of the choice, with the colour of the wheel at index, else the chosen one."""
+        style = self.style.get()
+        index = self.wheel.chosen if index is None else index
+        seed = self.own if index is None else self.styles.wheel[index]['seed']
+        choice = {'format': 1, 'style': style, 'options': {'seed': seed or self.styles.wheel[0]['seed'], **self.values()}}
+        if style == self.before.get('style') and 'name' in self.before:
+            # The window does not show it, so it must not lose it.
+            choice['name'] = self.before['name']
+        if self.overrides:
+            choice['overrides'] = dict(self.overrides)
+        return choice
+
+    def tweak(self, tweak, value):
+        if self.quiet:
+            return
+        self.overrides.update({path: value for path in tweak['paths']})
+        self.preview.queue_draw()
+
+    def untweak(self):
+        for tweak in self.styles.tweaks:
+            for path in tweak['paths']:
+                self.overrides.pop(path, None)
+        self.show_choice()
+
+    def show_tweaks(self):
+        answer = self.generator.preview(self.choice(), self.mode_now())
+        values = answer['tweaks'] if answer else self.styles.tweaked(self.style.get(), self.values(), self.overrides)
+        self.quiet = True
+        for key, spin in self.spins.items():
+            spin.set_value(values.get(key, 0))
+        self.quiet = False
+
+    def pictured(self, mode):
+        """Colours and steps of the preview: from the generator, else from the tables."""
+        index = self.wheel.shown()
+        answer = self.generator.preview(self.choice(index), mode)
+        if answer:
+            return {name: rgb(value) for name, value in answer['colours'].items()}, answer['scene']
+        return self.look(index or 0, mode), self.styles.scene(self.style.get(), self.values())
+
     def theme(self):
         """Writes the choice as a theme file for apply.sh."""
-        style = self.style.get()
-        seed = self.own if self.wheel.chosen is None else self.styles.wheel[self.wheel.chosen]['seed']
-        choice = {'format': 1, 'style': style, 'options': {'seed': seed, **self.values()}, 'mode': self.mode_now()}
-        if style == self.before.get('style'):
-            # The window does not show these, so it must not lose them.
-            choice.update({key: self.before[key] for key in ('name', 'overrides') if key in self.before})
+        choice = {**self.choice(), 'mode': self.mode_now()}
         os.makedirs(CHOICES, exist_ok=True)
         path = f'{CHOICES}/choice.json'
         with open(path, 'w', encoding='utf-8') as file:
@@ -693,6 +777,7 @@ class Window(Gtk.ApplicationWindow):
         possible = mode != 'hours' or self.light_from.get_active_id() != self.light_to.get_active_id()
         self.apply.set_sensitive(possible)
         self.status.set_text('' if possible else tr('The start and the end are the same'))
+        self.show_tweaks()
         self.wheel.queue_draw()
         self.preview.queue_draw()
 

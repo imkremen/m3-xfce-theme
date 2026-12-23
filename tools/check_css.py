@@ -95,7 +95,7 @@ if version == "3" and len(sys.argv) > 3:
                 measured.append((label, w))
 
     def button(*classes):
-        return lambda: ctx(new("gtk_button_new_with_label", "Кнопка".encode()), *classes)
+        return lambda: ctx(new("gtk_button_new_with_label", "Button".encode()), *classes)
 
     def toggled(name):
         def make():
@@ -106,7 +106,7 @@ if version == "3" and len(sys.argv) > 3:
 
     def entry():
         w = new("gtk_entry_new")
-        call("gtk_entry_set_text", w, "Текст".encode(), res=None)
+        call("gtk_entry_set_text", w, "Text".encode(), res=None)
         call("gtk_entry_set_width_chars", w, 8, res=None)
         return w
 
@@ -152,7 +152,7 @@ if version == "3" and len(sys.argv) > 3:
         def make():
             panel = ctx(new("gtk_box_new", 0, 0), "xfce4-panel", "background")
             tasks = ctx(new("gtk_box_new", 0, 0), "tasklist")
-            w = new("gtk_toggle_button_new_with_label", "Файли".encode())
+            w = new("gtk_toggle_button_new_with_label", "Files".encode())
             call("gtk_toggle_button_set_active", w, active, res=None)
             call("gtk_container_add", tasks, w, res=None)
             call("gtk_container_add", panel, tasks, res=None)

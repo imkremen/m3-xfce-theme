@@ -1,56 +1,56 @@
-M3 XFCE переносить Material 3 на класичний робочий стіл XFCE: щільні елементи під мишу, одна кольорова палітра з одного кольору-джерела, спокійні поверхні без градієнтів. Ця книга описує, як цим користуватися.
+M3 XFCE brings Material 3 to the classic XFCE desktop: dense elements for a mouse, one palette from one source colour, calm surfaces without gradients. This book describes how to use it.
 
-## Мова
+## Language
 
-- Інтерфейс українською, на «ви», без вигуків та емодзі. Кнопка називає дію: «Зберегти», «Скасувати», «Оновити».
-- Назви з великої літери лише на початку: «Кнопки вікон», а не «Кнопки Вікон».
-- Помилка каже, що сталося і що зробити: «Файл не збережено: на диску немає місця».
-- Елемент лише зі значком завжди має підказку (`Tooltip`).
+- The interface speaks plainly, without exclamations and emoji. A button names the action: "Save", "Cancel", "Refresh".
+- Only the first word of a name has a capital letter: "Window buttons", not "Window Buttons".
+- An error says what happened and what to do: "The file was not saved: the disk is full".
+- An element with only an icon always has a tooltip (`Tooltip`).
 
-## Колір
+## Colour
 
-- Кожна тема виростає з одного кольору: фіолетовий #6750A4, зелений #3A6A20, синій #36618E. Режим темний або світлий, палітра `tonal` або насиченіша `vibrant` (розділ «Палітри Vibrant»). Для кожної є варіант високого контрасту: текст щонайменше 7:1, видимі межі кнопок і полів.
-- Глибину показуйте поверхнями, а не тінями: вміст на `surface-container-lowest`, вікно на `surface-container-low`, панель, заголовок і меню на `surface-container`, діалог на `surface-container-high`, поле на `surface-container-highest`.
-- Основний текст `on-surface`, другорядний `on-surface-variant`. Обидва читаються на всіх поверхнях.
-- `primary` позначає одну головну дію, увімкнений стан і фокус. Одна кнопка `primary` на вікно.
-- Вибране і звичайна кнопка мають тло `secondary-container` з текстом `on-secondary-container`.
-- `error` лише для помилок і незворотних дій. Поруч завжди є слово, самого кольору замало.
-- `success` і `warning` мають сталий відтінок у всіх темах, щоб не збігатися з `error` чи `primary`. Смуга попередження: `warning-container` з `on-warning-container`.
-- `outline` для меж елементів керування, `outline-variant` лише для декоративних ліній: його контраст низький.
+- Every theme grows from one colour: violet #6750A4, green #3A6A20, blue #36618E. The mode is dark or light, the palette `tonal` or the more saturated `vibrant` (section "Vibrant palettes"). Each has a high contrast variant: text at least 7:1, visible borders of buttons and fields.
+- Show depth with surfaces, not with shadows: content on `surface-container-lowest`, a window on `surface-container-low`, the panel, title bar and menu on `surface-container`, a dialog on `surface-container-high`, a field on `surface-container-highest`.
+- The main text is `on-surface`, the secondary text `on-surface-variant`. Both are legible on all surfaces.
+- `primary` marks one main action, the switched-on state and the focus. One `primary` button per window.
+- The selection and a normal button have the background `secondary-container` with the text `on-secondary-container`.
+- `error` only for errors and actions that cannot be undone. There is always a word next to it, the colour alone is not enough.
+- `success` and `warning` have a fixed hue in all themes, so that they do not match `error` or `primary`. A warning bar: `warning-container` with `on-warning-container`.
+- `outline` for the borders of controls, `outline-variant` only for decorative lines: its contrast is low.
 
-## Стани
+## States
 
-| Стан | Правило |
+| State | Rule |
 |---|---|
-| Наведення | шар кольору тексту, 9 % (`opacity-hover`) |
-| Натискання | шар кольору тексту, 18 % (`opacity-pressed`) |
-| Фокус | лінія `primary` завтовшки `focus-width` з відступом `focus-offset`; у полі, списку й вкладці всередині |
-| Вимкнено | непрозорість 38 % (`opacity-disabled`) |
+| Hover | a layer of the text colour, 9% (`opacity-hover`) |
+| Pressed | a layer of the text colour, 18% (`opacity-pressed`) |
+| Focus | a `primary` line as thick as `focus-width` with a gap of `focus-offset`; inside in a field, list and tab |
+| Disabled | opacity 38% (`opacity-disabled`) |
 
-Беріть готові кольори станів (`primary-hover`, `item-pressed` тощо), а не змішуйте самі: де повний шар опустив би контраст нижче 4.5:1, у них він уже послаблений. Вимкнені елементи норму контрасту не виконують, тому не ховайте в них важливого.
+Take the ready colours of the states (`primary-hover`, `item-pressed` and so on), do not mix them yourself: where a full layer would bring the contrast below 4.5:1, it is already weakened in them. Disabled elements do not meet the contrast requirement, so do not hide anything important in them.
 
-## Шрифт
+## Font
 
-Roboto 13 px (`body`), для кнопок, вкладок і заголовків вікон той самий розмір із вагою 500 (`label`), підписи 12 px (`caption`), термінал Roboto Mono 12 px (`terminal`). Більші розміри мають лише заголовки програм GTK 4: `large-title` 28, `title-1` 24, `title-2` 20 (вага 400), `title-3` 17, `title-4` 15, `heading` 13 (вага 500), `caption-heading` 12. У решті ієрархію дають вага, колір і відступ.
+Roboto 13 px (`body`), the same size with weight 500 for buttons, tabs and window titles (`label`), captions 12 px (`caption`), the terminal Roboto Mono 12 px (`terminal`). Only the headings of GTK 4 programs are larger: `large-title` 28, `title-1` 24, `title-2` 20 (weight 400), `title-3` 17, `title-4` 15, `heading` 13 (weight 500), `caption-heading` 12. Everywhere else weight, colour and spacing give the hierarchy.
 
-## Розміри й форма
+## Sizes and shape
 
-- Елемент керування 24 px (`control-height`), панель і заголовок вікна 32 px (`bar-height`). Клікабельна зона щонайменше 24×24 px. Розрахунок на мишу, не на дотик.
-- Радіус зменшується з розміром: вікно `radius-window`, кнопка й меню `radius-button` і `radius-menu`, поле `radius-field`, пункт меню `radius-menu-item`, підказка `radius-tooltip`.
-- Тінь мають лише плаваючі вікна (`shadow-window`) і меню (`shadow-menu`).
-- Заокруглені вікна не мають контуру: композитор обрізає готове вікно, і лінія на кутах обривалася б.
-- Плавно змінюється лише колір: у кнопок і вкладок за 83 мс, у тумблера за 167 мс. Рядки списків і пункти меню перемикаються відразу, щоб не відставати від миші. Коли анімації вимкнено в системі, переходів немає.
-- Вибраний рядок у вікні без фокуса сірий (`surface-container-highest`), в активному `secondary-container`.
+- A control is 24 px (`control-height`), the panel and the title bar 32 px (`bar-height`). The clickable area is at least 24×24 px. Made for a mouse, not for touch.
+- The radius gets smaller with the size: a window `radius-window`, a button and a menu `radius-button` and `radius-menu`, a field `radius-field`, a menu item `radius-menu-item`, a tooltip `radius-tooltip`.
+- Only floating windows (`shadow-window`) and menus (`shadow-menu`) have a shadow.
+- Rounded windows have no outline: the compositor cuts the finished window, and a line would break off at the corners.
+- Only colour changes smoothly: in 83 ms for buttons and tabs, in 167 ms for the switch. Rows of lists and menu items change at once, so as not to lag behind the mouse. When animations are off in the system, there are no transitions.
+- The selected row in a window without focus is grey (`surface-container-highest`), in the active one `secondary-container`.
 
-## Значки
+## Icons
 
-- Контур 2 px на сітці 24×24, заокруглені кінці, один колір `on-surface`. До 24 px значки контурні.
-- Більші теки й місця залиті `primary` з контурним знаком `on-primary`.
-- Параметри системи й категорії меню понад 24 px є плитками `primary-container` зі знаком `on-primary-container`: їх багато поруч, тому колір спокійніший, ніж у тек.
-- `primary` крапкою позначає лише те, що чекає на дію, наприклад оновлення.
-- Значки інших програм не малюємо: їх дає Papirus.
-- Усі контури лежать в `assets/Icons/icons.json` (назва, інші назви, контур). Логотипа в системи немає: пишіть назву звичайним текстом.
+- An outline of 2 px on a 24×24 grid, rounded ends, one colour `on-surface`. Up to 24 px icons are outlines.
+- Larger folders and places are filled with `primary` and have an outline sign in `on-primary`.
+- System settings and menu categories over 24 px are `primary-container` tiles with a sign in `on-primary-container`: there are many next to each other, so the colour is calmer than that of folders.
+- `primary` as a dot marks only what waits for an action, for example an update.
+- We do not draw icons of other programs: Papirus gives them.
+- All outlines lie in `assets/Icons/icons.json` (name, other names, outline). The system has no logo: write the name as plain text.
 
-## Компоненти
+## Components
 
-Зразки намальовано HTML і CSS за стилями GTK. Справжні віджети малює GTK з теми, яку створює генератор, тому для вебмакетів беріть класи `m3-…` з `components/bundle.css`, а для програм XFCE саму тему.
+The samples are drawn in HTML and CSS after the GTK styles. GTK draws the real widgets from the theme that the generator makes, so take the `m3-…` classes from `components/bundle.css` for web mock-ups, and the theme itself for XFCE programs.

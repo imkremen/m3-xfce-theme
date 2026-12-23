@@ -1,5 +1,15 @@
 #!/bin/sh
-# Stand-in for the tests: gjs -m generator.js FILE.json MODE FOLDER STYLE [FRAME]; the themes are already in $BUILT.
+# Stand-in for the tests: gjs -m generator.js FILE.json MODE FOLDER STYLE [FRAME]; the themes are already in $BUILT,
+# with every frame and both kinds of icons. As the generator does, it gives only the chosen ones, and lists them.
 style=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["style"])' "$3")
-cp -r "$BUILT/$style-$4/"* "$5/"
-cat "$BUILT/$style-$4.name"
+name=$(cat "$BUILT/$style-$4.name")
+icons=-Icons
+[ "$6" != sharp ] || icons=-Icons-Sharp
+cp -r "$BUILT/$style-$4/$name" "$BUILT/$style-$4/$name$icons" "$5/"
+[ -z "$7" ] || cp -r "$BUILT/$style-$4/$name-$7" "$5/"
+python3 -c 'import json, sys
+path, icons, frame = sys.argv[1:]
+theme = json.load(open(path))
+theme["folders"] = {suffix: place for suffix, place in theme["folders"].items() if suffix in ("", icons) or frame and suffix == "-" + frame}
+json.dump(theme, open(path, "w"))' "$5/$name/theme.json" "$icons" "$7"
+echo "$name"

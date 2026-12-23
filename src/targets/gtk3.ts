@@ -1,5 +1,5 @@
 import { disabledText, type PartName, type Theme } from '../core/design.ts';
-import { commonCss, header, hoverText, namedColors } from './css.ts';
+import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { gtk3Programs } from './gtk3-programs.ts';
 import { gtk3Xfce } from './gtk3-xfce.ts';
 import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
@@ -10,8 +10,10 @@ export function gtk3Css(theme: Theme): string {
   const part = theme.parts;
   const mark = (selector: string, name: PartName): string => focus(3, selector, part[name], theme);
   const titled = (name: string): string => `headerbar button.titlebutton.${name}, .titlebar button.titlebutton.${name}`;
-  return `${header(theme)}${namedColors(theme)}
-/* GTK 3 малює контур лише під час керування з клавіатури. */
+  // The names of libadwaita, as GTK 4 has them: Firefox takes the accent from the last two, the portal of Xfce from the first.
+  const accents = defineColors({ accent_color: c.accentText, accent_bg_color: c.accent, accent_fg_color: c.onAccent });
+  return `${header(theme)}${namedColors(theme)}${accents}
+/* GTK 3 draws the outline only when the keyboard is used. */
 * {
   outline-color: ${c.focus};
   outline-style: solid;
@@ -21,24 +23,24 @@ export function gtk3Css(theme: Theme): string {
   -gtk-secondary-caret-color: ${c.accentText};
 }
 ${commonCss(theme)}
-/* Фокус */
+/* Focus */
 ${mark('button', 'button')}
-/* Рядок заголовка буває не вищий за кнопку й обрізає контур зовні. */
+/* The title bar can be no higher than a button and cuts an outline outside it. */
 ${focus(3, 'headerbar button', { ...part.barButton, focus: -t.focusWidth }, theme)}
 ${mark('checkbutton, radiobutton', 'checkRow')}
-/* GTK малює фокус тумблера навколо кружка, а фокус повзунка навколо доріжки. */
+/* GTK draws the focus of a switch around the handle, and the focus of a slider around the track. */
 ${mark('switch slider', 'switchHandle')}
-/* Число поруч не торкається кружка: відступів самого числа GTK 3 не враховує. */
+/* The number next to it does not touch the handle: GTK 3 ignores the margins of the number itself. */
 scale.horizontal trough { margin: ${(t.control - t.track) / 2}px ${t.mark / 2 + t.halo}px; }
 switch:checked slider { outline-color: ${c.onAccent}; }
 scale trough { outline-offset: 4px; -gtk-outline-radius: 8px; }
 ${mark('expander title', 'expander')}
 ${mark('.linked > button', 'outlinedButton')}
-/* Середні кнопки ряду мають прямі кути, окрема кнопка в .linked має фокус зовні. */
+/* The middle buttons of a row have square corners, a single button in .linked has its focus outside. */
 .linked:not(.vertical) > button:not(:first-child) { -gtk-outline-top-left-radius: 3px; -gtk-outline-bottom-left-radius: 3px; }
 .linked:not(.vertical) > button:not(:last-child) { -gtk-outline-top-right-radius: 3px; -gtk-outline-bottom-right-radius: 3px; }
 ${mark('.linked > button:only-child', 'button')}
-/* Стрілки прокрутки по краях адресного рядка (Thunar і вибір файлів): програма дає їм сталу вузьку ширину. */
+/* The scroll arrows at the ends of the address bar (Thunar and the file chooser): the program gives them a fixed narrow width. */
 .path-bar > button.location-button:first-child, .path-bar > button.location-button:last-child, .path-bar > button.slider-button { padding-left: 0; padding-right: 0; }
 ${mark('row, flowboxchild', 'row')}
 ${mark('notebook > header tab', 'tab')}
@@ -48,19 +50,19 @@ ${mark('treeview, iconview, .view', 'cell')}
 ${mark('entry, spinbutton', 'field')}
 spinbutton entry:focus { box-shadow: none; }
 
-/* Випадний список: контурна кнопка */
+/* Drop-down list: an outlined button */
 ${look('combobox button, filechooserbutton button', part.dropdown)}
 combobox button, filechooserbutton button { ${box(part.dropdown)} }
 combobox entry { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 combobox entry + button, combobox .linked > button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-/* Список із полем: поле й кнопка мають вигляд одного заповненого поля. */
+/* A list with a field: the field and the button look like one filled field. */
 combobox .linked > entry + button { ${box(part.fieldButton)} border-top-left-radius: 0; border-bottom-left-radius: 0; }
 ${look('combobox .linked > entry + button', part.fieldButton)}
 combobox arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 spinbutton.vertical { padding: 0; }
 spinbutton.vertical entry { min-height: ${t.control}px; }
 
-/* Меню */
+/* Menu */
 menubar, .menubar { padding: 0 6px; background-color: ${c.window}; color: ${c.text}; }
 menubar > menuitem { ${box(part.menubarItem)} }
 menubar > menuitem:hover { ${paint(part.menubarItem.hover)} }
@@ -78,7 +80,7 @@ menu > arrow { min-height: 16px; background-color: ${cssColor(part.menu.rest.bg!
 menu > arrow.top { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
 menu > arrow.bottom { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
-/* Підказка, спливне вікно, діалог */
+/* Tooltip, popover, dialog */
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; }
 tooltip.background { ${paint(part.tooltip.rest)} }
 tooltip.background.csd { background-color: transparent; }
@@ -92,8 +94,8 @@ modelbutton.flat { ${box(part.menuItem)} }
 placessidebar .sidebar-icon:dir(ltr) { padding-right: 8px; }
 placessidebar .sidebar-icon:dir(rtl) { padding-left: 8px; }
 
-/* Рамка вікон із власним заголовком */
-/* Тло вікна меню видно в кутах поза заокругленням, тому воно прозоре. */
+/* The frame of windows with their own title bar */
+/* The background of a menu window shows at the corners outside the rounding, so it is transparent. */
 .csd.popup, window.popup.csd { background-color: transparent; }
 decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); margin: 12px; }
 .solid-csd decoration, .maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; margin: 0; box-shadow: none; }
@@ -105,7 +107,7 @@ decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-sha
 button.titlebutton { ${square(part.button, t.control)} padding: 0; }
 ${windowButtons(theme, 'headerbar button.titlebutton, .titlebar button.titlebutton', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') })}
 
-/* Таблиці й вкладки */
+/* Tables and tabs */
 treeview.view { border-color: ${c.line}; -GtkTreeView-vertical-separator: 6; }
 treeview.view header button { ${box(part.columnHeader)} font-size: ${t.captionSize}px; }
 ${look('treeview.view header button', part.columnHeader)}
@@ -115,7 +117,7 @@ treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; c
 treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-/* Календар: вибраний день, назви днів, дні сусідніх місяців */
+/* Calendar: the selected day, the names of days, the days of neighbouring months */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
 calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected!.rest)} }
 calendar.header { border: none; border-radius: 0; background-color: transparent; }
@@ -125,20 +127,20 @@ calendar.highlight { background-color: transparent; color: ${c.dim}; }
 calendar:indeterminate { color: ${disabledText(theme, c.list)}; }
 notebook > stack:not(:only-child) { background-color: ${c.window}; }
 
-/* GTK сам додає рамку до viewport усередині смуг прокрутки, і контур подвоюється. */
+/* GTK itself adds a border to a viewport inside scroll bars, and the outline doubles. */
 viewport.frame { border: none; border-radius: 0; }
 frame > notebook { background-color: transparent; }
 notebook.frame > stack > .frame, notebook.frame > stack > frame > border { border: none; border-radius: 0; }
 
-/* Смуга прокрутки без кнопок на кінцях */
+/* A scroll bar without buttons at its ends */
 scrollbar {
   -GtkScrollbar-has-backward-stepper: false;
   -GtkScrollbar-has-forward-stepper: false;
 }
-/* Щоб нижній заокруглений кут вікна не зрізав повзунок */
+/* So that the rounded bottom corner of the window does not cut the slider */
 scrollbar.vertical { padding: 2px 0 8px; }
 statusbar frame > border, statusbar .frame, statusbar.frame { border: none; }
-/* GTK 3 малює на роздільнику крапки; вміст списків перекриває заокруглені кути рамки */
+/* GTK 3 draws dots on a separator; the content of lists covers the rounded corners of the frame */
 paned > separator { -gtk-icon-source: none; }
 scrolledwindow.frame { border-radius: 0; }
 

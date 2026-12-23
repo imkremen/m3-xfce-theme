@@ -79,7 +79,7 @@ flock 9
 # The settings window and the login entries work from a copy, so the project folder may go away.
 copy_scripts() {
   [ "$(cd "$here" && pwd -P)" != "$(cd "$helper" && pwd -P)" ] || return 0
-  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf theme_file.py fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py onecoat.svg; do cp "$here/$file" "$helper/"; done
+  for file in apply.sh restore.sh migrate.sh tray.sh qt.sh picom.sh picom.conf theme_file.py journal.py fill-icons.py arcticons.json settings.py generator.js wheel.json translations.json day_night.py onecoat.svg; do cp "$here/$file" "$helper/"; done
   echo "$version" > "$helper/version"
 }
 # Every theme of ours has this file with this first line; until 0.2.1 it was in Ukrainian.
@@ -87,7 +87,8 @@ ours() { head -1 "$1" 2>/dev/null | grep -qE '^/\* .*: (generated from|зген�
 # Names that this script gives, now and before version 0.4. Only such folders may be removed.
 made_here() { case $1 in ""|*/*|.*) return 1 ;; M3-*|*-Dark-??????|*-Light-??????) return 0 ;; *) return 1 ;; esac; }
 # With the type, because the property may not exist yet.
-put() { xfconf-query -c "$1" -p "$2" -n -t string -s "$3"; }
+# Every setting through the journal, which writes down what was there before, so restore.sh can put it back.
+put() { python3 "$here/journal.py" set "$1" "$2" string "$3"; }
 
 if [ -n "$update" ]; then
   set -- "$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)"
@@ -129,49 +130,33 @@ words() {
 _, table, key, text = sys.argv
 print(f"{key}={text}", *(f"{key}[{code}]={words[text]}" for code, words in json.load(open(table, encoding="utf-8")).items()), sep="\n")' "$here/translations.json" "$1" "$2"
 }
-# What restore.sh puts back later.
+# What restore.sh puts back later, for the panel. The other settings are in the journal.
 remember() { # FILE CHANNEL PROPERTY TYPE
   printf '%s\t%s\t%s\t%s\n' "$2" "$3" "$4" "$(xfconf-query -c "$2" -p "$3" 2>/dev/null || true)" >> "$1"
 }
-current=$(xfconf-query -c xsettings -p /Net/ThemeName 2>/dev/null || true)
-# After one of ours there is nothing to write down.
-if ! ours "$HOME/.themes/$current/gtk-4.0/libadwaita.css"; then
-  before=$helper/before
-  rm -f "$before.new"
-  remember "$before.new" xsettings /Net/ThemeName string
-  remember "$before.new" xsettings /Net/IconThemeName string
-  remember "$before.new" xsettings /Gtk/MenuImages bool
-  remember "$before.new" xfwm4 /general/theme string
-  remember "$before.new" xfwm4 /general/title_alignment string
-  printf 'gsettings\torg.gnome.desktop.interface color-scheme\tstring\t%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")" >> "$before.new"
-  # Who changed only the GTK theme still has our icons or frames: for them the earlier notes count, or the default without any.
-  kept=
-  [ ! -f "$icons/$(xfconf-query -c xsettings -p /Net/IconThemeName 2>/dev/null)/fill.json" ] && [ ! -f "$helper/icon-set" ] || kept='/Net/IconThemeName|/Gtk/MenuImages|color-scheme'
-  border=$(xfconf-query -c xfwm4 -p /general/theme 2>/dev/null || true)
-  border=${border%-xhdpi}
-  if ours "$HOME/.themes/${border%-Picom}/gtk-4.0/libadwaita.css"; then kept="${kept:+$kept|}/general/|color-scheme"; fi
-  if [ -n "$kept" ]; then
-    awk -F '\t' -v OFS='\t' -v kept="$kept" -v notes="$before" 'BEGIN { while ((getline line < notes) > 0) { split(line, part, "\t"); was[part[1] part[2]] = part[4] } }
-      $2 ~ kept { $4 = was[$1 $2] } { print }' "$before.new" > "$before.mixed"
-    mv "$before.mixed" "$before.new"
-  fi
-  mv "$before.new" "$before"
-fi
+# The notes of versions before 0.4 become the journal.
+python3 "$here/journal.py" migrate
 
 install_theme() { # NAME FOLDER
   new=${1:?} source=${2:?}
   [ -f "$source/$new/index.theme" ] || { echo "no theme $new in $source" >&2; return 1; }
-  rm -rf "${HOME:?}/.themes/${new:?}" "${icons:?}/${new:?}${suffix:?}"
-  cp -r "$source/$new" "$HOME/.themes/"
-  if [ -n "$frame" ]; then
-    rm -rf "${HOME:?}/.themes/${new:?}${frame:?}"
-    cp -r "$source/$new$frame" "$HOME/.themes/"
-    chmod -R u+rwX "$HOME/.themes/$new$frame"
-  fi
-  cp -r "$source/$new$suffix" "$icons/"
-  chmod -R u+rwX "$HOME/.themes/$new" "$icons/$new$suffix"
-  # Names that the theme does not draw would come from Papirus in another style.
-  python3 "$here/fill-icons.py" "$icons/$new$suffix"
+  [ -d "$source/$new$suffix" ] || { echo "no icons $new$suffix in $source" >&2; return 1; }
+  # Every folder that the generator made goes where its theme.json says: the targets know, this script does not.
+  places=$(python3 "$here/theme_file.py" --folders "$source/$new" "$frame" "$suffix")
+  while read -r place part; do
+    if [ "$place" = icons ]; then to=$icons; else to=$HOME/.themes; fi
+    [ -d "$source/$new$part" ] || continue
+    # A folder of npm run build has every shape of icons and frames. Only the chosen one goes in: the next time the
+    # installed icons say which corners were chosen.
+    case $part in "$suffix"|"$frame") ;; -Icons*|-Picom*|-xhdpi) continue ;; esac
+    rm -rf "${to:?}/${new:?}$part"
+    cp -r "$source/$new$part" "$to/"
+    chmod -R u+rwX "$to/$new$part"
+    # Names that the theme does not draw would come from Papirus in another style.
+    [ "$place" != icons ] || python3 "$here/fill-icons.py" "$to/$new$part"
+  done <<EOF
+$places
+EOF
 }
 
 if [ -z "$switch" ]; then # up to the switch itself
@@ -230,6 +215,8 @@ fi
 
 fi
 iconset=$name$suffix
+# From its theme.json, before anything is switched. The words in its files belong to the style.
+mode=$(python3 "$here/theme_file.py" --mode "$name")
 # The scale may have changed since the frames were made.
 [ -d "$HOME/.themes/$name$frame" ] || frame=${frame%-xhdpi}
 
@@ -241,10 +228,11 @@ if [ "$(xfconf-query -c xsettings -p /Net/ThemeName)" = "$name" ]; then
   sleep 1
 fi
 put xsettings /Net/ThemeName "$name"
+# Programs that read no theme find its colours in one place; themes of earlier versions have none.
+if [ -f "$HOME/.themes/$name/colours.json" ]; then cp "$HOME/.themes/$name/colours.json" "$helper/colours.json"; else rm -f "$helper/colours.json"; fi
 shown=$iconset
 if [ -f "$helper/icon-set" ]; then
-  if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then shown=dark; else shown=light; fi
-  shown=$(half "$(cat "$helper/icon-set")" "$shown")
+  shown=$(half "$(cat "$helper/icon-set")" "$mode")
   # The set may have been removed from the system.
   installed "$shown" || shown=$iconset
 fi
@@ -255,28 +243,21 @@ set -- $(python3 "$here/theme_file.py" --window "$name")
 put xfwm4 /general/title_alignment "$2"
 sh "$here/picom.sh" corners "$3" "$4" "$5"
 if [ "$1" = left ]; then
-  if [ ! -f "$helper/buttons" ]; then
-    remember "$helper/buttons" xfwm4 /general/button_layout string
-    remember "$helper/buttons" xsettings /Gtk/DecorationLayout string
-  fi
   put xfwm4 /general/button_layout 'CHM|'
   put xsettings /Gtk/DecorationLayout 'close,minimize,maximize:'
-elif [ -f "$helper/buttons" ]; then
+else
   # Back to the side that the user had before a style with the buttons on the left.
-  while IFS='	' read -r channel property type value; do
-    if [ -n "$value" ]; then put "$channel" "$property" "$value"; else xfconf-query -c "$channel" -p "$property" -r 2>/dev/null || true; fi
-  done < "$helper/buttons"
-  rm -f "$helper/buttons"
+  python3 "$here/journal.py" undo /general/button_layout /Gtk/DecorationLayout
 fi
-[ -z "$menu_icons" ] || xfconf-query -c xsettings -p /Gtk/MenuImages -n -t bool -s "$menu_icons"
+[ -z "$menu_icons" ] || python3 "$here/journal.py" set xsettings /Gtk/MenuImages bool "$menu_icons"
 
 [ -z "$qt" ] || sh "$here/qt.sh" "$qt"
 sh "$here/qt.sh" theme "$name"
 
 # libadwaita programs ignore themes: they follow the system light or dark mode and the user's gtk.css.
-mode=default
-if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then mode=prefer-dark; fi
-gsettings set org.gnome.desktop.interface color-scheme "$mode" 2>/dev/null || true
+scheme=default
+[ "$mode" != dark ] || scheme=prefer-dark
+python3 "$here/journal.py" set gsettings 'org.gnome.desktop.interface color-scheme' string "$scheme"
 user4=$HOME/.config/gtk-4.0/gtk.css
 if [ ! -e "$user4" ] || ours "$user4"; then
   mkdir -p "$(dirname "$user4")"
@@ -355,6 +336,10 @@ if [ -f "$helper/made" ]; then
   while read -r old; do
     made_here "$old" || continue
     case " $names " in *" $old "*) continue ;; esac
+    # What its theme.json lists, then the folders of earlier versions, which list nothing.
+    python3 "$here/theme_file.py" --folders "$HOME/.themes/$old" "" -Icons | while read -r place part; do
+      if [ "$place" = icons ]; then rm -rf "${icons:?}/${old:?}$part"; else rm -rf "${HOME:?}/.themes/${old:?}$part"; fi
+    done
     for part in "" -Picom -xhdpi -Picom-xhdpi; do rm -rf "${HOME:?}/.themes/${old:?}$part"; done
     rm -rf "${icons:?}/${old:?}-Icons" "${icons:?}/${old:?}-Icons-Sharp"
   done < "$helper/made"

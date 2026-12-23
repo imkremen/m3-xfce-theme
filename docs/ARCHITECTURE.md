@@ -1,47 +1,49 @@
-# Нова архітектура
+# New architecture
 
-Прийнято 2026-12-22. Втілено 2026-12-23: кроки 1–6 переходу й частина сьомого (вікно зі списку налаштувань стилю). Лишилось: перегляд від генератора, рушій із журналом, Cinnamon. Порядок робіт: `PLAN.md`.
+Accepted 2026-12-22. Carried out 2026-12-23: steps 1 to 6 of the move and part of the seventh (the window from the list of settings of the style). The preview from the generator, and targets with a place for their folders and a desktop, are carried out in part (below). Left: the engine with a journal, Cinnamon. The order of work: `PLAN.md`.
 
-Чим втілене відрізняється від опису нижче:
-- стан записує лише те, чим відрізняється від спокою, решта береться за одним правилом; вимкнений стан спільний для всіх (`metrics.disabled`);
-- градієнтів і різних кутів одного елемента ще немає: жоден із трьох стилів їх не потребує;
-- розклад, набір значків, їхні кути й логотипи лежать у власних файлах поруч із вибором, а не у файлі теми: їх забере рушій;
-- перегляд у вікні малює `settings.py` з кольорів і форм, які генератор записав у `wheel.json`;
-- тека стилю за Fluent зветься `facet`, за macOS `pearl`.
+How what was built differs from the description below:
+- a state writes down only what differs from rest, the remainder follows one rule; the disabled state is common to all (`metrics.disabled`);
+- there are no gradients and no different corners of one element yet: none of the three styles needs them;
+- the schedule, the icon set, its corners and logos lie in files of their own next to the choice, not in the theme file: the engine will take them over;
+- the generator describes the preview not as SVG but as steps of drawing (`src/targets/preview.ts`): so text stays Pango text with its language and shortening, and the window draws the wallpaper. The window asks a running `gjs`, and without it takes the same steps and colours from `wheel.json`;
+- a target does not return steps of applying yet: it says on which desktops it is needed and where its folders go (`theme.json`, `folders`), and `apply.sh` copies and removes by that list;
+- the journal exists (`tools/journal.py`), but the steps themselves are still in `apply.sh`: it sets every setting through the journal, and `restore.sh` undoes by the journal backwards. The panel, picom and the tray stay as scripts;
+- the folder of the style after Fluent is called `facet`, after macOS `pearl`.
 
-## Мета
-Один генератор для різних стилів оформлення, бібліотек і оболонок. Material лише перший стиль. Усе налаштовується у вікні. Новий стиль не вимагає змін у перекладачах, нова бібліотека чи оболонка не вимагає змін у стилях.
+## Goal
+One generator for different styles, toolkits and desktops. Material is only the first style. Everything is set in the window. A new style needs no changes in the translators, a new toolkit or desktop needs no changes in the styles.
 
-## Загальна схема
+## Overview
 
 ```mermaid
 flowchart LR
-  file[Файл теми] --> style[Стиль]
-  style --> design[Дизайн: готові дані]
-  design --> check[Перевірка контрасту]
-  check --> targets[Цілі: GTK, xfwm4, Kvantum, Cinnamon, значки]
-  check --> preview[Перегляд у вікні]
-  targets --> recipe[Теки теми + рецепт]
-  recipe --> engine[Застосування з журналом]
-  engine --> undo[Скасування за журналом]
-  style -. список налаштувань .-> window[Вікно]
+  file[Theme file] --> style[Style]
+  style --> design[Design: ready data]
+  design --> check[Contrast check]
+  check --> targets[Targets: GTK, xfwm4, Kvantum, Cinnamon, icons]
+  check --> preview[Preview in the window]
+  targets --> recipe[Theme folders + recipe]
+  recipe --> engine[Applying with a journal]
+  engine --> undo[Undo by the journal]
+  style -. list of settings .-> window[Window]
   window --> file
 ```
 
-Межі між частинами:
+Borders between the parts:
 
-| Частина | Знає | Не знає |
+| Part | Knows | Does not know |
 |---|---|---|
-| Стиль | палітру, форми, стани | назв віджетів GTK чи Qt, оболонки |
-| Дизайн | лише дані | звідки вони взялися |
-| Ціль | синтаксис і назви своєї бібліотеки | який це стиль |
-| Застосування | як змінити систему й повернути назад | що всередині теми |
-| Вікно | як показати налаштування певного виду | які налаштування має стиль |
+| Style | palette, shapes, states | names of GTK or Qt widgets, the desktop |
+| Design | only data | where it came from |
+| Target | the syntax and names of its toolkit | which style it is |
+| Applying | how to change the system and put it back | what is inside the theme |
+| Window | how to show a setting of a certain kind | which settings a style has |
 
-Перевірка меж тестом: файли цілей не імпортують нічого з `styles/`, і навпаки.
+A test checks the borders: the files of targets import nothing from `styles/`, and the other way round.
 
-## Файл теми
-Зберігає вибір користувача. Замінює довгу назву, яку зараз розбирають у чотирьох місцях.
+## Theme file
+Keeps the user's choice. Replaces the long name that is now taken apart in four places.
 
 ```json
 {
@@ -55,19 +57,19 @@ flowchart LR
 }
 ```
 
-- `options` описує стиль; невідоме чи хибне значення замінюється типовим із попередженням.
-- `overrides` змінює окремі місця дизайну. Дозволені лише шляхи й типи, які є в дизайні. Це дає «налаштувати будь-що» без нового стилю.
-- Світла й темна теми є двома результатами одного файлу, а не двома назвами.
-- Файлом можна поділитися: це дані, а не код, тому відкривати чужий безпечно. Стилі з кодом приходять лише з програмою.
-- Старі назви (`M3-Cobalt-Dark-Comfortable`) читаються далі й перетворюються на такий файл.
+- The style describes `options`; an unknown or wrong value is replaced by the default with a warning.
+- `overrides` changes single places of the design. Only paths and types that exist in the design are allowed. This gives "set anything" without a new style.
+- The light and the dark theme are two results of one file, not two names.
+- The file can be shared: it is data, not code, so opening someone else's is safe. Styles with code come only with the program.
+- Old names (`M3-Cobalt-Dark-Comfortable`) are still read and turned into such a file.
 
-Тека створеної теми зветься `<назва>-<Dark|Light>-<хеш>`, а всередині лежить `theme.json` із вибором і версією генератора. З цього випливає:
-- свою теку впізнаємо за `theme.json`, а не за українським коментарем;
-- GTK і Plasma не перечитують тему з тією самою назвою, а тут назва нова за кожної зміни, тому перемикання через `Adwaita` не потрібне;
-- після оновлення пакета видно, що тему створила старіша версія, і її можна створити наново.
+The folder of a made theme is called `<name>-<Dark|Light>-<hash>`, and inside lies `theme.json` with the choice and the version of the generator. From this follows:
+- we recognise our own folder by `theme.json`, not by a Ukrainian comment;
+- GTK and Plasma do not read again a theme with the same name, and here the name is new after every change, so switching through `Adwaita` is not needed;
+- after an update of the package it is visible that an older version made the theme, and it can be made anew.
 
-## Дизайн
-Прості дані без функцій: їх можна записати в JSON, порівняти й намалювати.
+## Design
+Plain data without functions: it can be written to JSON, compared and drawn.
 
 ```ts
 type Fill = Colour | { stops: [at: number, colour: Colour][] };
@@ -75,9 +77,9 @@ type Fill = Colour | { stops: [at: number, colour: Colour][] };
 interface Paint {
   fill: Fill;
   text: string;
-  border: Record<Side, Colour>;   // кожен бік окремо: звідси об'ємні рамки й темніший низ у Fluent
-  shadows: Shadow[];              // зовнішні й внутрішні: ореол, контур, рельєф
-  over: string;                   // поверхня під елементом
+  border: Record<Side, Colour>;   // each side by itself: hence raised borders and the darker bottom in Fluent
+  shadows: Shadow[];              // outer and inner: halo, outline, relief
+  over: string;                   // the surface under the element
 }
 
 interface Part {
@@ -85,11 +87,11 @@ interface Part {
   padding: [number, number, number, number];
   corners: [number, number, number, number];
   borderWidth: number;
-  focus: FocusMark;               // лінія навколо, подвійна лінія або риска знизу (поле у Fluent)
-  marker?: Marker;                // риска вибраної вкладки, позначка вікна на панелі
+  focus: FocusMark;               // a line around, a double line or a line below (a field in Fluent)
+  marker?: Marker;                // the line of the selected tab, the mark of a window on the panel
   glyph?: GlyphName;
   states: { rest: Paint } & Partial<Record<StateName, Paint>>;
-  sizes?: Partial<Record<StateName, { width: number; height: number }>>; // кружок тумблера росте під вказівником
+  sizes?: Partial<Record<StateName, { width: number; height: number }>>; // the handle of a switch grows under the pointer
 }
 
 interface Design {
@@ -103,13 +105,13 @@ interface Design {
 }
 ```
 
-- Кожен стан описано повністю. Перекладач нічого не змішує сам, тому однаковий результат скрізь.
-- Стани: `rest`, `hover`, `pressed`, `checked`, `checkedHover`, `checkedPressed`, `checkedInactive`, `disabled`. Чого немає, береться за одним спільним правилом (`checkedHover` з `checked`, усе інше з `rest`).
-- `SurfaceName` це теперішні назви за змістом (`window`, `list`, `raised`, `accent`), а не ролі Material (`p`, `osc`).
-- Складені елементи розбито на частини: тумблер це доріжка й кружок; повзунок це доріжка, заповнення й кружок; смуга прокрутки це доріжка, повзунок і, за бажанням, кнопки.
-- Елементів близько тридцяти, їх перелік спільний для всіх стилів.
+- Every state is described in full. A translator mixes nothing itself, so the result is the same everywhere.
+- States: `rest`, `hover`, `pressed`, `checked`, `checkedHover`, `checkedPressed`, `checkedInactive`, `disabled`. What is missing follows one common rule (`checkedHover` from `checked`, everything else from `rest`).
+- `SurfaceName` is the present names by meaning (`window`, `list`, `raised`, `accent`), not the roles of Material (`p`, `osc`).
+- Compound elements are split into parts: a switch is a track and a handle; a slider is a track, a filling and a handle; a scroll bar is a track, a slider and, if wanted, buttons.
+- There are about thirty elements, their list is common to all styles.
 
-## Стиль
+## Style
 
 ```ts
 interface Style {
@@ -120,41 +122,41 @@ interface Style {
 }
 ```
 
-Стиль це чиста функція в `src/styles/<назва>/`. Спільні засоби (палітра Material, накладання шару стану, об'ємна рамка) лежать поруч, і стиль бере потрібні. Стиль може взяти чужий дизайн і змінити частину.
+A style is a pure function in `src/styles/<name>/`. Common tools (the Material palette, laying on a state layer, a raised border) lie next to it, and a style takes those it needs. A style can take another design and change a part of it.
 
-### Тестові стилі
-Другий і третій стилі вирішено взяти з останніх Fluent і macOS (числа й джерела: `design-system/COMPARISON.md`). Вони перевіряють різне:
+### Test styles
+It was decided to take the second and the third style from the latest Fluent and macOS (numbers and sources: `design-system/COMPARISON.md`). They test different things:
 
-| Що | Fluent (Windows 11) | macOS 27 |
+| What | Fluent (Windows 11) | macOS 27 |
 |---|---|---|
-| Форма | кут 4 px, меню й вікно 8 px | капсули у великих кнопок, більші кути вікна |
-| Рамка | вертикальний перехід, один край темніший | ледь помітна |
-| Вибране | риска збоку чи знизу: `marker` | суцільний акцент, у вікні без фокуса сіре |
-| Тумблер | кружок міняє розмір у станах: `sizes` | широкий, кружок зі світлою тінню |
-| Кнопки вікна | праворуч, на всю висоту заголовка, закриття червоне | ліворуч, три кольорові кружки: `windowButtons` |
-| Фокус | подвійна лінія двох кольорів | кільце кольору акценту |
-| Матеріал | Mica | скло |
+| Shape | corner 4 px, menu and window 8 px | capsules for large buttons, larger corners of windows |
+| Border | a vertical gradient, one edge darker | barely visible |
+| Selection | a line at the side or below: `marker` | solid accent, grey in a window without focus |
+| Switch | the handle changes size with the state: `sizes` | wide, the handle has a light shadow |
+| Window buttons | on the right, the full height of the title bar, close is red | on the left, three coloured circles: `windowButtons` |
+| Focus | a double line in two colours | a ring in the accent colour |
+| Material | Mica | glass |
 
-- `sizes`, `windowButtons` і подвійний `FocusMark` додано саме через ці стилі. Бік кнопок вікна є ще й кроком застосування (`button_layout` в xfwm4, `button-layout` у gsettings).
-- Скло, Mica й розмиття не відтворюються: поверхні лишаються непрозорими. Дрібну зміну розміру кружка вміють CSS і Kvantum, GTK 2 ні.
-- Прямокутний стиль з об'ємними рамками з прототипу лишається лише в тестах: він один перевіряє чотири різні боки рамки.
-- Числа Fluent беруться з коду Microsoft, обидва джерела MIT (згадати в `packaging/copyright`):
-  - `microsoft/fluentui`, `packages/tokens` і стилі `react-components`: основа. Там готові кольори кожного стану для світлої, темної й контрастної тем, кути, тіні, тривалості. Малий розмір (`small`) дає висоту 24 px, як у нас зараз, середній 32 px, як наша простора щільність.
-  - `microsoft/microsoft-ui-xaml` (WinUI): те, чого немає у веб-версії, передусім вигляд вікна Windows.
-  - Набір Fluent 2 Web у Figma: лише щоб подивитися, як має виглядати. Умов використання в самому файлі не знайдено, а ті самі числа є в коді.
-  - Шрифти й значки Fluent мають окремі умови, їх не брати.
-- Для macOS відкритого коду немає: точні розміри елементів Apple не публікує, тому стиль наближений.
-- Набори Apple Design Resources (зокрема UI Kit для Figma) не використовувати: їхня ліцензія дозволяє лише макети програм для систем Apple і забороняє брати з них вміст для інших систем. Джерела для цього стилю: відкриті сторінки Human Interface Guidelines, відео WWDC і власні спостереження; числа підбираються самостійно.
-- Шрифти, значки й малюнки Apple та Microsoft не копіювати. Назви стилів для користувача нейтральні: чужі торгові марки не мають виглядати як наші.
+- `sizes`, `windowButtons` and the double `FocusMark` were added because of these styles. The side of the window buttons is also a step of applying (`button_layout` in xfwm4, `button-layout` in gsettings).
+- Glass, Mica and blur are not reproduced: surfaces stay opaque. CSS and Kvantum can do the small change of the size of the handle, GTK 2 cannot.
+- The rectangular style with raised borders from the prototype stays only in the tests: it alone tests four different sides of a border.
+- The numbers of Fluent come from Microsoft's code, both sources are MIT (to be mentioned in `packaging/copyright`):
+  - `microsoft/fluentui`, `packages/tokens` and the styles of `react-components`: the base. It has ready colours of every state for the light, dark and contrast themes, corners, shadows, durations. The small size (`small`) gives a height of 24 px, as we have now, the medium one 32 px, as our comfortable density.
+  - `microsoft/microsoft-ui-xaml` (WinUI): what the web version lacks, above all the look of a Windows window.
+  - The Fluent 2 Web kit in Figma: only to see how it should look. No terms of use were found in the file itself, and the same numbers are in the code.
+  - The fonts and icons of Fluent have terms of their own, do not take them.
+- There is no open code for macOS: Apple does not publish exact sizes of elements, so the style is an approximation.
+- Do not use Apple Design Resources (the UI Kit for Figma included): their licence allows only mock-ups of programs for Apple's systems and forbids taking content from them for other systems. The sources for this style: the public pages of the Human Interface Guidelines, WWDC videos and our own observations; the numbers are chosen by ourselves.
+- Do not copy fonts, icons and drawings of Apple and Microsoft. The names of the styles for the user are neutral: trademarks of others must not look like ours.
 
-### Набори значків
-Набір значків вибирається окремо від стилю; стиль лише пропонує типовий. Два види:
-- **наш**: малюнки беруть кольори, товщину ліній і кути з дизайну (`IconLook`). Зараз він один, контурний (`outline`); новий набір це ще один перелік малюнків з тими самими назвами;
-- **встановлений у системі** (Papirus та будь-який інший з `/usr/share/icons` чи `~/.local/share/icons`): лише вмикається, файли не змінюються й не копіюються, тому ліцензія набору нас не обмежує. Для світлої й темної теми береться відповідна пара, якщо вона є (`Papirus-Light`, `Papirus-Dark`).
+### Icon sets
+The icon set is chosen apart from the style; a style only suggests the default one. Two kinds:
+- **ours**: the drawings take colours, line width and corners from the design (`IconLook`). Now there is one, outline (`outline`); a new set is one more list of drawings with the same names;
+- **installed in the system** (Papirus and any other from `/usr/share/icons` or `~/.local/share/icons`): it is only switched on, its files are not changed or copied, so the licence of the set does not limit us. For the light and the dark theme the matching pair is taken if there is one (`Papirus-Light`, `Papirus-Dark`).
 
-Налаштування `corners` і `logos` видно лише для нашого набору. Значки, які малює сама тема (стрілки, позначки), від набору не залежать.
+The settings `corners` and `logos` are shown only for our set. Icons that the theme itself draws (arrows, marks) do not depend on the set.
 
-## Налаштування й вікно
+## Settings and the window
 
 ```ts
 type Option =
@@ -162,45 +164,45 @@ type Option =
   | { key: string; type: 'choice'; values: { value: string; title: string }[]; … }
   | { key: string; type: 'number'; min: number; max: number; step: number; unit: 'px' | '%'; … }
   | { key: string; type: 'switch'; … };
-// when?: { key, value }: показувати лише за такого вибору іншого налаштування
+// when?: { key, value }: show only with this choice of another setting
 ```
 
-- Вікно малює їх за видом: коло для `colour`, список для `choice`, повзунок для `number`. Нового коду для нового стилю не треба.
-- Три рівні: стиль і колір; налаштування стилю за групами; окремі елементи (`overrides`), за замовчуванням сховані.
-- Перегляд малює сам генератор: вікно тримає запущений `gjs` і передає йому файл теми, у відповідь отримує SVG з готового дизайну. Окремий малюнок у `settings.py` і таблиця кольорів у `wheel.json` зникають, тож перегляд не може відрізнятися від теми.
-- Тексти з `options` проходять через `translations.json`, як і зараз (перевіряє тест).
+- The window draws them by kind: a wheel for `colour`, a list for `choice`, a slider for `number`. A new style needs no new code.
+- Three levels: style and colour; settings of the style by groups; individual parts (`overrides`), hidden by default.
+- The generator itself draws the preview: the window keeps a running `gjs` and passes it the theme file, and gets back an SVG from the ready design. The separate drawing in `settings.py` and the table of colours in `wheel.json` go away, so the preview cannot differ from the theme.
+- The texts of `options` go through `translations.json`, as now (a test checks it).
 
-## Цілі
+## Targets
 
 ```ts
 interface Target {
   id: string;
-  can: Capabilities;                          // градієнти, прозорість, різні боки рамки, тіні
+  can: Capabilities;                          // gradients, transparency, different sides of a border, shadows
   build(design: Design, context: Context): Folders;
-  install(context: Context): Step[];          // що змінити в системі
+  install(context: Context): Step[];          // what to change in the system
 }
 ```
 
-- `simplify(paint, can)` один на всіх: градієнт стає середнім кольором, прозорість накладається на `over`, рамка стає однаковою, тінь зникає. Зараз кожен перекладач робить це по-своєму.
-- `draw(part, state)` один на всіх: SVG елемента. Його беруть Kvantum, xfwm4, позначки GTK, Cinnamon і перегляд.
-- Винятків для `icons` і рамок `-Picom`, `-xhdpi` немає: ціль сама повертає всі свої теки.
-- Ціль поділена на файли: `widgets.ts` (віджети бібліотеки), `programs.ts` (латки для Thunar, Catfish та інших), `xfce.ts` (панель, меню). Латки не змішуються з описом.
+- One `simplify(paint, can)` for all: a gradient becomes its middle colour, transparency is laid on `over`, the border becomes uniform, the shadow goes away. Now every translator does this in its own way.
+- One `draw(part, state)` for all: the SVG of an element. Kvantum, xfwm4, the marks of GTK, Cinnamon and the preview take it.
+- There are no exceptions for `icons` and the frames `-Picom`, `-xhdpi`: a target itself returns all its folders.
+- A target is split into files: `widgets.ts` (the widgets of the toolkit), `programs.ts` (patches for Thunar, Catfish and others), `xfce.ts` (panel, menu). Patches do not mix with the description.
 
-| Ціль | Градієнти | Прозорість | Різні боки рамки | Тіні |
+| Target | Gradients | Transparency | Different sides of a border | Shadows |
 |---|---|---|---|---|
-| GTK 3, GTK 4 | так | так | так | так |
-| Kvantum | так, малюнком | так | так | лише в межах елемента |
-| xfwm4 | так, малюнком | ні, край без згладжування | так | через picom |
-| GTK 2 (murrine) | ні | ні | ні | ні |
-| Cinnamon | перевірити | так | перевірити | перевірити |
+| GTK 3, GTK 4 | yes | yes | yes | yes |
+| Kvantum | yes, as a picture | yes | yes | only within the element |
+| xfwm4 | yes, as a picture | no, the edge is not smoothed | yes | through picom |
+| GTK 2 (murrine) | no | no | no | no |
+| Cinnamon | to check | yes | to check | to check |
 
-GTK 2 спрощується навмисно: таких програм мало, а малювати їх картинками зламало б Qt без Kvantum, який бере звідти кольори.
+GTK 2 is simplified on purpose: there are few such programs, and drawing them with pictures would break Qt without Kvantum, which takes its colours from there.
 
-## Контраст
-Зараз пари кольорів перелічено вручну ролями Material. Новий контроль сам обходить дизайн: у кожному елементі й стані текст порівнюється з найгіршою точкою тла (для градієнта з кожною зупинкою). Стиль, який не проходить, не збирається. Послаблення шару стану лишається засобом стилю Material. `overrides` користувача перевіряються теж, але лише попереджають.
+## Contrast
+Now the pairs of colours are listed by hand in Material roles. The new check walks through the design itself: in every element and state the text is compared with the worst point of the background (for a gradient with every stop). A style that does not pass is not built. Weakening the state layer stays a tool of the Material style. The user's `overrides` are checked too, but only give a warning.
 
-## Застосування і скасування
-Ціль не запускає команд, а повертає кроки як дані:
+## Applying and undoing
+A target does not run commands but returns steps as data:
 
 ```json
 [
@@ -212,52 +214,52 @@ GTK 2 спрощується навмисно: таких програм мал�
 ]
 ```
 
-- Виконує їх один рушій на Python. Перед кожною зміною він пише попереднє значення в журнал. Скасування йде журналом назад, тож кожну нову дію одразу можна скасувати, а `restore.sh` не треба доповнювати вручну.
-- Якщо користувач змінив значення після нас, скасування його не чіпає.
-- Нові теки спершу створюються повністю, потім перемикаються налаштування, потім прибираються старі. Збій посередині лишає робочу тему.
-- Те, що не є простим записом (панель і docklike, picom, лоток), лишається адаптером із двома функціями: застосувати й скасувати.
-- Права root має лише окремий крок копіювання в `/usr/share`, усе разом за один запит пароля.
-- Рушій визначає оболонку (`XDG_CURRENT_DESKTOP`) і бере лише цілі, які їй підходять.
-- Команда `apply.sh НАЗВА` і її параметри лишаються як тонка обгортка.
+- One engine in Python carries them out. Before every change it writes the previous value to the journal. Undo goes through the journal backwards, so every new action can be undone at once, and `restore.sh` does not have to be extended by hand.
+- If the user changed a value after us, undo leaves it alone.
+- New folders are first made completely, then the settings are switched, then the old ones are removed. A failure in the middle leaves a working theme.
+- What is not a simple record (the panel and docklike, picom, the tray) stays an adapter with two functions: apply and undo.
+- Only the separate step of copying to `/usr/share` has root rights, all of it with one request for the password.
+- The engine finds out the desktop (`XDG_CURRENT_DESKTOP`) and takes only the targets that fit it.
+- The command `apply.sh NAME` and its parameters stay as a thin wrapper.
 
-Python, бо на ньому вже працюють вікно, розклад і значки, і його легко перевіряти тестами. Генератор лишається на TypeScript у `gjs`: Node користувачеві не потрібен.
+Python, because the window, the schedule and the icons already run on it, and it is easy to test. The generator stays in TypeScript in `gjs`: the user does not need Node.
 
-## Теки
+## Folders
 
 ```
 src/core/       design.ts, contrast.ts, simplify.ts, draw.ts, theme-file.ts
-src/styles/     material/, fluent/, третій стиль за зразком macOS
+src/styles/     material/, fluent/, a third style after macOS
 src/targets/    gtk2/, gtk3/, gtk4/, xfwm4/, kvantum/, icons/, cinnamon/
 src/hosts/      node.ts, gjs.ts
 app/            engine.py, journal.py, adapters/, schedule.py, window/
-tools/          apply.sh, restore.sh (обгортки), згенеровані файли
-test/           еталони, перевірка меж, стилі, рушій
+tools/          apply.sh, restore.sh (wrappers), generated files
+test/           references, check of the borders, styles, engine
 ```
 
-## Перевірено прототипом
-Прототип поза репозиторієм (восьми елементів вистачило, щоб перевірити модель):
-- з нової моделі для кнопок, поля, вкладки, пункту меню й рядка виходить той самий CSS стану спокою, що й зараз;
-- прямокутний стиль з об'ємними рамками й градієнтами описано тією самою моделлю, спільні малювання, спрощення й перевірка контрасту спрацювали без винятків;
-- автоматичний контроль контрасту одразу знайшов чотири нечитабельні стани в тому другому стилі;
-- дизайн обчислюється приблизно за 7 мс у Node.
+## Checked with a prototype
+A prototype outside the repository (eight elements were enough to test the model):
+- from the new model, a button, a field, a tab, a menu item and a row come out with the same CSS of the rest state as now;
+- a rectangular style with raised borders and gradients is described by the same model, and the common drawing, simplifying and contrast check worked without exceptions;
+- the automatic contrast check at once found four illegible states in that second style;
+- a design is computed in about 7 ms in Node.
 
-Не перевірено: стилі за Fluent і macOS; швидкість перегляду в `gjs`; можливості Cinnamon; вигляд складених елементів (тумблер, повзунок) у другому стилі; другий стиль у справжніх програмах.
+Not checked: the styles after Fluent and macOS; the speed of the preview in `gjs`; what Cinnamon can do; the look of compound elements (switch, slider) in the second style; the second style in real programs.
 
-## Перехід
-Кожен крок лишає робочу програму. Для кроків 1–4 еталоном є самі файли: теми Material мають лишитися однаковими до байта, крім назв і службових рядків.
+## The move
+Every step leaves a working program. For steps 1 to 4 the files themselves are the reference: the Material themes have to stay the same to the byte, except for names and service lines.
 
-1. Еталон: хеші всіх файлів для набору тем (світла, темна, контрастна, простора, з тонуванням).
-2. `Design` з теперішніх `parts()`; перекладачі по одному переходять на нього: GTK 3 і 4, Kvantum, xfwm4, GTK 2, значки.
-3. Material переїздить у `styles/material/`, ролі палітри не виходять за його межі; контраст обходить дизайн.
-4. Цілі з єдиним інтерфейсом, латки програм в окремих файлах.
-5. Файл теми, нові назви тек, читання старих назв.
-6. Стиль за Fluent, потім за macOS, і порівняння знімків. Тут виправляється модель, доки від неї мало що залежить.
-7. Вікно зі списку налаштувань, перегляд від генератора.
-8. Рушій із журналом замість `apply.sh` і `restore.sh`; перехід зі старих файлів `before`.
-9. Cinnamon як перша ціль, написана вже за новими правилами.
+1. Reference: hashes of all files for a set of themes (light, dark, contrast, comfortable, tinted).
+2. `Design` from the present `parts()`; the translators move to it one by one: GTK 3 and 4, Kvantum, xfwm4, GTK 2, icons.
+3. Material moves to `styles/material/`, the roles of the palette do not leave it; the contrast check walks through the design.
+4. Targets with a single interface, patches for programs in separate files.
+5. The theme file, new names of folders, reading old names.
+6. The style after Fluent, then after macOS, and comparing pictures. Here the model is corrected while little depends on it.
+7. The window from the list of settings, the preview from the generator.
+8. The engine with a journal instead of `apply.sh` and `restore.sh`; moving over from the old `before` files.
+9. Cinnamon as the first target written by the new rules.
 
-## Чого не робити
-- Шаблонів із заміною кольорів: стани знову описувалися б у кожній бібліотеці окремо.
-- Стилів, які завантажуються як код: чужий файл не має запускатися.
-- Власних винятків для стилю в цілі (`if style === …`): якщо моделі бракує, доповнювати модель.
-- Переписування всього за один раз.
+## What not to do
+- Templates that replace colours: states would again be described in every toolkit separately.
+- Styles that are loaded as code: a file of someone else must not run.
+- Exceptions for a style in a target (`if style === …`): if the model lacks something, extend the model.
+- Rewriting everything at once.

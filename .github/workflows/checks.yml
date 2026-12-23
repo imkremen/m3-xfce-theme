@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gir1.2-gtk-3.0 python3-cairo python3-gi python3-gi-cairo shellcheck xvfb
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gir1.2-gtk-3.0 gjs python3-cairo python3-gi python3-gi-cairo shellcheck xvfb
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint

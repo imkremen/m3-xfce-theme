@@ -44,7 +44,7 @@ export function defineColors(named: Record<string, string>): string {
 /** Outlines for controls that otherwise differ from the window only by their fill. */
 function highContrastCss(c: Surfaces): string {
   return `
-/* Високий контраст */
+/* High contrast */
 button.text-button:not(.flat), entry, spinbutton { box-shadow: inset 0 0 0 1px ${c.outline}; }
 scale trough, progressbar trough, levelbar trough { box-shadow: 0 0 0 1px ${c.outline}; }
 row:selected, notebook > header tab:checked { box-shadow: inset 0 0 0 1px ${c.outline}; }
@@ -68,7 +68,7 @@ export function commonCss(theme: Theme): string {
   const chosen = part.cell.selected!.rest;
   const lostMarks = contrast(c.outline, opaque(chosen.bg!)) < 2 && part.check.selected!.rest.bg === chosen.bg;
   return `
-/* Поверхні */
+/* Surfaces */
 .background { background-color: ${c.window}; color: ${c.text}; }
 .view, textview text, iconview { background-color: ${c.list}; color: ${c.text}; }
 .dim-label, .subtitle { color: ${c.dim}; }
@@ -81,11 +81,11 @@ export function commonCss(theme: Theme): string {
 selection { background-color: ${c.highlight}; color: ${c.onHighlight}; }
 separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; }
 frame > border, .frame { border: ${border}; border-radius: ${t.buttonRadius}px; }
-/* Рамка, яку програма просить без контуру: лише підпис і вміст. */
+/* A frame that a program wants without an outline: only the label and the content. */
 frame > border.flat, .frame.flat, frame.flat { border: none; border-radius: 0; }
 link, button.link { color: ${c.accentText}; }
 
-/* Кнопки */
+/* Buttons */
 button {
   ${box(part.button)}
   min-width: 0;
@@ -104,7 +104,7 @@ ${look('.linked > button, .outlined', part.outlinedButton)}
 ${look('button.flat:checked, toolbar button:checked, .toolbar button:checked, headerbar button:checked, .titlebar button:checked, .linked > button:checked', part.barButton.selected!)}
 ${look('headerbar button.suggested-action, .titlebar button.suggested-action', part.primaryButton)}
 ${look('headerbar button.destructive-action, .titlebar button.destructive-action', part.dangerButton)}
-/* Звичайний значок має сталий колір тексту й зник би на такій кнопці; symbolic бере колір кнопки. */
+/* A normal icon has the fixed colour of text and would vanish on such a button; a symbolic one takes the colour of the button. */
 button:checked image, button.suggested-action image, button.destructive-action image { -gtk-icon-style: symbolic; }
 button.image-button { ${square(part.button, t.control)} padding: 0; }
 button.image-button.text-button { min-width: 0; ${height(t.control, 3, edge(part.button))} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
@@ -116,10 +116,10 @@ button.image-button.text-button { min-width: 0; ${height(t.control, 3, edge(part
 button:disabled { opacity: ${t.disabled}; }
 button:disabled label, button:disabled image { opacity: 1; }
 
-/* Поля */
+/* Fields */
 entry, spinbutton { ${box(part.field)} background-image: none; caret-color: ${c.accentText}; box-shadow: none; }
 ${look('entry, spinbutton', part.field)}
-/* Лічильник має кнопки всередині, тож натискання на них не змінює все поле. */
+/* A spin button has buttons inside, so pressing them does not change the whole field. */
 spinbutton:active { ${paint(part.field.hover)} }
 entry.error, spinbutton.error { box-shadow: inset 0 0 0 ${t.focusWidth}px ${c.error}; }
 entry:disabled, spinbutton:disabled { opacity: ${t.disabled}; }
@@ -130,7 +130,7 @@ spinbutton entry, spinbutton entry:hover, spinbutton entry:active { padding: 0;$
 ${look('spinbutton button', part.barButton)}
 spinbutton button { ${square(part.button, t.control - 2 * edge(part.field))} padding: 0; border-radius: ${t.fieldRadius}px; }
 
-/* Прапорець і перемикач */
+/* Check box and radio button */
 checkbutton, radiobutton { ${height(part.checkRow.height)} padding: 0 ${part.checkRow.padding[1]}px; }
 check, radio { min-width: ${t.mark}px; ${height(t.mark)} margin: 4px; padding: 0; border: none; background-image: none; ${fade(t.motion.fast, 'background-color')} }
 check { border-radius: ${part.check.radius}px; }
@@ -144,7 +144,7 @@ check:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash.png"), url(
 radio:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash-accent.png"), url("assets/dash-accent@2.png")); }
 checkbutton:disabled, radiobutton:disabled { opacity: ${t.disabled}; }
 
-/* Тумблер: два повзунки по 16 + 2 * 3 px дають ширину 44 px */
+/* Switch: two sliders of 16 + 2 * 3 px give a width of 44 px */
 switch { border: none; border-radius: ${part.switch.radius}px; background-image: none; ${fade(t.motion.normal, 'background-color')} }
 switch, switch image { color: transparent; }
 switch slider { min-width: ${t.switch.handle}px; ${height(t.switch.handle)} margin: ${(t.switch.height - t.switch.handle) / 2}px ${t.switch.margin}px; border: none; border-radius: ${part.switchHandle.radius}px; background-image: none; box-shadow: none; ${fade(t.motion.normal, 'background-color')} }
@@ -153,7 +153,7 @@ switch:checked { box-shadow: none; }
 ${look('switch:checked', part.switch.selected!)}${look('switch slider', part.switchHandle)}${look('switch:checked slider', part.switchHandle.selected!)}
 ${t.switch.grown ? `switch:hover slider { min-width: ${t.switch.grown}px; min-height: ${t.switch.grown}px; margin: ${(t.switch.height - t.switch.grown) / 2}px ${t.switch.margin - (t.switch.grown - t.switch.handle) / 2}px; border-radius: ${t.switch.grown / 2}px; }\n` : ''}switch:disabled { opacity: ${t.disabled}; }
 
-/* Повзунок, прогрес, прокрутка */
+/* Slider, progress, scrolling */
 scale { ${height(t.control)} min-width: ${t.control}px; padding: 0; }
 scale trough { min-height: ${t.track}px; min-width: ${t.track}px; border: none; border-radius: ${t.track / 2}px; background-image: none; background-color: ${c.track}; }
 scale.horizontal trough { margin: ${(t.control - t.track) / 2}px ${t.mark / 2}px; }
@@ -174,7 +174,7 @@ levelbar block { min-width: ${t.track}px; min-height: ${t.track}px; border: none
 levelbar block.empty { background-color: transparent; }
 levelbar block.low { background-color: ${c.error}; }
 scrollbar { background-color: transparent; border: none; }
-/* Видно ${t.scroll.bar} px, а прозора рамка повзунка розширює зону для миші до ${t.scroll.area} px. */
+/* ${t.scroll.bar} px are visible, and the transparent border of the slider widens the area for the mouse to ${t.scroll.area} px. */
 scrollbar trough { border-radius: ${t.scroll.area / 2}px; background-color: transparent; }
 scrollbar:hover trough { background-color: ${c.raised}; }
 scrollbar slider { min-width: ${t.scroll.bar}px; min-height: ${t.scroll.bar}px; margin: 0; border: ${(t.scroll.area - t.scroll.bar) / 2}px solid transparent; border-radius: ${t.scroll.area / 2}px; background-clip: padding-box; }
@@ -184,7 +184,7 @@ scrollbar.vertical slider { min-height: ${t.scroll.length}px; }
 scrollbar.overlay-indicator:not(.hovering) trough { background-color: transparent; }
 scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider { border-width: 1px; }
 
-/* Заголовок вікна програми */
+/* Title bar of a program window */
 headerbar, .titlebar:not(headerbar) {
   min-height: ${t.bar}px;
   padding: 0 ${side === 'right' ? offset : 12}px 0 ${side === 'right' ? 12 : offset}px;
@@ -196,18 +196,18 @@ headerbar, .titlebar:not(headerbar) {
 }
 headerbar:backdrop, .titlebar:not(headerbar):backdrop { background-color: ${c.base}; color: ${c.dim}; }
 
-/* Вкладки */
+/* Tabs */
 notebook { background-color: ${c.window}; }
 notebook > header { padding: 2px 8px; border: none; background-color: ${c.window}; }
 notebook > header tab { ${box(part.tab)} background-image: none; font-weight: ${t.weight}; ${fade(t.motion.fast, 'background-color', 'color')} }
 notebook > header tab { ${paint(part.tab.rest)} }
 notebook > header tab:hover { ${paint(part.tab.hover)} }
 notebook > header tab:checked { ${paint(part.tab.selected!.rest)}${marker(part.tab)} }
-/* Рамка з вкладками: тло малює сам notebook, інакше прямокутний вміст перекрив би заокруглені кути. */
+/* Frame with tabs: the notebook itself draws the background, otherwise the rectangular content would cover the rounded corners. */
 notebook.frame > header, notebook.frame > stack:not(:only-child) { background-color: transparent; }
 stackswitcher > button { margin: 0; }
 
-/* Списки */
+/* Lists */
 list, listview, .rich-list { background-color: ${c.list}; color: ${c.text}; }
 row { ${height(part.row.height)} border-radius: ${part.row.radius}px; }
 row.activatable:hover, listview > row:hover { ${paint(part.row.hover)} }
@@ -217,20 +217,20 @@ row.activatable:selected:hover { ${paint(part.row.selected!.hover)} }
 .view:selected, iconview:selected, treeview.view:selected { ${paint(part.cell.selected!.rest)} }
 treeview.view:hover { ${paint(part.cell.hover)} }
 treeview.view:selected:hover { ${paint(part.cell.selected!.hover)} }
-/* Прапорець у клітинці має клас .view, тому тло виділеного рядка перекрило б його власне. */
+/* A check box in a cell has the class .view, so the background of the selected row would cover its own. */
 check.view:checked:selected, check.view:indeterminate:selected, .view check:checked:selected, .view check:indeterminate:selected,
 check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, .view check:checked:selected:backdrop, .view check:indeterminate:selected:backdrop { ${paint(part.check.selected!.rest)} }
 check.view:selected:not(:checked):not(:indeterminate), radio.view:selected { background-color: transparent; }
-${lostMarks ? `check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }\n` : ''}/* Вимкнене блідне один раз: написи всередині вже блідих частин мають повну непрозорість. */
+${lostMarks ? `check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }\n` : ''}/* What is disabled fades once: labels inside parts that are already faded have full opacity. */
 label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${t.disabled}; }
 ${['checkbutton', 'radiobutton', 'entry', 'spinbutton', 'scale', 'menuitem', 'modelbutton', 'switch', 'label', 'progressbar'].map((n) => `${n}:disabled label, ${n}:disabled image`).join(', ')} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme, c.list)}; }
 rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha(${c.accent}, 0.2); }
-/* Прапорець у клітинці теж має клас .view, але зберігає власне тло. */
+/* A check box in a cell has the class .view too, but keeps its own background. */
 .sidebar, placessidebar { background-color: ${c.window}; border: none; }
 .sidebar list, .sidebar .view:not(check):not(radio), placessidebar list { background-color: ${c.window}; }
 .sidebar .view:not(check):not(radio):selected { ${paint(part.sidebarRow.selected!.rest)} }
-/* У вікні без фокуса вибране сіре. Пара кольорів та сама, що в полі, тому її контраст перевірено. */
+/* In a window without focus the selection is grey. The pair of colours is the same as in a field, so its contrast is checked. */
 row:selected:backdrop, row.activatable:selected:backdrop, listview > row:selected:backdrop,
 .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:not(check):not(radio):selected:backdrop { ${paint(part.cell.inactive!.rest)} }
 row.activatable:selected:backdrop:hover, treeview.view:selected:backdrop:hover { ${paint(part.cell.inactive!.hover)} }
@@ -238,20 +238,20 @@ statusbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 paned > separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; background-image: none; }
 toolbar { padding: 6px 8px; border: none; background-color: ${c.window}; }
 expander { min-width: 16px; min-height: 16px; }
-/* Зупинений індикатор очікування невидимий. */
+/* A stopped spinner is invisible. */
 @keyframes m3-spin { to { -gtk-icon-transform: rotate(1turn); } }
-/* Перше правило нічого не малює. Без жодного правила виду «.x :стан» GTK 3 не помічає, що spinner увімкнули пізніше, і той лишається невидимим. */
+/* The first rule draws nothing. Without any rule of the kind ".x :state" GTK 3 does not notice that a spinner was switched on later, and it stays invisible. */
 .m3-none :hover { opacity: 1; }
 spinner { opacity: 0; background: none; -gtk-icon-source: -gtk-icontheme("process-working-symbolic"); }
 spinner:checked { opacity: 1; animation: m3-spin 1s linear infinite; }
 spinner:checked:disabled { opacity: ${t.disabled}; }
 
-/* Повідомлення */
+/* Messages */
 infobar { ${paint(part.barButton.selected!.rest)} }
 infobar.warning { background-color: ${c.warningBand}; color: ${c.onWarningBand}; }
 infobar.error { background-color: ${c.error}; color: ${c.onError}; }
 infobar > revealer > box { padding: 6px 12px; background-color: transparent; color: inherit; }
-/* Кнопки на смузі беруть колір її тексту: власний колір на ній міг би зникнути. */
+/* Buttons on the bar take the colour of its text: their own colour could vanish on it. */
 infobar button, infobar button.flat { ${part.button.border ? 'border-color: transparent; ' : ''}background-color: transparent; color: inherit; }
 infobar button.text-button { box-shadow: inset 0 0 0 1px currentColor; }
 infobar button:hover { background-color: alpha(currentColor, ${t.hover}); }
