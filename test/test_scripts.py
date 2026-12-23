@@ -251,6 +251,22 @@ class Scripts(unittest.TestCase):
         self.run_script('apply.sh', '--icon-set', 'own', DARK)
         self.assertTrue(shown().endswith('-Icons-Sharp'), shown())
 
+    def test_dark_or_light_does_not_depend_on_the_words_of_a_style(self):
+        for name in ('Some', 'Some-Dark'):
+            os.makedirs(f'{self.home}/.icons/{name}')
+            open(f'{self.home}/.icons/{name}/index.theme', 'w').close()
+        # Each comment says the opposite, as another style might.
+        for name, folder, words, scheme, icons in ((self.dark, 'material-dark', 'New, light, #6750A4', 'prefer-dark', 'Some-Dark'),
+                                                   (self.light, 'material-light', 'New, dark, #6750A4', 'default', 'Some')):
+            made = f'{self.home}/made/{folder}'
+            shutil.copytree(f'{self.built}/{folder}', made)
+            index = f'{made}/{name}/index.theme'
+            text = re.sub('^Comment=.*$', f'Comment={words}', read(index), flags=re.M)
+            with open(index, 'w') as file:
+                file.write(text)
+            self.run_script('apply.sh', '--icon-set', 'Some', name, made)
+            self.assertEqual((self.get('gsettings/color-scheme'), self.get('xsettings/Net/IconThemeName')), (scheme, icons), name)
+
     def test_themes_of_earlier_versions_go_away(self):
         for name in ('M3-Violet-Dark', 'M3-Violet-Dark-Picom', 'Mine'):
             os.makedirs(f'{self.home}/.themes/{name}')

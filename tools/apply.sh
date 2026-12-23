@@ -211,6 +211,8 @@ fi
 
 fi
 iconset=$name$suffix
+# From its theme.json, before anything is switched. The words in its files belong to the style.
+mode=$(python3 "$here/theme_file.py" --mode "$name")
 # The scale may have changed since the frames were made.
 [ -d "$HOME/.themes/$name$frame" ] || frame=${frame%-xhdpi}
 
@@ -226,8 +228,7 @@ put xsettings /Net/ThemeName "$name"
 if [ -f "$HOME/.themes/$name/colours.json" ]; then cp "$HOME/.themes/$name/colours.json" "$helper/colours.json"; else rm -f "$helper/colours.json"; fi
 shown=$iconset
 if [ -f "$helper/icon-set" ]; then
-  if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then shown=dark; else shown=light; fi
-  shown=$(half "$(cat "$helper/icon-set")" "$shown")
+  shown=$(half "$(cat "$helper/icon-set")" "$mode")
   # The set may have been removed from the system.
   installed "$shown" || shown=$iconset
 fi
@@ -250,9 +251,9 @@ fi
 sh "$here/qt.sh" theme "$name"
 
 # libadwaita programs ignore themes: they follow the system light or dark mode and the user's gtk.css.
-mode=default
-if grep -q '^Comment=.*, dark,' "$HOME/.themes/$name/index.theme"; then mode=prefer-dark; fi
-python3 "$here/journal.py" set gsettings 'org.gnome.desktop.interface color-scheme' string "$mode"
+scheme=default
+[ "$mode" != dark ] || scheme=prefer-dark
+python3 "$here/journal.py" set gsettings 'org.gnome.desktop.interface color-scheme' string "$scheme"
 user4=$HOME/.config/gtk-4.0/gtk.css
 if [ ! -e "$user4" ] || ours "$user4"; then
   mkdir -p "$(dirname "$user4")"
