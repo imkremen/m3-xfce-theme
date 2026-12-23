@@ -5,7 +5,6 @@ import { each, height, look, marker, paint, square } from './emit.ts';
 export function formsCss(toolkit: 3 | 4, theme: Theme): string {
   const { surfaces: c, metrics: t, parts: part, forms } = theme;
   const rules: string[] = [];
-  const picture = (name: string): string => `-gtk-icon-source: -gtk-scaled(url("assets/${name}.png"), url("assets/${name}@2.png"));`;
 
   if (forms.mixed === 'square') {
     const box = `${paint({ bg: opaque(part.check.rest.bg!), shadows: [{ inset: true, spread: t.markOutline, color: c.accentText }] })}`;
@@ -24,7 +23,9 @@ ${each(boxes, ':indeterminate')} { -gtk-icon-source: -gtk-icontheme("list-remove
   if (forms.popupArrow === 'both') {
     // A list with a field opens below it and keeps the usual arrow.
     const [list, field] = toolkit === 3 ? ['combobox arrow', 'combobox .linked > entry + button arrow'] : ['dropdown arrow, combobox arrow', 'combobox > box.linked > entry + button.combo arrow'];
-    rules.push(`${list} { ${picture('both')} }\n${field} { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }`);
+    rules.push(`/* As a background: a picture as the icon would be stretched to the height of the button. */
+${list} { -gtk-icon-source: none; background: -gtk-scaled(url("assets/both.png"), url("assets/both@2.png")) center / 16px 16px no-repeat; }
+${field} { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); background: none; }`);
   }
   if (forms.progress !== t.track) {
     const [wide, bars] = [forms.progress, ['progressbar', 'levelbar']];
