@@ -216,6 +216,8 @@ export interface Design {
   parts: Parts;
   windowButtons: WindowButtons;
   icons: IconLooks;
+  /** The 16 colours of a terminal in its own order, on the background of a list. */
+  terminal: string[];
   /** Second focus line in another colour, just inside the first one. */
   focusInner?: string;
   /** Lowest contrast of text. */

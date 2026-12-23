@@ -33,10 +33,13 @@ SETTINGS = {
     'org.cinnamon.theme': 'name',
     'org.cinnamon.desktop.interface': '(gtk|icon)-theme',
     'org.cinnamon.desktop.wm.preferences': 'button-layout',
+    'xfce4-terminal': r'/color-(use-theme|foreground|background|palette|(cursor|selection)(-use-default)?|selection-background)',
+    'org.xfce.mousepad.preferences.view': 'color-scheme',
 }
 PLACES = {
-    'config': r'gtk-4\.0/[\w-]+\.css',
-    'data': r'onecoat/colours\.json|flatpak/extension/org\.gtk\.Gtk3theme\.[\w.-]+/\w+/3\.22',
+    'config': r'gtk-4\.0/[\w-]+\.css|kitty/(themes/onecoat|(dark|light|no-preference)-theme\.auto)\.conf|alacritty/themes/onecoat\.toml',
+    'data': r'onecoat/(colours\.json|base16\.yaml)|flatpak/extension/org\.gtk\.Gtk3theme\.[\w.-]+/\w+/3\.22'
+            r'|xfce4/terminal/colorschemes/onecoat\.theme|gtksourceview-[45]/styles/onecoat\.xml',
 }
 ADAPTERS = {'kvantum': ['qt.sh', 'theme'], 'corners': ['picom.sh', 'corners']}
 # Where each desktop keeps the themes in use.
@@ -72,6 +75,11 @@ def place(path):
     return f'{ROOTS[root]}/{rest}'
 
 
+def chosen(what):
+    """Steps that wait for the user: apply.sh writes the choice down."""
+    return what == 'programs' and os.path.exists(f'{journal.HELPER}/programs')
+
+
 def source(folder, path):
     full = os.path.realpath(os.path.join(folder, path))
     if not full.startswith(os.path.realpath(folder) + os.sep) or not os.path.exists(full):
@@ -100,6 +108,8 @@ def load(theme, frame='', icons=''):
     try:
         for step in steps:
             if step['desktops'] and not set(step['desktops']) & set(here):
+                continue
+            if 'needs' in step and not any(map(shutil.which, step['needs'])) or 'choice' in step and not chosen(step['choice']):
                 continue
             step = {**step, **{key: fill(step[key]) for key in ('value', 'to') if key in step}}
             kind = step['do']
@@ -143,7 +153,7 @@ class Run:
     def setting(self, step, value=None):
         channel, prop = step['channel'], step['property']
         before = journal.current(channel, prop)
-        journal.set_value(channel, prop, 'string', value or step['value'], step['target'])
+        journal.set_value(channel, prop, 'bool' if step.get('type') == 'bool' else 'string', value or step['value'], step['target'])
         self.settle(channel, prop, before)
 
     def copy(self, channel, path, step):
@@ -199,7 +209,7 @@ class Run:
             self.css(step)
         elif kind == 'adapter':
             self.adapter(step)
-        elif 'needs' not in step or shutil.which(step['needs']):
+        else:
             if not self.free(kind, step['to']):
                 raise OSError(f'kept your own {step["to"]}')
             self.copy(kind, step['to'], step)

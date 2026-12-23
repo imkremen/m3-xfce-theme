@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -180,16 +180,25 @@ Then log out and in. It does not matter whether you install it before the theme 
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` never uses Kvantum and brings back its earlier theme, `--qt auto` returns to the usual behaviour. The check is a line in `~/.xsessionrc`, which Debian and MX Linux read at login; on other systems set `QT_STYLE_OVERRIDE=kvantum` yourself. If you already set this variable to another style, it stays.
 
+### Terminals and text editors
+
+`apply.sh` puts a colour scheme called Onecoat among the presets of Xfce Terminal, kitty, Alacritty and of editors with GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), where these programs are installed. By itself this changes nothing: you choose the scheme in the program.
+
+`sh tools/apply.sh --programs on M3-Violet-Dark` lets Xfce Terminal, kitty (0.38 and newer) and Mousepad take the colours at once and follow every change of the theme, day and night included; `--programs off` gives them their earlier colours back. For Alacritty add `"~/.config/alacritty/themes/onecoat.toml"` to `import` in your `alacritty.toml`; it reads a changed file again by itself.
+
+All colours but "black" have at least the contrast of text on the background, in the light theme too.
+
 ### Colours for other programs
 
-Programs that read no theme, such as a status bar, a terminal or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
+Programs that read no theme, such as a status bar or Conky, can take the colours of the theme in use from `~/.local/share/onecoat/colours.json`. Every change of the theme writes it again; `restore.sh` removes it.
 
 ```json
 { "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
-  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" },
+  "terminal": ["#36343A", "…"], "colors": { "primary": { "dark": { "color": "#CFBDFE" }, "default": { "color": "#CFBDFE" } }, "…": {} } }
 ```
 
-The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away.
+The names are those of the design (`surfaceNames` in `src/core/design.ts`): a new colour only adds a line, and `format` changes only when a line changes its meaning or goes away. `terminal` has the 16 colours of a terminal. `colors` has the same colours by the names of the Material roles, in the form of [matugen](https://github.com/InioX/matugen), so its templates can use them: `matugen --import-json`. Next to it lies `base16.yaml`, a scheme for templates of [tinted-theming](https://github.com/tinted-theming/home).
 
 ## Icons
 

@@ -16,7 +16,8 @@
   "xfwm4/themerc": "ed5513516f7ad86a",
   "Kvantum/NAME.kvconfig": "3f453796bae3c08b",
   "Kvantum/NAME.svg": "35ed487a8d31839e",
-  "colours.json": "0a4a82b139a09534"
+  "colours.json": "af14756c63d22a34",
+  "base16.yaml": "1e06fb695cac4197"
  },
  "light": {
   "icons": "6773382d6528f99d",
@@ -35,7 +36,8 @@
   "xfwm4/themerc": "d9a105eb7e30435b",
   "Kvantum/NAME.kvconfig": "512fd61867068eef",
   "Kvantum/NAME.svg": "1532a4a4d0094756",
-  "colours.json": "4438b84291673b6a"
+  "colours.json": "61ee110ba39edee7",
+  "base16.yaml": "90b70dce29f32409"
  },
  "grey": {
   "icons": "83242a7738e346da",
@@ -54,7 +56,8 @@
   "xfwm4/themerc": "e748553ce91928b6",
   "Kvantum/NAME.kvconfig": "9b8239755afbebc8",
   "Kvantum/NAME.svg": "bd7754da6fdd4dab",
-  "colours.json": "4e72af31bf8853de"
+  "colours.json": "04d35d475f0b7cbb",
+  "base16.yaml": "51b0f59c96c33aa9"
  },
  "everything": {
   "icons": "07a784d42ecdb07e",
@@ -73,7 +76,8 @@
   "xfwm4/themerc": "4a4f7853fb0c3477",
   "Kvantum/NAME.kvconfig": "a5e260e69972992a",
   "Kvantum/NAME.svg": "35caecfcf9ad99f5",
-  "colours.json": "6b4a8dc0e62859a0"
+  "colours.json": "0197423fb92b95c5",
+  "base16.yaml": "d6a9058b53eb79a8"
  },
  "own": {
   "icons": "9a5a22817dd26811",
@@ -92,6 +96,7 @@
   "xfwm4/themerc": "be279116f00a27de",
   "Kvantum/NAME.kvconfig": "6a6e95975d083860",
   "Kvantum/NAME.svg": "b80478d3d1ace314",
-  "colours.json": "9ab1770f54dde5d5"
+  "colours.json": "2291648f1a0ceb63",
+  "base16.yaml": "0529daa7e390784e"
  }
 }

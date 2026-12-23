@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
+`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
 
 | Команда | Що робить |
 |---|---|
@@ -172,16 +172,25 @@ sudo apt install qt-style-kvantum
 
 `sh tools/apply.sh --qt system M3-Violet-Dark` ніколи не вживає Kvantum і повертає його попередню тему, `--qt auto` відновлює звичайну поведінку. Перевірку записано рядком у `~/.xsessionrc`, який Debian і MX Linux читають під час входу; в інших системах задайте `QT_STYLE_OVERRIDE=kvantum` самі. Якщо ви вже задали цій змінній інший стиль, він лишається.
 
+### Термінали й текстові редактори
+
+`apply.sh` кладе колірну схему Onecoat серед готових схем Xfce Terminal, kitty, Alacritty і редакторів на GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), якщо ці програми встановлено. Саме по собі це нічого не змінює: схему ви обираєте в програмі.
+
+`sh tools/apply.sh --programs on M3-Violet-Dark` одразу дає ці кольори Xfce Terminal, kitty (від 0.38) і Mousepad, і вони йдуть за кожною зміною теми, зокрема за розкладом дня й ночі; `--programs off` повертає їхні попередні кольори. Для Alacritty додайте `"~/.config/alacritty/themes/onecoat.toml"` до `import` у своєму `alacritty.toml`: змінений файл він перечитує сам.
+
+Усі кольори, крім «чорного», мають щонайменше такий контраст, як текст на фоні, і у світлій темі теж.
+
 ### Кольори для інших програм
 
-Програми, які не читають тем (рядок стану, термінал, Conky), можуть брати кольори поточної теми з `~/.local/share/onecoat/colours.json`. Кожна зміна теми записує його наново, `restore.sh` прибирає.
+Програми, які не читають тем (рядок стану, Conky), можуть брати кольори поточної теми з `~/.local/share/onecoat/colours.json`. Кожна зміна теми записує його наново, `restore.sh` прибирає.
 
 ```json
 { "format": 1, "name": "Violet-Dark-2bf77a", "mode": "dark", "highContrast": false,
-  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" } }
+  "colours": { "window": "#1D1B20", "text": "#E6E0E9", "accent": "#CFBDFE", "onAccent": "#36275D", "…": "…" },
+  "terminal": ["#36343A", "…"], "colors": { "primary": { "dark": { "color": "#CFBDFE" }, "default": { "color": "#CFBDFE" } }, "…": {} } }
 ```
 
-Назви кольорів ті самі, що в дизайні (`surfaceNames` у `src/core/design.ts`): новий колір лише додає рядок, а `format` міняється, тільки якщо рядок змінює зміст або зникає.
+Назви кольорів ті самі, що в дизайні (`surfaceNames` у `src/core/design.ts`): новий колір лише додає рядок, а `format` міняється, тільки якщо рядок змінює зміст або зникає. У `terminal` 16 кольорів термінала. У `colors` ті самі кольори за назвами ролей Material у форматі [matugen](https://github.com/InioX/matugen), тож його шаблони можуть їх брати: `matugen --import-json`. Поруч лежить `base16.yaml`, схема для шаблонів [tinted-theming](https://github.com/tinted-theming/home).
 
 ## Значки
 

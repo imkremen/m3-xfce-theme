@@ -25,6 +25,8 @@
 # makes the theme in use again. It does nothing for users who never applied a theme.
 # Kvantum draws Qt programs where it is installed; each login checks that. --qt system keeps them on the GTK 2 theme,
 # --qt auto (the default) goes back; without it the choice stays. Both work from the next login.
+# --programs on lets Xfce Terminal, kitty and Mousepad take the colours of the theme, --programs off (the default) gives them
+# theirs back; without it the choice stays. The colour schemes are among the presets of these programs either way.
 # --panel also sets the panel icon size and the menu button icon.
 set -e
 version=0.3.0
@@ -40,6 +42,7 @@ schedule=
 switch=
 update=
 qt=
+programs=
 while :; do
   case $1 in
     --panel) panel=1 ;;
@@ -54,6 +57,7 @@ while :; do
     --logos) shift; logos=$1; case $logos in color|mono) ;; *) echo "--logos takes color or mono" >&2; exit 1;; esac ;;
     --schedule) shift; schedule=$1; [ "$schedule" = off ] || python3 "$(dirname "$0")/day_night.py" --check "$schedule" || { echo "--schedule takes off, HH:MM-HH:MM or sun; sun needs a time zone with a city" >&2; exit 1; } ;;
     --qt) shift; qt=$1; case $qt in auto|system) ;; *) echo "--qt takes auto or system" >&2; exit 1;; esac ;;
+    --programs) shift; programs=$1; case $programs in on|off) ;; *) echo "--programs takes on or off" >&2; exit 1;; esac ;;
     --switch) switch=1 ;;
     --update) update=1 ;;
     *) break ;;
@@ -103,7 +107,7 @@ if [ -n "$switch" ]; then
   [ -n "$name" ] || exit 0
   frame=$(last_frame)
 else
-  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--icon-set own|NAME] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt auto|system] THEME [FOLDER]}
+  name=${1:?usage: apply.sh [--panel] [--picom] [--system] [--menu-icons | --no-menu-icons] [--icons rounded|sharp] [--icon-set own|NAME] [--logos color|mono] [--login-icons | --no-login-icons] [--schedule off|sun|HH:MM-HH:MM] [--qt auto|system] [--programs on|off] THEME [FOLDER]}
 fi
 from=${2:-}
 [ -z "$from" ] || case $name in */*|.*) echo "bad theme name: $name" >&2; exit 1;; esac
@@ -178,6 +182,7 @@ EOF
 
 if [ -z "$switch" ]; then # up to the switch itself
 [ -z "$logos" ] || echo "$logos" > "$helper/logos"
+case $programs in on) : > "$helper/programs" ;; off) rm -f "$helper/programs" ;; esac
 case $icon_set in "") ;; own) rm -f "$helper/icon-set" ;; *) echo "$icon_set" > "$helper/icon-set" ;; esac
 # A theme from a folder has no other half to switch to.
 if [ -n "$from" ]; then

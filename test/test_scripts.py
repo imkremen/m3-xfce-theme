@@ -156,10 +156,7 @@ class Scripts(unittest.TestCase):
 
     def test_the_portal_of_xfce_and_flatpak_are_served_where_they_are(self):
         os.makedirs(f'{self.store}/gsettings/org.x.apps.portal')
-        commands = f'{self.home}/bin'
-        os.makedirs(commands)
-        os.symlink('/bin/true', f'{commands}/flatpak')
-        self.env['PATH'] = f'{commands}:{self.env["PATH"]}'
+        self.programs('flatpak')
         extensions = f'{self.home}/.local/share/flatpak/extension'
         self.run_script('apply.sh', DARK)
         self.assertEqual(self.get('gsettings/org.x.apps.portal/color-scheme'), 'prefer-dark')
@@ -172,6 +169,40 @@ class Scripts(unittest.TestCase):
         self.run_script('restore.sh')
         self.assertIsNone(self.get('gsettings/org.x.apps.portal/color-scheme'))
         self.assertFalse(os.path.exists(f'{self.home}/.local/share/flatpak'))
+
+    def programs(self, *names):
+        commands = f'{self.home}/bin'
+        os.makedirs(commands, exist_ok=True)
+        for name in names:
+            os.symlink('/bin/true', f'{commands}/{name}')
+        self.env['PATH'] = f'{commands}:{self.env["PATH"]}'
+
+    def test_terminals_and_editors_take_the_colours_only_when_asked(self):
+        self.programs('xfce4-terminal', 'kitty', 'mousepad')
+        self.set('xfce4-terminal/color-background', '#000000')
+        self.set('gsettings/org.xfce.mousepad.preferences.view/color-scheme', 'none')
+        theirs = self.write('.config/kitty/kitty.conf', 'font_size 12\n')
+        seen = lambda: (self.get('xfce4-terminal/color-background'), self.get('xfce4-terminal/color-palette'), self.get('gsettings/org.xfce.mousepad.preferences.view/color-scheme'),
+                        sorted(os.listdir(f'{self.home}/.config/kitty')))
+        before = ('#000000', None, 'none', ['kitty.conf', 'themes'])
+        self.run_script('apply.sh', DARK)
+        self.assertEqual(seen(), before)
+        # Among the presets of the programs they are anyway.
+        for path in ('xfce4/terminal/colorschemes/onecoat.theme', 'gtksourceview-4/styles/onecoat.xml'):
+            self.assertIn('Onecoat', read(f'{self.home}/.local/share/{path}'))
+        self.run_script('apply.sh', '--programs', 'on', DARK)
+        background, palette, editor, files = seen()
+        self.assertIn(f'ColorBackground={background}\n', read(f'{self.home}/.local/share/xfce4/terminal/colorschemes/onecoat.theme'))
+        self.assertEqual((palette.count('#'), editor, files), (16, 'onecoat', ['dark-theme.auto.conf', 'kitty.conf', 'no-preference-theme.auto.conf', 'themes']))
+        self.run_script('apply.sh', LIGHT)
+        self.assertNotEqual(seen()[0], background)
+        self.assertEqual(seen()[3], ['kitty.conf', 'light-theme.auto.conf', 'no-preference-theme.auto.conf', 'themes'])
+        self.run_script('apply.sh', '--programs', 'off', LIGHT)
+        self.assertEqual(seen(), before)
+        self.run_script('restore.sh')
+        self.assertEqual(read(theirs), 'font_size 12\n')
+        self.assertEqual(os.listdir(f'{self.home}/.config/kitty'), ['kitty.conf'])
+        self.assertFalse(os.path.exists(f'{self.home}/.local/share/xfce4'))
 
     def test_one_target_can_be_undone_without_the_others(self):
         self.run_script('apply.sh', DARK)

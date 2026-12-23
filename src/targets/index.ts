@@ -7,9 +7,11 @@ import { ownFolder, withoutCopies } from './icon-folder.ts';
 import { iconFiles, iconStyles, type IconStyle } from './icons.ts';
 import { gtkAssets, type Files } from './images.ts';
 import { cinnamonCss } from './cinnamon.ts';
-import { coloursJson } from './colours.ts';
+import { base16, coloursJson } from './colours.ts';
+import { sourceView } from './editor.ts';
 import { kvantumFiles } from './kvantum.ts';
 import { CINNAMON, XFCE, type Step } from './steps.ts';
+import { alacritty, kitty, xfceTerminal, xfceTerminalSettings } from './terminal.ts';
 import { xfwm4Files } from './xfwm4.ts';
 
 /** What the user chose besides the look, or everything when nobody asks. */
@@ -73,7 +75,7 @@ export const targets = {
         { do: 'gsettings', schema: 'org.x.apps.portal', key: 'color-scheme', value: scheme },
         { do: 'css', from: 'gtk-4.0/libadwaita.css', to: 'config:gtk-4.0/gtk.css', beside: 'onecoat.css' },
         // Programs from Flatpak see a theme as an extension, without a permission for ~/.themes.
-        { do: 'folder', from: 'gtk-3.0', to: 'data:flatpak/extension/org.gtk.Gtk3theme.{theme}/{arch}/3.22', needs: 'flatpak' },
+        { do: 'folder', from: 'gtk-3.0', to: 'data:flatpak/extension/org.gtk.Gtk3theme.{theme}/{arch}/3.22', needs: ['flatpak'] },
       ];
     },
   },
@@ -116,12 +118,43 @@ export const targets = {
     folders: (theme) => ({ '': { 'cinnamon/cinnamon.css': cinnamonCss(theme) } }),
     steps: () => [{ do: 'gsettings', schema: 'org.cinnamon.theme', key: 'name', value: '{theme}', reread: 'cinnamon' }],
   },
-  /** The colours by their names, for programs that do not read any theme: a status bar, a terminal, Conky. */
+  /**
+   * Colour schemes of terminals. Putting a scheme where the program lists it changes nothing by itself; that the program
+   * uses it is a choice of the user, because people choose the colours of a terminal with care.
+   */
+  terminal: {
+    desktops: [],
+    place: 'themes',
+    folders: (theme) => ({ '': under('terminal', { 'xfce4-terminal.theme': xfceTerminal(theme), 'kitty.conf': kitty(theme), 'alacritty.toml': alacritty(theme) }) }),
+    steps: (theme) => [
+      { do: 'file', from: 'terminal/xfce4-terminal.theme', to: 'data:xfce4/terminal/colorschemes/onecoat.theme', needs: ['xfce4-terminal'] },
+      { do: 'file', from: 'terminal/kitty.conf', to: 'config:kitty/themes/onecoat.conf', needs: ['kitty'] },
+      { do: 'file', from: 'terminal/alacritty.toml', to: 'config:alacritty/themes/onecoat.toml', needs: ['alacritty'] },
+      ...xfceTerminalSettings(theme).map(([property, value, type]): Step => ({
+        do: 'xfconf', channel: 'xfce4-terminal', property, value, ...(type === 'bool' ? { type } : {}), needs: ['xfce4-terminal'], choice: 'programs', desktops: XFCE,
+      })),
+      // kitty reads the first or the second one by the mode of the desktop, and the last where the desktop has none. For a
+      // light theme we set none.
+      ...[theme.mode, 'no-preference'].map((mode): Step => ({ do: 'file', from: 'terminal/kitty.conf', to: `config:kitty/${mode}-theme.auto.conf`, needs: ['kitty'], choice: 'programs' })),
+    ],
+  },
+  /** Text editors with GtkSourceView: the same rule as for terminals. */
+  editor: {
+    desktops: [],
+    place: 'themes',
+    folders: (theme) => ({ '': { 'gtksourceview/onecoat.xml': sourceView(theme) } }),
+    steps: () => [
+      { do: 'file', from: 'gtksourceview/onecoat.xml', to: 'data:gtksourceview-4/styles/onecoat.xml', needs: ['mousepad', 'xed', 'gedit'] },
+      { do: 'file', from: 'gtksourceview/onecoat.xml', to: 'data:gtksourceview-5/styles/onecoat.xml', needs: ['gnome-text-editor'] },
+      { do: 'gsettings', schema: 'org.xfce.mousepad.preferences.view', key: 'color-scheme', value: 'onecoat', needs: ['mousepad'], choice: 'programs' },
+    ],
+  },
+  /** The colours by their names, for programs that do not read any theme: a status bar, Conky, templates of others. */
   colours: {
     desktops: [],
     place: 'themes',
-    folders: (theme) => ({ '': { 'colours.json': coloursJson(theme) } }),
-    steps: () => [{ do: 'file', from: 'colours.json', to: 'data:onecoat/colours.json' }],
+    folders: (theme) => ({ '': { 'colours.json': coloursJson(theme), 'base16.yaml': base16(theme) } }),
+    steps: () => ['colours.json', 'base16.yaml'].map((file): Step => ({ do: 'file', from: file, to: `data:onecoat/${file}` })),
   },
 } satisfies Record<string, Target>;
 

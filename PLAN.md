@@ -34,7 +34,7 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    To check in the VM: applying, `--picom`, the schedule and `restore.sh` after an update from 0.3.0 (taking over `before`); the window on GNOME or Cinnamon. Left:
    - adapters for the panel, picom and the tray, root rights as a separate step;
    - what to tell the person after applying ("restart the open programs"), see item 10;
-   - add the names of the Material roles, as matugen has them, to `colours.json`, and a second file next to it in base16 (YAML): then ready templates of others will work with our colours.
+   - done: the names of the Material roles, as matugen has them, in `colours.json`, and `base16.yaml` next to it. Not tried with matugen itself.
 
    Small fixes to make before Cinnamon:
    - done in PR #1, not checked in the VM: `accent_color`, `accent_bg_color`, `accent_fg_color` in GTK 3 for Firefox and the Xfce portal;
@@ -63,8 +63,8 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - the Material rules of 2025 as a separate choice, not a replacement: old themes would change their look;
    - colour from the wallpaper: show up to four found colours, and offer a neutral scheme for grey pictures;
    - leave the two-colour CMF scheme (the rules of 2026) until it is in npm: 0.4.0 does not have it;
-   - compute the 16 terminal colours through HCT: fixed hues, partly shifted towards the primary one, the tone by the contrast with the background.
-9. Terminals and editors: first Xfce Terminal (`~/.config/xfce4/terminal/colorschemes/`), then kitty (`dark-theme.auto.conf`, `light-theme.auto.conf`, `no-preference-theme.auto.conf`), Alacritty, Mousepad and gedit (a GtkSourceView scheme). For the others, templates through the files of item 5 are enough.
+   - done: the 16 terminal colours through HCT (`src/styles/terminal.ts`).
+9. Terminals and editors. Done, seen in Xfce Terminal 1.1.3 and Mousepad 0.6.1 under Xvfb, not checked in the VM: schemes for Xfce Terminal, kitty, Alacritty and GtkSourceView among the presets of the programs, and `--programs on` lets Xfce Terminal, kitty and Mousepad follow the theme. kitty and Alacritty were not run. Left: the same choice in the window; other programs through the files of item 5.
 10. Accessibility, cursors, paths:
    - GTK 4.20 and newer: `transition` only without `prefers-reduced-motion`, high contrast also by `prefers-contrast`. Do not call our theme `HighContrast`: that is the name of the system one;
    - WCAG 2.2 stays, do not move to APCA;

@@ -581,6 +581,41 @@ test('colours.json has every surface of the theme by its name', () => {
   }
 });
 
+test('schemes for terminals and editors can be read, in every style', () => {
+  for (const style of styles) for (const mode of ['dark', 'light'] as const) for (const seed of ['#6750A4', '#808080', '#FFFF00']) {
+    const made = themeOf({ style: style.id, mode, seed });
+    const { surfaces, terminal, readable } = made.theme;
+    const label = `${style.id} ${mode} ${seed}`;
+    assert.equal(terminal.length, 16);
+    // White is the text colour itself in some styles.
+    assert.equal(new Set([...terminal.slice(1, 7), ...terminal.slice(9, 15)]).size, 12, label);
+    for (const color of terminal) assert.match(color, /^#[0-9A-F]{6}$/, label);
+    const files = foldersOf(made, ['terminal', 'editor', 'colours'])[made.theme.name]!;
+    const text = (file: string): string => String(files[file]);
+    for (const file of ['terminal/xfce4-terminal.theme', 'terminal/kitty.conf', 'terminal/alacritty.toml', 'gtksourceview/onecoat.xml', 'colours.json', 'base16.yaml']) assert.doesNotMatch(text(file), /undefined|NaN|\[object/, `${label} ${file}`);
+    assert.ok(text('terminal/xfce4-terminal.theme').includes(`ColorPalette=${terminal.join(';')}\n`));
+    assert.deepEqual([...text('terminal/kitty.conf').matchAll(/^color\d+ (.+)$/gm)].map(([, color]) => color), terminal);
+    // Every text of the editor stands on the background of a list, unless it says another one.
+    for (const [, name, attributes] of text('gtksourceview/onecoat.xml').matchAll(/<style name="([^"]+)" ([^>]*)\/>/g)) {
+      const { foreground, background = surfaces.list } = Object.fromEntries([...attributes!.matchAll(/(\w+)="([^"]+)"/g)].map(([, key, value]) => [key, value])) as { foreground?: string; background?: string };
+      if (foreground && !['draw-spaces', 'right-margin'].includes(name!)) assert.ok(contrast(foreground, background) >= readable, `${label} ${name}: ${contrast(foreground, background)}`);
+    }
+    const base = Object.fromEntries([...text('base16.yaml').matchAll(/^  (base0[0-9A-F]): "(#[0-9A-F]{6})"$/gm)].map(([, key, value]) => [key, value]));
+    assert.equal(Object.keys(base).length, 16, label);
+    for (const key of ['base03', 'base05', 'base08', 'base09', 'base0A', 'base0B', 'base0C', 'base0D', 'base0E', 'base0F']) assert.ok(contrast(base[key]!, base['base00']!) >= readable, `${label} ${key}: ${contrast(base[key]!, base['base00']!)}`);
+  }
+});
+
+test('colours.json has the roles of Material in the form of matugen, for every style', () => {
+  for (const style of styles) {
+    const made = themeOf({ style: style.id, mode: 'light' });
+    const { colors, terminal } = JSON.parse(String(foldersOf(made, ['colours'])[made.theme.name]!['colours.json'])) as { colors: Record<string, Record<string, { color: string }>>; terminal: string[] };
+    assert.deepEqual(terminal, made.theme.terminal);
+    for (const role of ['primary', 'on_primary', 'surface', 'on_surface', 'surface_container_high', 'outline_variant', 'error']) assert.match(colors[role]!['default']!.color, /^#[0-9A-F]{6}$/, role);
+    assert.deepEqual(colors['primary'], { light: { color: made.theme.surfaces.accent }, default: { color: made.theme.surfaces.accent } });
+  }
+});
+
 test('the preview comes from the design, with every colour, word and sign known to the window', () => {
   for (const style of styles) for (const mode of ['dark', 'light'] as const) {
     const made = themeOf({ style: style.id, mode });
