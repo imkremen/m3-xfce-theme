@@ -9,6 +9,7 @@ import { gtkAssets, type Files } from './images.ts';
 import { cinnamonCss } from './cinnamon.ts';
 import { coloursJson } from './colours.ts';
 import { kvantumFiles } from './kvantum.ts';
+import { CINNAMON, XFCE, type Step } from './steps.ts';
 import { xfwm4Files } from './xfwm4.ts';
 
 /** What the user chose besides the look, or everything when nobody asks. */
@@ -23,14 +24,15 @@ export type Place = 'themes' | 'icons';
 /**
  * What a theme can be made for. A target turns a design into folders, by their suffix after the name of the theme;
  * '' is the folder of the theme itself, which several targets fill. None of them needs another one.
- * A target also says where it is of use, so that a desktop gets only its own, and where its folders go, so that
- * apply.sh copies whatever comes without knowing the targets.
+ * A target also says where it is of use, so that a desktop gets only its own, where its folders go, and what has to
+ * change in the system (src/targets/steps.ts), so that apply.sh and restore.sh do all of it without knowing the targets.
  */
 interface Target {
   /** Desktops where it is of use, as XDG_CURRENT_DESKTOP names them; none for every desktop. */
   desktops: readonly string[];
   place: Place;
   folders(theme: Theme, context: Context): Record<string, Files>;
+  steps(theme: Theme): Step[];
 }
 
 const under = (folder: string, files: Files): Files => Object.fromEntries(Object.entries(files).map(([file, data]) => [`${folder}/${file}`, data]));
@@ -48,36 +50,91 @@ export const targets = {
         'gtk-2.0/gtkrc': gtk2Rc(theme),
         'gtk-3.0/gtk.css': gtk3Css(theme),
         'gtk-4.0/gtk.css': gtk4Css(theme),
-        // libadwaita ignores themes; apply.sh copies this file to ~/.config/gtk-4.0/gtk.css.
+        // For ~/.config/gtk-4.0, see the steps.
         'gtk-4.0/libadwaita.css': header(theme) + adwaitaColors(theme.surfaces),
         ...under('gtk-3.0/assets', gtkAssets(theme)),
         ...under('gtk-4.0/assets', gtkAssets(theme)),
       },
     }),
+    steps: ({ mode, windowButtons: { side } }) => {
+      const scheme = mode === 'dark' ? 'prefer-dark' : 'default';
+      const left = 'close,minimize,maximize:';
+      return [
+        { do: 'xfconf', channel: 'xsettings', property: '/Net/ThemeName', value: '{theme}', reread: 'Adwaita', desktops: XFCE },
+        { do: 'gsettings', schema: 'org.cinnamon.desktop.interface', key: 'gtk-theme', value: '{theme}', reread: 'Adwaita', desktops: CINNAMON },
+        // Without this step the side is the one that the user had before.
+        ...(side === 'left' ? [
+          { do: 'xfconf', channel: 'xsettings', property: '/Gtk/DecorationLayout', value: left, desktops: XFCE },
+          { do: 'gsettings', schema: 'org.cinnamon.desktop.wm.preferences', key: 'button-layout', value: left, desktops: CINNAMON },
+        ] satisfies Step[] : []),
+        // libadwaita ignores themes: it follows the system light or dark mode and the style sheet of the user.
+        { do: 'gsettings', schema: 'org.gnome.desktop.interface', key: 'color-scheme', value: scheme },
+        // The portal of Xfce and Cinnamon has its own. The accent it takes from accent_color of the GTK 3 theme.
+        { do: 'gsettings', schema: 'org.x.apps.portal', key: 'color-scheme', value: scheme },
+        { do: 'css', from: 'gtk-4.0/libadwaita.css', to: 'config:gtk-4.0/gtk.css', beside: 'onecoat.css' },
+        // Programs from Flatpak see a theme as an extension, without a permission for ~/.themes.
+        { do: 'folder', from: 'gtk-3.0', to: 'data:flatpak/extension/org.gtk.Gtk3theme.{theme}/{arch}/3.22', needs: 'flatpak' },
+      ];
+    },
   },
   /** Window frames of Xfce. */
   xfwm4: {
-    desktops: ['XFCE'],
+    desktops: XFCE,
     place: 'themes',
     folders: (theme, { frames }) => ({
       '': under('xfwm4', xfwm4Files(theme)),
       ...Object.fromEntries(frames.map((suffix) => [suffix, under('xfwm4', xfwm4Files(theme, ...frameShapes[suffix]!))])),
     }),
+    steps: ({ windowButtons: { side, title }, metrics, parts }) => [
+      { do: 'xfconf', channel: 'xfwm4', property: '/general/theme', value: '{theme}{frame}', reread: 'Default' },
+      { do: 'xfconf', channel: 'xfwm4', property: '/general/title_alignment', value: title },
+      ...(side === 'left' ? [{ do: 'xfconf', channel: 'xfwm4', property: '/general/button_layout', value: 'CHM|' }] satisfies Step[] : []),
+      // picom rounds windows, menus and tooltips as the theme does.
+      { do: 'adapter', name: 'corners', values: [metrics.windowRadius, metrics.menuRadius, parts.tooltip.radius].map(String) },
+    ],
   },
   /** Qt 5 and Qt 6 programs through Kvantum, which also looks for themes in ~/.themes/NAME/Kvantum. */
-  kvantum: { desktops: [], place: 'themes', folders: (theme) => ({ '': under('Kvantum', kvantumFiles(theme)) }) },
+  kvantum: {
+    desktops: [],
+    place: 'themes',
+    folders: (theme) => ({ '': under('Kvantum', kvantumFiles(theme)) }),
+    steps: () => [{ do: 'adapter', name: 'kvantum', values: ['{theme}'] }],
+  },
   icons: {
     desktops: [],
     place: 'icons',
     folders: (theme, { corners }) => Object.fromEntries(corners.map((style) => [style === 'sharp' ? '-Icons-Sharp' : '-Icons', ownFolder(withoutCopies(iconFiles(theme, style)))])),
+    steps: () => [
+      { do: 'xfconf', channel: 'xsettings', property: '/Net/IconThemeName', value: '{icons}', reread: 'Papirus', desktops: XFCE },
+      { do: 'gsettings', schema: 'org.cinnamon.desktop.interface', key: 'icon-theme', value: '{icons}', reread: 'Adwaita', desktops: CINNAMON },
+    ],
   },
   /** The shell of Cinnamon: panel, menus, notifications. Its window frames come from the GTK 3 theme. */
-  cinnamon: { desktops: ['X-CINNAMON'], place: 'themes', folders: (theme) => ({ '': { 'cinnamon/cinnamon.css': cinnamonCss(theme) } }) },
+  cinnamon: {
+    desktops: CINNAMON,
+    place: 'themes',
+    folders: (theme) => ({ '': { 'cinnamon/cinnamon.css': cinnamonCss(theme) } }),
+    steps: () => [{ do: 'gsettings', schema: 'org.cinnamon.theme', key: 'name', value: '{theme}', reread: 'cinnamon' }],
+  },
   /** The colours by their names, for programs that do not read any theme: a status bar, a terminal, Conky. */
-  colours: { desktops: [], place: 'themes', folders: (theme) => ({ '': { 'colours.json': coloursJson(theme) } }) },
+  colours: {
+    desktops: [],
+    place: 'themes',
+    folders: (theme) => ({ '': { 'colours.json': coloursJson(theme) } }),
+    steps: () => [{ do: 'file', from: 'colours.json', to: 'data:onecoat/colours.json' }],
+  },
 } satisfies Record<string, Target>;
 
 export type TargetName = keyof typeof targets;
+
+/** The steps of some targets for theme.json. Each knows its target, so that one target can be undone without the others. */
+export function stepsOf(theme: Theme, only: readonly TargetName[]): (Step & { target: TargetName })[] {
+  return only.flatMap((name) => {
+    const target: Target = targets[name];
+    return target.steps(theme).map((step) => ({ target: name, ...step, desktops: step.desktops ?? target.desktops }));
+  });
+}
+
 export const targetNames = Object.keys(targets) as TargetName[];
 /**
  * The targets of use on a desktop. XDG_CURRENT_DESKTOP may list several names, such as "ubuntu:GNOME"; without any

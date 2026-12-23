@@ -4,6 +4,7 @@
 day_night.py            keep watching the time until the session ends or the schedule is switched off
 day_night.py --now      which mode the schedule wants: light or dark
 day_night.py --target   the theme to switch to, or nothing when the right one is already on
+day_night.py --built-in whether the schedule of Xfce itself is on, which goes before ours
 day_night.py --check S  whether S can be a schedule: sun or HH:MM-HH:MM, the hours of the light theme
 """
 import ctypes
@@ -16,6 +17,8 @@ import subprocess
 import sys
 import time
 
+import journal
+import steps
 import theme_file
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -110,9 +113,16 @@ def wanted(schedule, now=None):
     return 'light' if day else 'dark'
 
 
+def built_in():
+    """Whether the schedule of Xfce itself is on (from Xfce 4.22). Both together would switch the theme back and forth."""
+    return journal.current('xsettings', '/Xfce/ThemeSchedule/Enabled') == 'true'
+
+
 def target():
+    if built_in():
+        return ''
     mode = wanted(read(CHOICE).strip())
-    name = subprocess.run(['xfconf-query', '-c', 'xsettings', '-p', '/Net/ThemeName'], capture_output=True, text=True).stdout.strip()
+    name = steps.in_use('theme')
     # A theme that is not one of the pair was chosen by the user somewhere else, so leave it alone.
     try:
         choice = theme_file.load(name)
@@ -157,6 +167,8 @@ if __name__ == '__main__':
         print(wanted(read(CHOICE).strip()) or '')
     elif sys.argv[1:] == ['--target']:
         print(target())
+    elif sys.argv[1:] == ['--built-in']:
+        sys.exit(0 if built_in() else 1)
     elif len(sys.argv) == 3 and sys.argv[1] == '--check':
         sys.exit(0 if hours(sys.argv[2]) else 1)
     elif len(sys.argv) == 1:

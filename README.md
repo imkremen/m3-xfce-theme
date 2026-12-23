@@ -111,7 +111,7 @@ sh tools/apply.sh --picom M3-Violet-Dark
 
 `picom.sh on` turns off the xfwm4 compositor, starts picom with `tools/picom.conf` and adds it to autostart. If picom ends by itself or is removed, the xfwm4 compositor turns on again: without any compositor the Conky clock has a black background. With picom, the Alt+Tab switcher shows large icons instead of window thumbnails, because only the xfwm4 compositor can draw thumbnails. `off` brings the thumbnails back. To turn off only picom, run `sh tools/picom.sh off`, then `apply.sh` without `--picom`. Window frames for picom have the suffix `-Picom`.
 
-`apply.sh` makes the theme, puts it in `~/.themes` and the icons in `~/.local/share/icons`, and turns them on. It needs `python3` (MX Linux has it). For libadwaita programs it also switches the system dark or light mode and writes the colours to `~/.config/gtk-4.0/gtk.css`; it does not touch a file that it did not create.
+`apply.sh` makes the theme, puts it in `~/.themes` and the icons in `~/.local/share/icons`, and turns them on. It needs `python3` (MX Linux has it). For libadwaita programs it also switches the system dark or light mode and writes the colours to `~/.config/gtk-4.0/gtk.css`. If you or another program already have a file there, it stays: the colours go into `onecoat.css` next to it, your file gets one `@import` line, and `restore.sh` removes only that line.
 
 On a screen with 2× window scaling, `apply.sh` chooses the `-xhdpi` frames by itself, and `picom.sh on` doubles the corner radius. After changing the scale, run both again.
 
@@ -146,13 +146,13 @@ Off by default. In the Onecoat window you can choose, instead of Dark or Light:
 
 The same from the command line: `sh tools/apply.sh --schedule sun M3-Violet-Dark`, `--schedule 07:00-20:00`, `--schedule off`. Without the option the current choice stays.
 
-`apply.sh` makes both themes at once, so switching does not wait for the generator. `day_night.py` in autostart watches the time: it checks the clock every 30 seconds, so the theme is also corrected after sleep. If you choose a completely different theme in the Xfce settings, the schedule leaves it alone.
+`apply.sh` makes both themes at once, so switching does not wait for the generator. `day_night.py` in autostart watches the time: it checks the clock every 30 seconds, so the theme is also corrected after sleep. If you choose a completely different theme in the Xfce settings, the schedule leaves it alone. Xfce 4.22 will have a schedule of its own; while that one is on, ours waits.
 
 With `--system`, both themes are copied to `/usr/share`, and administrator programs opened after the switch use the same one as the rest. The password is needed once, not every time.
 
 ### Flatpak programs
 
-Most of them cannot see the home folder, so you need to give them access to the theme (read-only) once:
+Most of them cannot see the home folder. Where Flatpak is installed, `apply.sh` also puts the theme where Flatpak looks for theme extensions (`~/.local/share/flatpak/extension`), so GTK 3 programs should find it by themselves; this has not been tried out yet. If they do not, and for GTK 4 and libadwaita programs, give them access to the theme (read-only) once:
 
 ```sh
 flatpak override --user --filesystem=~/.themes:ro --filesystem=xdg-config/gtk-4.0:ro

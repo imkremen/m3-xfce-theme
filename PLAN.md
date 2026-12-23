@@ -25,21 +25,24 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - the window opens without Xfce (theme and wallpaper from the gsettings of GNOME or Cinnamon);
    - a file of colours, `colours.json`, for other programs (the target `colours`, a copy in `~/.local/share/onecoat/colours.json`).
 
+   Done in the PR after it, not yet checked in the VM:
+   - the steps of applying as data of the target (`steps` in `src/targets/index.ts`, carried out by `tools/steps.py`): `apply.sh` and `restore.sh` no longer know xfwm4, Kvantum and libadwaita. A target answers: am I needed here (`desktops`), which files do I write (`folders`), what do I change (`steps`), how is it shown live (`reread`); undo follows from the journal;
+   - undo for each target (`steps.py undo TARGET`); the journal also keeps placed files, folders and added lines, and an interrupted undo is finished next time;
+   - files are prepared in a temporary folder and moved; the same theme once more changes nothing. Someone else's active theme stays: the update and the schedule touch only ours;
+   - steps for Cinnamon (theme, icons, side of the buttons, shell), tested only with stand-ins for its commands.
+
    To check in the VM: applying, `--picom`, the schedule and `restore.sh` after an update from 0.3.0 (taking over `before`); the window on GNOME or Cinnamon. Left:
-   - the steps of applying as data of the target (now `apply.sh` sets the values), adapters for the panel, picom and the tray, root rights as a separate step;
-   - applying without Xfce (with an adapter per desktop);
-   - the description of a target answers six questions: am I needed here, which files do I write, what do I change in the system, how is it shown live, how is it undone, what do we tell the person ("restart the open programs");
-   - undo for each target, not only for the whole theme. The journal already keeps the settings; write down added lines and placed files the same way, so that an interrupted undo is finished next time (model: `undo_hook` in Noctalia);
-   - prepare files in a temporary folder and rename them; do nothing if nothing has changed; if someone else's theme is active, only offer ours;
+   - adapters for the panel, picom and the tray, root rights as a separate step;
+   - what to tell the person after applying ("restart the open programs"), see item 10;
    - add the names of the Material roles, as matugen has them, to `colours.json`, and a second file next to it in base16 (YAML): then ready templates of others will work with our colours.
 
    Small fixes to make before Cinnamon:
    - done in PR #1, not checked in the VM: `accent_color`, `accent_bg_color`, `accent_fg_color` in GTK 3 for Firefox and the Xfce portal;
-   - the xapp portal: if the schema `org.x.apps.portal` exists, write `color-scheme` and `accent-rgb` through the journal. Now we write only `org.gnome.desktop.interface color-scheme`;
-   - the schedule of Xfce 4.22 (release expected in early February 2027): if `/Xfce/ThemeSchedule` exists, write our two themes into it and leave our own schedule off, or both will switch the theme at the same time;
-   - someone else's `~/.config/gtk-4.0/gtk.css`: now it stays, and libadwaita programs do not get our colours. Add one `@import` line for our own file next to it; `restore.sh` removes only that line. The file it points to must always exist: one missing import makes GTK drop the whole `gtk.css`;
+   - done, not checked in the VM: the xapp portal, `color-scheme` where the schema `org.x.apps.portal` exists. `accent-rgb` is not needed: the portal reads it only when the GTK 3 theme has no `accent_color`;
+   - the schedule of Xfce 4.22 (release expected in early February 2027): done, ours waits while `/Xfce/ThemeSchedule/Enabled` is on. Left until the release: writing our two themes into it. It has only fixed times, so "by the sun" stays ours, and it switches only the GTK theme, the icons and `color-scheme`, so Kvantum and libadwaita need our `apply.sh --switch` as its command;
+   - done, not checked in the VM: someone else's `~/.config/gtk-4.0/gtk.css` gets one `@import` line for our `onecoat.css`, and loses it with `restore.sh`;
    - libadwaita 1.9 and newer: if `@define-color` does not work in the VM, add the same colours as variables (`--window-bg-color` and so on);
-   - Flatpak without the permission for `~/.themes`: put `gtk-3.0` in `~/.local/share/flatpak/extension/org.gtk.Gtk3theme.<name>/<architecture>/3.22` and remove it in `restore.sh`. libadwaita still needs the permission for `xdg-config/gtk-4.0`;
+   - done, not checked in the VM: Flatpak without the permission for `~/.themes`, through `~/.local/share/flatpak/extension/org.gtk.Gtk3theme.<name>/<architecture>/3.22`. libadwaita still needs the permission for `xdg-config/gtk-4.0`;
    - Firefox looks for the light pair of a dark theme by removing `-Dark` from the name (`Cobalt-a1b2c3`): try a link with that name. Our names must not start with `adw`, `Breeze` or `Yaru`.
 6. Cinnamon (Linux Mint): a target `cinnamon` from the description of the style. First version in PR #1, not seen in the VM: `src/targets/cinnamon.ts` writes `cinnamon/cinnamon.css` (panels, applets, window list, menus, main menu, calendar, dialogs, notifications, tooltips, OSD, Alt+Tab, workspaces, scroll bars, desklets), made only on Cinnamon; `apply.sh` does not switch Cinnamon to it yet. Its class names follow Cinnamon's default theme and still have to be checked against oomox-gtk-theme and in the VM.
    - Frames: muffin draws them from the CSS of the current GTK 3 theme and does not read `metacity-1`, so no separate target is needed. Add rules for `window.background.ssd`, `decoration`, `headerbar.titlebar.default-decoration` and `button.titlebutton` to GTK 3; check the height of the title bar and the buttons. First see in the VM what the present theme gives unchanged.

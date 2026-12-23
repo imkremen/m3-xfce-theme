@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { contrast, minimum, overlay } from '../src/core/colour.ts';
 import { sharedSelection, surfaceNames, unfocusedSelection } from '../src/core/design.ts';
 import { answer, folders as foldersOf, make, themeOf } from '../src/generate.ts';
@@ -520,12 +521,17 @@ test('every language has every text of the program', () => {
 
 test('the scripts know our files, new ones and those of 0.2.1, and no one else\'s', () => {
   const css = String(variants[0]!.files['gtk-4.0/libadwaita.css']).split('\n')[0]!;
-  for (const script of ['apply.sh', 'restore.sh']) {
-    const ours = /^ours\(\) \{.*\}$/m.exec(readFileSync(new URL(`../tools/${script}`, import.meta.url), 'utf8'))![0];
-    const known = (line: string): boolean => execFileSync('sh', ['-c', `${ours}\nif printf '%s\\n' "$1" | ours /dev/stdin; then echo yes; fi`, 'sh', line], { encoding: 'utf8' }) === 'yes\n';
-    assert.ok(known(css), script);
-    assert.ok(known('/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */'), script);
-    assert.ok(!known('/* libadwaita colours of another theme */'), script);
+  const old = '/* M3-Violet-Dark: згенеровано з #6750A4, режим dark, палітра tonal. Не редагувати вручну. */';
+  const script = readFileSync(new URL('../tools/restore.sh', import.meta.url), 'utf8');
+  const ours = /^ours\(\) \{.*\}$/m.exec(script)![0];
+  const inShell = (line: string): boolean => execFileSync('sh', ['-c', `${ours}\nif printf '%s\\n' "$1" | ours /dev/stdin; then echo yes; fi`, 'sh', line], { encoding: 'utf8' }) === 'yes\n';
+  const tools = fileURLToPath(new URL('../tools', import.meta.url));
+  const code = 'import sys; sys.path.insert(0, sys.argv[1]); import journal; print(journal.generated("/dev/stdin"))';
+  const inPython = (line: string): boolean => execFileSync('sh', ['-c', 'printf "%s\\n" "$1" | python3 -B -c "$2" "$3"', 'sh', line, code, tools], { encoding: 'utf8' }) === 'True\n';
+  for (const known of [inShell, inPython]) {
+    assert.ok(known(css));
+    assert.ok(known(old));
+    assert.ok(!known('/* libadwaita colours of another theme */'));
   }
 });
 
@@ -537,6 +543,21 @@ test('every target says where its folders go, and theme.json lists them', () => 
   assert.deepEqual(stored.targets, targetNames);
   assert.deepEqual(stored.folders, { '': 'themes', '-Picom': 'themes', '-Icons-Sharp': 'icons' });
   assert.deepEqual(Object.keys(all).sort(), Object.keys(stored.folders).map((suffix) => name + suffix).sort());
+});
+
+test('theme.json says what every target changes, and where', () => {
+  const stepsOf = (style: string, only?: Parameters<typeof foldersOf>[1]): { target: string; do: string; desktops: string[]; property?: string; key?: string; value?: string }[] => {
+    const made = themeOf({ style, mode: 'dark' });
+    return JSON.parse(String(foldersOf(made, only)[made.theme.name]!['theme.json'])).steps;
+  };
+  const all = stepsOf('material');
+  assert.deepEqual([...new Set(all.map((step) => step.target))], targetNames);
+  for (const step of all.filter((one) => one.do === 'xfconf')) assert.deepEqual(step.desktops, ['XFCE'], step.property);
+  assert.ok(stepsOf('material', ['kvantum']).every((step) => step.target === 'kvantum'));
+  // Only a style with the buttons on the left changes their side; undoing it needs no step.
+  const sides = (style: string) => stepsOf(style).filter((step) => /button|DecorationLayout/.test(`${step.property}${step.key}`)).length;
+  assert.equal(sides('material'), 0);
+  assert.equal(sides('pearl'), 3);
 });
 
 test('a desktop gets only the targets of use there', () => {

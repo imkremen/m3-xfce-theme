@@ -5,6 +5,7 @@
 look=$(sed -n 's/^icon_look=\(icon_set_[0-9]*\)$/\1/p' "$HOME/.config/MX-Linux/mx-updater.conf" 2>/dev/null)
 tray=org.mxlinux.UpdaterSystemTrayIcon
 [ -z "$look" ] || gdbus call --session --timeout 3 --dest $tray --object-path /org/mxlinux/UpdaterSystemTrayIcon --method $tray.SetValue icon_look "$look" >/dev/null 2>&1
+command -v xfconf-query >/dev/null || exit 0
 again() { # PROPERTY TYPE: change a size of the panel for a moment
   size=$(xfconf-query -c xfce4-panel -p "$1" 2>/dev/null) || size=
   other=20
