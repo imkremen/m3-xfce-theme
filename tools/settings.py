@@ -516,6 +516,18 @@ class Tick:
         self.button.set_active(value == self.on)
 
 
+def picom_runs():
+    return subprocess.run(['pgrep', '-x', '-u', str(os.getuid()), 'picom'], stdout=subprocess.DEVNULL, check=False).returncode == 0
+
+
+def picom_step(wanted, was, runs):
+    """What picom.sh has to do, if anything. The window frame made for picom does not mean that it still runs:
+    without it the windows have square corners."""
+    if wanted:
+        return None if was and runs else 'on'
+    return 'off' if was else None
+
+
 def room_for_options():
     """How high the options may be on this screen: the rest is the title bar, the margins and the buttons."""
     screen = Gdk.Display.get_default()
@@ -848,7 +860,8 @@ class Window(Gtk.ApplicationWindow):
 
     def start(self, _):
         picom = self.picom.get_active()
-        steps = [['sh', f'{HERE}/picom.sh', 'on' if picom else 'off']] if picom != self.picom_was else []
+        change = picom_step(picom, self.picom_was, picom_runs())
+        steps = [['sh', f'{HERE}/picom.sh', change]] if change else []
         steps.append([
             'sh', f'{HERE}/apply.sh', '--icons', self.corners.get(), '--icon-set', self.set.get_active_id(), '--logos', self.logos.get(),
             '--menu-icons' if self.menus.get_active() else '--no-menu-icons',

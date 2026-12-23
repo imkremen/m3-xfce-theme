@@ -92,6 +92,14 @@ class Settings(unittest.TestCase):
         changed = styles.tweaked('material', values, dict.fromkeys(buttons['paths'], 3))
         self.assertEqual(changed, {**plain, 'buttons': 3})
 
+    def test_picom_starts_again_when_its_frame_is_on_but_it_does_not_run(self):
+        self.assertEqual(settings.picom_step(wanted=True, was=True, runs=False), 'on')
+        self.assertEqual(settings.picom_step(wanted=True, was=False, runs=True), 'on')
+        self.assertIsNone(settings.picom_step(wanted=True, was=True, runs=True))
+        self.assertEqual(settings.picom_step(wanted=False, was=True, runs=False), 'off')
+        # A picom of someone else stays.
+        self.assertIsNone(settings.picom_step(wanted=False, was=False, runs=True))
+
     def test_choices_are_read_where_apply_writes_them(self):
         self.assertEqual(settings.CHOICES, os.path.expanduser('~/.local/share/onecoat'))
 
