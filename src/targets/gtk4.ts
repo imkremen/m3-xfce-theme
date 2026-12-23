@@ -1,6 +1,7 @@
 import { disabledText, menuLine, type PartName, type Surfaces, type Theme } from '../core/design.ts';
 import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
+import { formsCss } from './forms.ts';
 
 /** Colours read by libadwaita when this file is used as ~/.config/gtk-4.0/gtk.css. */
 export function adwaitaColors(c: Surfaces): string {
@@ -138,5 +139,5 @@ gridview > child:selected:backdrop, flowboxchild:selected:backdrop { ${paint(par
 treeexpander { border-spacing: 4px; }
 treeexpander expander, expander-widget expander { min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 treeexpander expander:checked, expander-widget expander:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-`;
+${formsCss(4, theme)}`;
 }

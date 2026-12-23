@@ -110,6 +110,7 @@ interface Design {
 - `SurfaceName` is the present names by meaning (`window`, `list`, `raised`, `accent`), not the roles of Material (`p`, `osc`).
 - Compound elements are split into parts: a switch is a track and a handle; a slider is a track, a filling and a handle; a scroll bar is a track, a slider and, if wanted, buttons.
 - There are about thirty elements, their list is common to all styles.
+- `forms` holds what is not a size or a colour (`Forms` in `src/core/design.ts`): the mark of a half ticked box, ticks in a menu with or without their boxes, a tray under tabs, a group as a card, the length of a slider's handle. A style names only what differs from `usualForms`, and `src/targets/forms.ts` adds rules only for that.
 
 ## Style
 

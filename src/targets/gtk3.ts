@@ -3,6 +3,7 @@ import { commonCss, defineColors, header, hoverText, namedColors } from './css.t
 import { gtk3Programs } from './gtk3-programs.ts';
 import { gtk3Xfce } from './gtk3-xfce.ts';
 import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
+import { formsCss } from './forms.ts';
 
 export function gtk3Css(theme: Theme): string {
   const t = theme.metrics;
@@ -147,5 +148,5 @@ statusbar frame > border, statusbar .frame, statusbar.frame { border: none; }
 paned > separator { -gtk-icon-source: none; }
 scrolledwindow.frame { border-radius: 0; }
 
-${gtk3Programs(theme)}${gtk3Xfce(theme)}`;
+${formsCss(3, theme)}${gtk3Programs(theme)}${gtk3Xfce(theme)}`;
 }

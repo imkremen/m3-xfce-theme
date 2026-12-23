@@ -178,3 +178,21 @@ test('a menu of Material has no line in the light theme and a faint one in the d
   assert.ok(contrast(dark.border, dark.ground) < contrast(dark.line, dark.ground), 'fainter than other lines');
   for (const mode of ['dark', 'light'] as const) for (const level of ['medium', 'high']) assert.equal(menu(mode, level).border, menu(mode, level).line);
 });
+
+test('styles have controls of their own form, and Material keeps the usual ones', () => {
+  const files = (style: string) => {
+    const made = make({ style, options: {}, overrides: {} }, 'dark');
+    const all = folders(made, ['gtk', 'kvantum'])[made.theme.name]!;
+    const text = (end: string): string => String(all[Object.keys(all).find((file) => file.endsWith(end))!]);
+    return { css: [text('gtk-3.0/gtk.css'), text('gtk-4.0/gtk.css')], kvantum: text('.kvconfig'), svg: text('.svg'), assets: Object.keys(all).filter((file) => file.includes('assets/both')).length };
+  };
+  for (const style of ['material', 'material-2026']) for (const css of files(style).css) assert.ok(!css.includes('/* Forms of this style */'), style);
+  const [facet, pearl] = [files('facet'), files('pearl')];
+  for (const css of facet.css) for (const rule of ['check:indeterminate,', 'object-select-symbolic', 'tab:hover:not(:checked)', 'min-height: 2px']) assert.ok(css.includes(rule), rule);
+  for (const css of pearl.css) for (const rule of ['notebook > header > tabs {', 'assets/both.png', 'entry.search', 'scale.horizontal slider']) assert.ok(css.includes(rule), rule);
+  assert.equal(pearl.assets, 4);
+  assert.equal(facet.assets, 0);
+  for (const { svg } of [facet, pearl]) assert.ok(svg.includes('id="menu-checkbox-checked-normal"'));
+  assert.ok(facet.svg.includes('id="progress-normal"') && facet.kvantum.includes('progressbar_thickness=2'));
+  assert.ok(pearl.kvantum.includes('slider_handle_length=24'));
+});

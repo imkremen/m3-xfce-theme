@@ -1,5 +1,5 @@
 import { minimum, overlay } from '../../core/colour.ts';
-import { opaque, type Design, type IconLooks, type Layer, type Look, type Metrics, type Mode, type Paint, type Part, type PartName, type Shadow, type SurfaceName, type Surfaces } from '../../core/design.ts';
+import { opaque, usualForms, type Design, type IconLooks, type Layer, type Look, type Metrics, type Mode, type Paint, type Part, type PartName, type Shadow, type SurfaceName, type Surfaces } from '../../core/design.ts';
 import type { Option } from '../../core/options.ts';
 import type { Style } from '../style.ts';
 import { terminalColours } from '../terminal.ts';
@@ -222,6 +222,7 @@ export function describe(theme: Material): Design {
     metrics,
     parts: parts(theme),
     windowButtons: { side: 'right', title: 'left', width: t.control, height: t.control, radius: t.control / 2, gap: 0, offset: 4, signs: 'always' },
+    forms: usualForms,
     icons: icons(c),
     terminal: terminalColours(c, mode, highContrast ? minimum.textHigh : minimum.text),
     readable: highContrast ? minimum.textHigh : minimum.text,

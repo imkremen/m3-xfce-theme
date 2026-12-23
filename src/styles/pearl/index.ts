@@ -1,13 +1,14 @@
 import { minimum, overlay } from '../../core/colour.ts';
-import type { Design, Metrics, Mode, Shadow, Surfaces } from '../../core/design.ts';
+import { usualForms, type Design, type Metrics, type Mode, type Shadow, type Surfaces } from '../../core/design.ts';
 import type { Values } from '../../core/options.ts';
-import { flatIcons, flatMetrics, flatOptions, flatParts, messages, reach, readableAt, solid, toneOf } from '../flat.ts';
+import { clear, flatIcons, flatMetrics, flatOptions, flatParts, messages, reach, readableAt, solid, toneOf } from '../flat.ts';
 import type { Style } from '../style.ts';
 import { terminalColours } from '../terminal.ts';
 
 /**
  * After macOS: capsules without borders, white handles with a soft shadow, the accent under what is selected, a soft ring
- * around what has the focus, round window buttons on the left. All numbers are our own; nothing is taken from Apple's files.
+ * around what has the focus, round window buttons on the left, tabs together
+ * in one tray, long handles of sliders, groups as cards. All numbers are our own; nothing is taken from Apple's files.
  */
 const touch: [number, number] = [0.06, 0.12];
 
@@ -59,6 +60,8 @@ function design(values: Values, mode: Mode): Design {
     chosen: primary, unfocused: grey, toggled, menuGround: menu!, focus: metrics.focusOffset, fieldFocus: 'glow',
   });
   const soft: Shadow[] = [{ spread: 1, color: { color: '#000000', alpha: 0.14, over: window! } }, { y: 1, blur: 3, color: { color: '#000000', alpha: 0.3, over: window! } }];
+  // The open tab is a raised piece of the tray.
+  const openTab = dark ? toggled : solid('#FFFFFF', text, readable);
   // The three lights. Their signs show only under the pointer.
   const lamp = (color: string) => {
     // High contrast needs lighter lights under their black signs.
@@ -71,6 +74,8 @@ function design(values: Values, mode: Mode): Design {
     style: 'Pearl', origin: `${seed}, ${mode}, ${density}${highContrast ? ', high contrast' : ''}`, mode, highContrast, surfaces, metrics, readable,
     parts: {
       ...parts,
+      check: { ...parts.check, radius: 5 },
+      tab: { ...parts.tab, ...clear(fill!, text, text, readable, touch), selected: { ...openTab, rest: { ...openTab.rest, shadows: highContrast ? [] : soft } } },
       field: { ...parts.field, border: line },
       fieldButton: { ...parts.fieldButton, border: line },
       outlinedButton: { ...parts.outlinedButton, border: fill! },
@@ -85,6 +90,11 @@ function design(values: Values, mode: Mode): Design {
       slider: { ...parts.slider, rest: { bg: '#FFFFFF', shadows: soft }, hover: {}, pressed: { bg: '#F0F0F2' } },
     },
     windowButtons: { side: 'left', title: 'center', width: 16, height: 16, radius: 8, gap: 8, offset: 12, signs: 'hover' },
+    forms: {
+      ...usualForms, tick: 3, dot: 6, menuMarks: 'plain', popupArrow: 'both', progress: 6, knob: Math.round(metrics.mark * 1.5), tray: fill!,
+      group: dark ? '#2B2B2E' : '#EAEAED', searchRadius: metrics.control / 2,
+      spinButton: { ...grey, height: metrics.control - 6, radius: (metrics.control - 6) / 2 },
+    },
     icons: flatIcons(surfaces, seed, mode),
     terminal: terminalColours(surfaces, mode, readable),
   };
