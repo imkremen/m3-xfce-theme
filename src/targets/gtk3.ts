@@ -2,7 +2,8 @@ import { disabledText, type PartName, type Theme } from '../core/design.ts';
 import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { gtk3Programs } from './gtk3-programs.ts';
 import { gtk3Xfce } from './gtk3-xfce.ts';
-import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
+import { box, cellProgress, cssColor, errorFocus, focus, look, paint, square, windowButtons } from './emit.ts';
+import { formsCss } from './forms.ts';
 
 export function gtk3Css(theme: Theme): string {
   const t = theme.metrics;
@@ -48,6 +49,7 @@ ${mark('menuitem', 'menubarItem')}
 ${mark('menu menuitem, .menu menuitem, modelbutton.flat', 'menuItem')}
 ${mark('treeview, iconview, .view', 'cell')}
 ${mark('entry, spinbutton', 'field')}
+${errorFocus(':focus', theme)}
 spinbutton entry:focus { box-shadow: none; }
 
 /* Drop-down list: an outlined button */
@@ -77,8 +79,9 @@ menuitem check, menuitem radio { margin: 0 8px 0 0; }
 menuitem arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 menuitem arrow:dir(rtl) { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic-rtl"); }
 menu > arrow { min-height: 16px; background-color: ${cssColor(part.menu.rest.bg!)}; }
-menu > arrow.top { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
-menu > arrow.bottom { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+/* GTK leaves room for the arrows at the very edge, so they go over the padding of the menu and not over an item. */
+menu > arrow.top { margin-top: -${t.menuPadding}px; -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
+menu > arrow.bottom { margin-bottom: -${t.menuPadding}px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
 /* Tooltip, popover, dialog */
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; }
@@ -100,10 +103,13 @@ placessidebar .sidebar-icon:dir(rtl) { padding-left: 8px; }
 decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); margin: 12px; }
 .solid-csd decoration, .maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; margin: 0; box-shadow: none; }
 .csd.popup decoration, tooltip.csd decoration { border-radius: ${t.menuRadius}px; margin: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25); }
-.csd headerbar:first-child, .csd .titlebar:not(headerbar) { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
-.background.csd:not(.popup) { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+.csd .titlebar { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+/* GTK draws the background of a window below its title bar, so rounding would cut two notches there. Only libhandy puts the title bar inside. */
+.background.csd.unified { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; }
+/* A title bar of several parts is one surface: the outer one draws it with its round corners. */
+.titlebar headerbar { border-radius: 0; border-color: transparent; background-color: transparent; background-image: none; }
 .background.csd.maximized, .background.csd.fullscreen, .background.csd.tiled, .background.solid-csd { border-radius: 0; }
-.maximized headerbar:first-child, .fullscreen headerbar, .tiled headerbar { border-radius: 0; }
+.maximized .titlebar, .fullscreen .titlebar, .tiled .titlebar { border-radius: 0; }
 /* The frames that Cinnamon draws: it adds a shadow itself, and puts the state on the node, where the rules above do not see it. */
 .ssd decoration { margin: 0; box-shadow: 0 0 0 1px ${c.line}; }
 .ssd decoration.maximized, .ssd decoration.tiled { border-radius: 0; box-shadow: none; }
@@ -116,13 +122,13 @@ treeview.view header button { ${box(part.columnHeader)} font-size: ${t.captionSi
 ${look('treeview.view header button', part.columnHeader)}
 treeview.view.expander { -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); color: ${c.dim}; }
 treeview.view.expander:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; color: ${c.onAccent}; }
-treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
+${cellProgress(theme)}
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 /* Calendar: the selected day, the names of days, the days of neighbouring months */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
-calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected!.rest)} }
+/* GTK writes the day at the top of its cell, so the ground ends below it earlier. */
+calendar:selected { border-style: solid; border-color: transparent; border-width: 0 0 6px; background-clip: padding-box; border-radius: ${part.cell.radius}px / ${part.cell.radius}px ${part.cell.radius}px ${part.cell.radius + 6}px ${part.cell.radius + 6}px; ${paint(part.cell.selected!.rest)} }
 calendar.header { border: none; border-radius: 0; background-color: transparent; }
 calendar.button { background-color: transparent; color: ${c.dim}; }
 calendar.button:hover { color: ${c.text}; }
@@ -147,5 +153,5 @@ statusbar frame > border, statusbar .frame, statusbar.frame { border: none; }
 paned > separator { -gtk-icon-source: none; }
 scrolledwindow.frame { border-radius: 0; }
 
-${gtk3Programs(theme)}${gtk3Xfce(theme)}`;
+${formsCss(3, theme)}${gtk3Programs(theme)}${gtk3Xfce(theme)}`;
 }

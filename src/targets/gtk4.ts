@@ -1,6 +1,7 @@
 import { disabledText, menuLine, type PartName, type Surfaces, type Theme } from '../core/design.ts';
 import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
-import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
+import { box, cellProgress, cssColor, errorFocus, focus, look, paint, square, windowButtons } from './emit.ts';
+import { formsCss } from './forms.ts';
 
 /** Colours read by libadwaita when this file is used as ~/.config/gtk-4.0/gtk.css. */
 export function adwaitaColors(c: Surfaces): string {
@@ -62,6 +63,7 @@ ${mark('notebook > header tab', 'tab')}
 notebook:focus-visible > header tab:checked { outline: ${t.focusWidth}px solid ${c.focus}; outline-offset: ${part.tab.focus}px; }
 ${mark('modelbutton', 'menuItem')}
 ${mark('entry, spinbutton', 'field')}
+${errorFocus(':focus-within', theme)}
 check, radio { -gtk-icon-size: ${t.mark}px; }
 switch > image { min-width: 0; min-height: 0; -gtk-icon-size: 1px; color: transparent; }
 entry > text > placeholder, spinbutton > text > placeholder { color: ${c.dim}; }
@@ -72,6 +74,9 @@ menubutton, dropdown, splitbutton { padding: 0; border: none; background: none; 
 ${look('dropdown > button, combobox > box > button.combo', part.dropdown)}
 dropdown > button, combobox > box > button.combo { ${box(part.dropdown)} }
 dropdown arrow, menubutton arrow, combobox arrow { min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
+
+/* The chosen item inside the button is a row for GTK: it has no size and no states of its own. */
+${['', ':hover', ':active', ':focus-visible', ':selected'].flatMap((state) => ['row', 'row.activatable'].map((one) => `dropdown > button > box > stack > ${one}${state}`)).join(', ')} { min-height: 0; padding: 0; outline: none; box-shadow: none; background: none; color: inherit; }
 
 /* A list with a field: the field and the button look like one filled field. */
 combobox > box.linked > entry { border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -105,7 +110,7 @@ window.solid-csd { border-radius: 0; }
 window.messagedialog { background-color: ${c.dialog}; }
 windowcontrols { border-spacing: 0; }
 windowcontrols > button { ${square(part.button, t.control)} padding: 0; }
-${windowButtons(theme, 'headerbar windowcontrols > button', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') })}
+${windowButtons(theme, 'headerbar windowcontrols > button', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') }, (t.bar - theme.windowButtons.height) / 2)}
 
 /* The labels of the marks keep away from the handle, which is wider than the bar. */
 scale.horizontal marks.top { margin-bottom: ${(t.mark - t.track) / 2}px; }
@@ -117,6 +122,8 @@ scale.horizontal value { margin: 0 ${t.halo}px; }
 /* Calendar */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
 calendar > header { border-bottom: none; }
+${look('calendar > header > button, calendar > header > stack > button', part.barButton)}
+calendar > header > button { ${square(part.button, 24)} border-color: transparent; }
 calendar > grid > label { border-radius: ${part.cell.radius}px; }
 calendar > grid > label.day-name, calendar > grid > label.week-number { color: ${c.dim}; font-size: ${t.captionSize}px; }
 calendar > grid > label.other-month { color: ${disabledText(theme, c.list)}; }
@@ -124,6 +131,7 @@ calendar > grid > label.today { box-shadow: inset 0 0 0 1px ${c.accent}; }
 calendar > grid > label.day-number:selected { box-shadow: none; ${paint(part.cell.selected!.rest)} }
 
 /* Tables */
+${cellProgress(theme)}
 columnview { background-color: ${c.list}; color: ${c.text}; }
 columnview > header { background-color: ${c.window}; }
 columnview > header > button, treeview.view > header > button { ${box(part.columnHeader)} font-size: ${t.captionSize}px; }
@@ -138,5 +146,5 @@ gridview > child:selected:backdrop, flowboxchild:selected:backdrop { ${paint(par
 treeexpander { border-spacing: 4px; }
 treeexpander expander, expander-widget expander { min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 treeexpander expander:checked, expander-widget expander:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-`;
+${formsCss(4, theme)}`;
 }

@@ -16,21 +16,25 @@ export function png(width: number, height: number, body: string, scale = 1): Uin
 }
 
 /** Outline icon on a 24x24 grid, in the middle of a canvas. */
-export function icon(path: string, size: number, canvas: number | [width: number, height: number], color: string): string {
+export function icon(path: string, size: number, canvas: number | [width: number, height: number], color: string, width = 2): string {
   const [x, y] = (typeof canvas === 'number' ? [canvas, canvas] : canvas).map((side) => (side - size) / 2) as [number, number];
-  return `<path transform="translate(${x} ${y}) scale(${size / 24})" d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path transform="translate(${x} ${y}) scale(${size / 24})" d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
+/** Arrow of a list that opens over its button. */
+export const upAndDown = 'M7 9l5-5 5 5M7 15l5 5 5-5';
+
 /** Marks inside check boxes and radio buttons, on a square of 16. */
-export function gtkMarks(theme: Theme): Record<'check' | 'dash' | 'dash-accent' | 'radio', string> {
+export function gtkMarks(theme: Theme): Record<'check' | 'dash' | 'dash-accent' | 'radio', string> & { both?: string } {
   // In a filled button the dot has the colour of text on it, in an empty one that of its outline.
   const dot = theme.parts.radio.selected!.rest.fg ?? theme.surfaces.accent;
-  const c = theme.surfaces;
+  const { surfaces: c, forms } = theme;
   return {
-    check: icon('M5 12l5 5 9-10', 12, 16, c.onAccent),
-    dash: icon('M6 12h12', 12, 16, c.onAccent),
+    check: icon('M5 12l5 5 9-10', 12, 16, c.onAccent, forms.tick),
+    dash: forms.mixed === 'square' ? `<rect x="4" y="4" width="8" height="8" rx="1" fill="${c.accentText}"/>` : icon('M6 12h12', 12, 16, c.onAccent, forms.tick),
     'dash-accent': icon('M6 12h12', 10, 16, dot),
-    radio: `<circle cx="8" cy="8" r="4" fill="${dot}"/>`,
+    radio: `<circle cx="8" cy="8" r="${forms.dot / 2}" fill="${dot}"/>`,
+    ...(forms.popupArrow === 'both' ? { both: icon(upAndDown, 16, 16, theme.parts.dropdown.rest.fg!) } : {}),
   };
 }
 

@@ -243,7 +243,6 @@ State sheets for checking on Linux: `tools/states/gtk3.py` and `tools/states/qt.
 
 - Version 0.3.0 was tested on MX Linux 25.4 in a virtual machine and, more briefly, in a live session of Xubuntu 26.04; not on a real HiDPI screen.
 - The FeatherPad text area, the galculator display and the Geany editor take colours from their own settings. Firefox has its own look and follows only the dark or light mode.
-- Programs that use libhandy (dconf Editor, Passwords and Keys, Print Settings, PDF Arranger, GNOME Help) always use Adwaita: the library does not read GTK 3 themes.
 - VLC and luckyBackup are written in Qt 5 and stay light until `qt5-gtk2-platformtheme` is installed (`sudo apt install qt5-gtk2-platformtheme`). luckyBackup sets the colours of its labels itself, and some are hard to see on a dark background.
 - Qt programs started from a terminal with `sudo` look different: `sudo` does not pass `QT_QPA_PLATFORMTHEME` to them. Started from the menu, they look right.
 - In Qt programs the selected row has a medium tone of the accent, not the colour GTK programs have: MX Tools also write labels in the selection colour, while MX Conky and MX Network Assistant put plain text and icons on it. Both stay readable, but the contrast of that text and those icons is lower than elsewhere.

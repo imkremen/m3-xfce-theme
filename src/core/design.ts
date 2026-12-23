@@ -80,6 +80,8 @@ export interface Part extends Look {
   /** Selected in a window without focus. */
   inactive?: Look;
   marker?: Marker;
+  /** The same line under the pointer. */
+  hint?: Marker;
   /**
    * Focus line: its distance from the edge, negative inside. `ring` lies on the edge itself, `underline` at the
    * bottom edge, `glow` is a soft ring outside.
@@ -187,6 +189,38 @@ export interface WindowButtons {
 }
 
 /**
+ * Forms that are not a matter of size and colour. A style names only those that differ from `usualForms`,
+ * and a target draws what its toolkit can.
+ */
+export interface Forms {
+  /** Width of the line of a tick and diameter of the dot of a radio button, on their grids of 24 and 16. */
+  tick: number;
+  dot: number;
+  /** What a check box shows when it is ticked in part. */
+  mixed: 'dash' | 'square';
+  /** Ticks in a menu: in their boxes, or alone. */
+  menuMarks: 'box' | 'plain';
+  /** Arrow of a drop-down list: down, or up and down. */
+  popupArrow: 'down' | 'both';
+  /** Thickness of progress and level bars. */
+  progress: number;
+  /** Colour of the empty part of a slider, if it is not that of a progress bar. */
+  rail?: string;
+  /** Length of the handle of a slider, if it is not round. */
+  knob?: number;
+  /** Width of a scroll bar while the pointer is elsewhere, if it differs. */
+  scrollRest?: number;
+  /** Ground on which all tabs of a row lie. */
+  tray?: string;
+  /** Ground of a frame with a heading, which then has no line. */
+  group?: string;
+  searchRadius?: number;
+  /** Buttons at the end of a number field, if they do not look like those of a panel. */
+  spinButton?: Look & { height: number; radius: number };
+}
+export const usualForms: Forms = { tick: 2, dot: 8, mixed: 'dash', menuMarks: 'box', popupArrow: 'down', progress: 4 };
+
+/**
  * Icons. There is one tile for every subject, whether a device, a program or a setting: any two of them
  * can meet in one window. Only folders are darker, and only messages have a colour of their own.
  */
@@ -215,6 +249,7 @@ export interface Design {
   metrics: Metrics;
   parts: Parts;
   windowButtons: WindowButtons;
+  forms: Forms;
   icons: IconLooks;
   /** The 16 colours of a terminal in its own order, on the background of a list. */
   terminal: string[];
@@ -249,8 +284,10 @@ export const menuLine = ({ border, rest }: Part): string => {
 export const ringOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => one.inset);
 export const haloOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => !one.inset && !one.blur);
 
-/** Text of a disabled part where the toolkit has no opacity. */
-export const disabledText = ({ surfaces, metrics }: Design, surface: string): string => overlay(surface, surfaces.text, metrics.disabled);
+/** Colour of a disabled part where the toolkit has no opacity. */
+export const faded = ({ metrics }: Design, surface: string, color: string): string => overlay(surface, color, metrics.disabled);
+
+export const disabledText = (design: Design, surface: string): string => faded(design, surface, design.surfaces.text);
 
 /**
  * Selection in Qt programs. They write text in this colour on the window and on cards, and they also put

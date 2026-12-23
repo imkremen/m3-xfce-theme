@@ -1,5 +1,5 @@
 import { minimum, overlay } from '../../core/colour.ts';
-import type { Design, Metrics, Mode, Surfaces } from '../../core/design.ts';
+import { usualForms, type Design, type Metrics, type Mode, type Surfaces } from '../../core/design.ts';
 import type { Values } from '../../core/options.ts';
 import { bordered, clear, flatIcons, flatMetrics, flatOptions, flatParts, messages, onto, reach, readableAt, solid, toneOf } from '../flat.ts';
 import type { Style } from '../style.ts';
@@ -7,7 +7,7 @@ import { terminalColours } from '../terminal.ts';
 
 /**
  * After Fluent 2: small corners, a border that is darker below, a short line beside what is selected, a line under the
- * field that has the focus. The greys, corners and durations are those of packages/tokens in
+ * field that has the focus, a ring with a dot in a radio button, a thin progress bar. The greys, corners and durations are those of packages/tokens in
  * https://github.com/microsoft/fluentui (MIT License, Copyright (c) Microsoft Corporation).
  */
 
@@ -68,6 +68,8 @@ function design(values: Values, mode: Mode): Design {
     menuGround: card, border, focus: metrics.focusOffset, fieldFocus: 'underline',
   });
   const mark = { side: 'left', color: accentText, thickness: 3, length: 16 } as const;
+  const ring = { inset: true, spread: metrics.markOutline, color: accentText };
+  const quietTab = { bg: clear(window, text, text, readable, touch).rest.bg! };
   const close = reach('#C42B1C', ['#FFFFFF'], readable, '#000000');
   const closing = { hover: { bg: close, fg: '#FFFFFF' }, pressed: { bg: overlay(close, '#000000', 0.15), fg: '#FFFFFF' } };
   return {
@@ -76,7 +78,10 @@ function design(values: Values, mode: Mode): Design {
       ...parts,
       closeButton: { ...parts.closeButton, ...closing },
       row: { ...parts.row, marker: mark },
-      tab: { ...parts.tab, selected: clear(window, text, text, readable, touch), marker: { ...mark, side: 'bottom' } },
+      check: { ...parts.check, radius: 2 },
+      radio: { ...parts.radio, selected: { rest: { bg: list, fg: accentText, shadows: [ring] }, hover: {}, pressed: {} } },
+      // Tabs have no ground at all: a grey line follows the pointer, a coloured one shows the open tab.
+      tab: { ...parts.tab, hover: quietTab, pressed: quietTab, selected: clear(window, text, text, readable, touch), marker: { ...mark, side: 'bottom' }, hint: { ...mark, side: 'bottom', color: line } },
       slider: {
         ...parts.slider,
         rest: { bg: accent, shadows: [{ inset: true, spread: 4, color: card }, { spread: 1, color: line }] },
@@ -85,6 +90,10 @@ function design(values: Values, mode: Mode): Design {
       },
     },
     windowButtons: { side: 'right', title: 'left', width: 46, height: metrics.bar, radius: 0, gap: 0, offset: 0, signs: 'always' },
+    forms: {
+      ...usualForms, dot: 10, mixed: 'square', menuMarks: 'plain', progress: highContrast ? 4 : density === 'comfortable' ? 4 : 2, rail: surfaces.outline, scrollRest: 2,
+      spinButton: { ...bordered(clear(card, dim, text, readable, touch), 'transparent'), height: metrics.control - 2, radius: 3 },
+    },
     icons: flatIcons(surfaces, seed, mode),
     terminal: terminalColours(surfaces, mode, readable),
     focusInner: onto(ink),

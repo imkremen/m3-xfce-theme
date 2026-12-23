@@ -1,5 +1,5 @@
-import { haloOf, opaque, plainBorder, ringOf, sharedSelection, type Border, type Layer, type Look, type Paint, type Part, type Shadow, type Theme } from '../core/design.ts';
-import { chevrons, gtkMarks, windowSigns, type Files } from './images.ts';
+import { faded, haloOf, opaque, plainBorder, ringOf, sharedSelection, type Border, type Layer, type Look, type Paint, type Part, type Shadow, type Theme } from '../core/design.ts';
+import { chevrons, gtkMarks, icon, upAndDown, windowSigns, type Files } from './images.ts';
 
 /**
  * Theme for Kvantum, a style of Qt 5 and Qt 6. It takes sizes and text colours from NAME.kvconfig and every shape
@@ -81,7 +81,7 @@ function sheet() {
 
 export function kvantumFiles(theme: Theme): Files {
   const t = theme.metrics;
-  const c = theme.surfaces;
+  const { surfaces: c, forms } = theme;
   const part = theme.parts;
   const art = sheet();
   const chosen = sharedSelection(theme);
@@ -98,12 +98,13 @@ export function kvantumFiles(theme: Theme): Files {
   const line = (radius: number): Shape => ({ radius, rings: [[c.line, 1]] });
 
   /** One element in the states of Kvantum: focused is under the pointer, toggled is switched on or selected. */
-  const states = (id: string, { radius, border, rest, hover, pressed, selected, inactive, marker }: Part, skip: string[] = []): void => {
+  const states = (id: string, { radius, border, rest, hover, pressed, selected, inactive, marker, hint }: Part, skip: string[] = []): void => {
     const shape = (paint: Paint): Shape => ({ radius, fill: paint.bg ?? rest.bg, rings: edges(paint.border ?? rest.border ?? border, { bg: paint.bg ?? rest.bg! }) });
     const all: [string, Paint | undefined][] = [['normal', rest], ['focused', hover], ['pressed', pressed], ['toggled', selected?.rest ?? pressed], ['toggled-inactive', inactive?.rest]];
     for (const [state, paint] of all) {
       if (!paint || skip.includes(state)) continue;
-      art.box(`${id}-${state}`, { ...shape(paint), below: marker?.side === 'bottom' && state === 'toggled' ? [marker.color, marker.thickness - 1] : undefined });
+      const below = state === 'toggled' ? marker : state === 'normal' ? undefined : hint;
+      art.box(`${id}-${state}`, { ...shape(paint), below: below?.side === 'bottom' ? [below.color, below.thickness - 1] : undefined });
     }
     art.rounded(`${id}-normal`);
   };
@@ -126,7 +127,8 @@ export function kvantumFiles(theme: Theme): Files {
   const underline = field.focus === 'underline';
   art.box('field-focused', { radius: field.radius, fill: field.rest.bg!, rings: underline ? resting : [[c.focus, t.focusWidth]], below: underline ? [c.accent, t.focusWidth] : undefined });
   art.rounded('field-normal');
-  states('tab', part.tab);
+  // Kvantum draws nothing below a row of tabs, so without the tray a line keeps the open tab apart from the window.
+  states('tab', forms.tray ? { ...part.tab, selected: { ...part.tab.selected!, rest: { ...part.tab.selected!.rest, border: c.line } } } : part.tab);
   ring('tab-focus', part.tab.radius);
   states('menubaritem', part.menubarItem);
   // As in the GTK 2 theme, the item under the pointer looks selected: MX programs count on that.
@@ -140,7 +142,7 @@ export function kvantumFiles(theme: Theme): Files {
 
   art.box('frame-normal', line(0));
   for (const [id, radius] of [['tabframe', t.menuRadius], ['group', t.buttonRadius]] as const) {
-    art.box(`${id}-normal`, line(radius));
+    art.box(`${id}-normal`, id === 'group' && forms.group ? { radius, fill: forms.group } : line(radius));
     art.rounded(`${id}-normal`);
   }
   // Kvantum does not enlarge the corners of a menu, so its radius cannot exceed its padding.
@@ -149,10 +151,15 @@ export function kvantumFiles(theme: Theme): Files {
   art.box('tooltip-normal', { radius: part.tooltip.radius, fill: part.tooltip.rest.bg! });
 
   const groove = t.track / 2;
-  art.box('groove-normal', { radius: groove, fill: c.track });
+  art.box('groove-normal', { radius: groove, fill: forms.rail ?? c.track });
   art.box('groove-toggled', { radius: groove, fill: c.accent });
   art.add('groove-tick-normal', 5, 1, (x, y) => art.rect(x, y, 5, 1, c.outline));
-  for (const state of ['normal', 'disabled']) art.box(`fill-${state}`, { radius: groove, fill: c.accent });
+  for (const state of ['normal', 'disabled']) art.box(`fill-${state}`, { radius: forms.progress / 2, fill: c.accent });
+
+  // Progress bars have a groove of their own where it does not look like that of sliders.
+  const bar = forms.progress / 2;
+  const ownBar = forms.progress !== t.track || forms.rail !== undefined;
+  if (ownBar) art.box('progress-normal', { radius: bar, fill: c.track });
 
   // Marks sit in a larger square, so that their glow fits in.
   const glow = (shadow: Shadow | undefined, x: number, y: number, size: number, radius: number): string =>
@@ -176,22 +183,37 @@ export function kvantumFiles(theme: Theme): Files {
   mark('checkbox', part.check, marks.check);
   for (const state of ['normal', 'focused']) {
     art.add(`checkbox-tristate-${state}`, 16, 16, (x, y) =>
-      `<rect x="${x}" y="${y}" width="16" height="16" rx="${(part.check.radius * 16) / t.mark}" ${art.paint(part.check.selected!.rest.bg!)}/><g transform="translate(${x} ${y})">${marks.dash}</g>`);
+      (forms.mixed === 'square'
+        ? `<rect x="${x + 0.5}" y="${y + 0.5}" width="15" height="15" rx="${(part.check.radius * 16) / t.mark - 0.5}" ${art.paint(c.list)} stroke="${c.accentText}"/>`
+        : `<rect x="${x}" y="${y}" width="16" height="16" rx="${(part.check.radius * 16) / t.mark}" ${art.paint(part.check.selected!.rest.bg!)}/>`) + `<g transform="translate(${x} ${y})">${marks.dash}</g>`);
   }
   mark('radio', part.radio, marks.radio);
-  for (const [state, paint] of [['normal', part.slider.rest], ['focused', part.slider.hover], ['pressed', part.slider.pressed], ['disabled', { bg: c.outline }]] as [string, Paint][]) {
+  if (forms.menuMarks === 'plain') {
+    // Kvantum prefers shapes with this prefix in a menu.
+    for (const kind of ['checkbox', 'radio']) for (const [state, color] of [['normal', part.menuItem.rest.fg!], ['focused', part.menuItem.selected!.rest.fg!]] as const) {
+      art.add(`menu-${kind}-${state}`, 16, 16, () => '');
+      for (const [on, path] of [['checked', 'M5 12l5 5 9-10'], ['tristate', 'M6 12h12']] as const) {
+        art.add(`menu-${kind}-${on}-${state}`, 16, 16, (x, y) => `<g transform="translate(${x} ${y})">${icon(path, 14, 16, color, forms.tick)}</g>`);
+      }
+    }
+  }
+  for (const [state, paint] of [['normal', part.slider.rest], ['focused', part.slider.hover], ['pressed', part.slider.pressed], ['disabled', { bg: faded(theme, c.window, opaque(part.slider.rest.bg!)) }]] as [string, Paint][]) {
     const all = t.mark + 2 * t.halo;
+    const more = (forms.knob ?? t.mark) - t.mark;
     const halo = haloOf(paint) ?? haloOf(part.slider.rest);
     const core = ringOf(paint) ?? ringOf(part.slider.rest);
-    art.add(`handle-${state}`, all, all, (x, y) => {
-      const circle = (r: number, color: string | Layer): string => `<circle cx="${x + all / 2}" cy="${y + all / 2}" r="${r}" ${art.paint(color)}/>`;
-      return `${halo ? circle(t.mark / 2 + halo.spread!, halo.color) : ''}${core ? circle(t.mark / 2, core.color) : ''}${circle(t.mark / 2 - (core?.spread ?? 0), paint.bg ?? part.slider.rest.bg!)}`;
+    art.add(`handle-${state}`, all + more, all, (x, y) => {
+      const [cx, cy] = [x + all / 2, y + all / 2];
+      const shape = (r: number, color: string | Layer): string =>
+        more ? `<rect x="${cx - r}" y="${cy - r}" width="${2 * r + more}" height="${2 * r}" rx="${r}" ${art.paint(color)}/>` : `<circle cx="${cx}" cy="${cy}" r="${r}" ${art.paint(color)}/>`;
+      return `${halo ? shape(t.mark / 2 + halo.spread!, halo.color) : ''}${core ? shape(t.mark / 2, core.color) : ''}${shape(t.mark / 2 - (core?.spread ?? 0), paint.bg ?? part.slider.rest.bg!)}`;
     });
   }
-  const { bar, area } = t.scroll;
+  const { bar: full, area } = t.scroll;
   for (const state of ['normal', 'focused', 'pressed'] as const) {
+    const wide = state === 'normal' ? forms.scrollRest ?? full : full;
     const { bg } = part.scrollbar[state === 'normal' ? 'rest' : state === 'focused' ? 'hover' : 'pressed'];
-    art.box(`thumb-${state}`, { radius: bar / 2, inset: (area - bar) / 2, fill: bg! });
+    art.box(`thumb-${state}`, { radius: wide / 2, inset: (area - wide) / 2, fill: bg! });
   }
 
   /** Line drawings on the 24x24 grid of the icons. */
@@ -206,7 +228,7 @@ export function kvantumFiles(theme: Theme): Files {
   };
   arrows('arrow', { ...part.barButton, selected: part.barButton.selected! });
   arrows('button-arrow', { ...part.button, selected: part.button.selected! });
-  arrows('combo-arrow', part.dropdown, { down: chevrons.down! });
+  arrows('combo-arrow', part.dropdown, { down: forms.popupArrow === 'both' ? upAndDown : chevrons.down! });
   arrows('branch', { ...part.expander }, { plus: chevrons.right!, minus: chevrons.down! });
   for (const [name, path] of Object.entries(windowSigns)) {
     for (const [state, color] of [['normal', c.dim], ['focused', c.text], ['pressed', c.text], ['disabled', off]] as const) sign(`window-${name}-${state}`, path, color);
@@ -271,14 +293,14 @@ export function kvantumFiles(theme: Theme): Files {
     menu_separator_height: separator,
     spread_header: true,
     spread_progressbar: true,
-    progressbar_thickness: t.track,
+    progressbar_thickness: forms.progress,
     splitter_width: 7,
     scroll_width: area,
     scroll_min_extent: t.scroll.length,
     scroll_arrows: false,
     slider_width: t.track,
     slider_handle_width: t.mark + 2 * t.halo,
-    slider_handle_length: t.mark + 2 * t.halo,
+    slider_handle_length: (forms.knob ?? t.mark) + 2 * t.halo,
     check_size: t.mark,
     dark_titlebar: theme.mode === 'dark',
   });
@@ -322,7 +344,7 @@ export function kvantumFiles(theme: Theme): Files {
   section('Focus', { ...frame('focus', t.focusWidth), interior: false, 'frame.patternsize': 0 });
 
   section('GenericFrame', { ...frame('frame', 1), interior: false, 'text.shadow': 0 });
-  section('GroupBox', { ...frame('group', 4, t.buttonRadius), interior: false, ...margins(2, 2), 'text.normal.color': c.text, 'text.shadow': 0 });
+  section('GroupBox', { ...frame('group', 4, t.buttonRadius), ...(forms.group ? inside('group') : { interior: false }), ...margins(2, 2), 'text.normal.color': c.text, 'text.shadow': 0 });
   section('TabFrame', { ...frame('tabframe', 4, t.menuRadius), interior: false });
   section('TabBarFrame', { ...bare, 'text.shadow': 0 });
   section('Tab', { ...control('tab', part.tab), focusFrame: true, 'indicator.element': 'tab', 'indicator.size': 14 });
@@ -348,8 +370,8 @@ export function kvantumFiles(theme: Theme): Files {
 
   section('Slider', { ...frame('groove', groove), ...inside('groove') });
   section('SliderCursor', { frame: false, ...inside('handle') });
-  section('Progressbar', { ...frame('groove', groove), ...inside('groove'), ...margins(0, 4), 'text.normal.color': c.dim, 'text.focus.color': c.dim, 'text.press.color': c.dim, 'text.toggle.color': c.dim, 'text.bold': false, 'text.shadow': 0 });
-  section('ProgressbarContents', { ...frame('fill', groove), ...inside('fill') });
+  section('Progressbar', { ...(ownBar ? { ...frame('progress', bar), ...inside('progress') } : { ...frame('groove', groove), ...inside('groove') }), ...margins(0, 4), 'text.normal.color': c.dim, 'text.focus.color': c.dim, 'text.press.color': c.dim, 'text.toggle.color': c.dim, 'text.bold': false, 'text.shadow': 0 });
+  section('ProgressbarContents', { ...frame('fill', forms.progress / 2), ...inside('fill') });
   section('Scrollbar', { ...bare, 'indicator.element': nothing, 'indicator.size': 0 });
   section('ScrollbarGroove', { ...bare, 'interior.element': nothing });
   section('ScrollbarSlider', { ...frame('thumb', area / 2), ...inside('thumb'), 'indicator.element': nothing, 'indicator.size': 0 });

@@ -19,13 +19,14 @@ const lines: SurfaceName[] = ['accent', 'outline', 'focus'];
 const marks: PartName[] = ['check', 'radio', 'switch', 'switchHandle', 'slider', 'scrollbar'];
 
 /** The contrast of all text of a design, in every part and state, and of the lines that say where a control is. */
-export function readings({ surfaces, parts, terminal, readable }: Design): Reading[] {
+export function readings({ surfaces, parts, forms, terminal, readable }: Design): Reading[] {
   const found: Reading[] = [];
   for (const [text, places] of texts) for (const place of places) found.push({ what: `${text} on ${place}`, ratio: contrast(surfaces[text], surfaces[place]), wanted: readable });
   for (const line of lines) for (const place of ['window', 'list'] as const) found.push({ what: `${line} line on ${place}`, ratio: contrast(surfaces[line], surfaces[place]), wanted: minimum.outline });
+  if (forms.group) for (const text of ['text', 'dim', 'accentText'] as const) found.push({ what: `${text} on group`, ratio: contrast(surfaces[text], forms.group), wanted: readable });
   // The first one is a ground, not a text.
   terminal.forEach((color, i) => i && found.push({ what: `terminal colour ${i}`, ratio: contrast(color, surfaces.list), wanted: readable }));
-  for (const [name, part] of Object.entries(parts) as [PartName, Part][]) {
+  for (const [name, part] of Object.entries(forms.spinButton ? { ...parts, spinButton: forms.spinButton } : parts) as [PartName, Part][]) {
     const looks: [string, Look | undefined][] = [['', part], ['selected ', part.selected], ['inactive ', part.inactive]];
     for (const [when, look] of looks) {
       if (!look || (marks.includes(name) && !(when && look.rest.bg && look.rest.fg))) continue;

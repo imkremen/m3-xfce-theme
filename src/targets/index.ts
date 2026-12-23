@@ -52,6 +52,8 @@ export const targets = {
       '': {
         'gtk-2.0/gtkrc': gtk2Rc(theme),
         'gtk-3.0/gtk.css': gtk3Css(theme),
+        // Programs of libhandy take a dark theme only if it has this file; without it they fall back to Adwaita.
+        ...(theme.mode === 'dark' ? { 'gtk-3.0/gtk-dark.css': '@import url("gtk.css");\n' } : {}),
         'gtk-4.0/gtk.css': gtk4Css(theme),
         // For ~/.config/gtk-4.0, see the steps.
         'gtk-4.0/libadwaita.css': header(theme) + adwaitaColors(theme.surfaces),

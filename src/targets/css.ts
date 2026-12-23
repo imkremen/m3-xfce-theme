@@ -221,7 +221,10 @@ treeview.view:selected:hover { ${paint(part.cell.selected!.hover)} }
 check.view:checked:selected, check.view:indeterminate:selected, .view check:checked:selected, .view check:indeterminate:selected,
 check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, .view check:checked:selected:backdrop, .view check:indeterminate:selected:backdrop { ${paint(part.check.selected!.rest)} }
 check.view:selected:not(:checked):not(:indeterminate), radio.view:selected { background-color: transparent; }
-${lostMarks ? `check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }\n` : ''}/* What is disabled fades once: labels inside parts that are already faded have full opacity. */
+${lostMarks ? `check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }
+/* In a window without focus the row is grey, and the marks are as usual. */
+check.view:selected:backdrop, radio.view:selected:backdrop { ${paint(part.check.rest)} }
+check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, radio.view:checked:selected:backdrop { ${paint({ ...part.radio.selected!.rest, shadows: [] })} }\n` : ''}/* What is disabled fades once: labels inside parts that are already faded have full opacity. */
 label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${t.disabled}; }
 ${['checkbutton', 'radiobutton', 'entry', 'spinbutton', 'scale', 'menuitem', 'modelbutton', 'switch', 'label', 'progressbar'].map((n) => `${n}:disabled label, ${n}:disabled image`).join(', ')} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme, c.list)}; }
