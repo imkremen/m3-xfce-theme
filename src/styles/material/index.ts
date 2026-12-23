@@ -118,8 +118,8 @@ export function parts(theme: Material): Record<PartName, Part> {
     /** Opens the main menu: only its drawing has the colour of the theme. */
     menuButton: { ...button, ...layered('accent', look.window), selected: tonal },
     /** Its neighbours would cover an outer line, so in a row of joined buttons focus is inside. */
-    outlinedButton: { ...button, padding: [2, t.buttonPadding, t.buttonPadding], border: look.outline, ...layered('accent', look.window), selected: tonal, focus: -4 },
-    dropdown: { ...button, padding: [2, t.itemPadding, t.buttonPadding], border: look.outline, ...layered('accent', look.window) },
+    outlinedButton: { ...button, padding: [2, t.buttonPadding, t.buttonPadding], border: look.outline, ...layered('item', look.window), selected: tonal, focus: -4 },
+    dropdown: { ...button, padding: [2, t.itemPadding, t.buttonPadding], border: look.outline, ...layered('item', look.window) },
     windowButton: { ...button, padding: [0, 0, 0], ...layered('item', look.raised) },
     closeButton: { ...button, padding: [0, 0, 0], ...field },
     minimizeButton: { ...button, padding: [0, 0, 0], ...layered('item', look.raised) },

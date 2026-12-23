@@ -70,6 +70,9 @@ const statusTones: Record<Contrast, Record<Mode, [number, number, number, number
 /** Quiet buttons and selected rows, where the library turns light into dark and the other way round. */
 const quietTones: Partial<Record<Contrast, Record<Mode, number>>> = { medium: { dark: 32, light: 78 }, high: { dark: 33, light: 66 } };
 
+/** The most colour of quiet buttons and selected rows; Vibrant of 2025 has 56. */
+const quietest = 24;
+
 /** At more contrast the 2025 rules leave the accent of the dark theme as it was: the lowest tone it may have. */
 const accentTones: Record<Contrast, number> = { standard: 0, medium: 87, high: 93 };
 
@@ -98,8 +101,10 @@ export function createPalette(seed: string, mode: Mode, variant: Variant = 'tona
     neutralPalette: TonalPalette.fromHueAndChroma(hue, model.neutralPalette.chroma * strength),
     neutralVariantPalette: TonalPalette.fromHueAndChroma(hue, model.neutralVariantPalette.chroma * strength),
   });
-  // On a coloured background quiet buttons would look grey, that is disabled.
-  const secondary = tint > 1 ? TonalPalette.fromHueAndChroma(accents.secondaryPalette.hue, Math.max(accents.secondaryPalette.chroma, ground.neutralPalette.chroma * 1.4)) : accents.secondaryPalette;
+  // Quiet buttons and selected rows are everywhere, so vibrant colours do not make them as strong as the accent.
+  // On a coloured background they would look grey, that is disabled.
+  const quietChroma = Math.max(Math.min(accents.secondaryPalette.chroma, quietest), tint > 1 ? ground.neutralPalette.chroma * 1.4 : 0);
+  const secondary = TonalPalette.fromHueAndChroma(accents.secondaryPalette.hue, quietChroma);
   // A light red or yellow has no room for that much colour, so light backgrounds of 2 are also halfway in tone.
   const middle = tint === 2 && !dark ? Object.fromEntries(surfaceNames.map((role) => {
     const tone = (roles[role].getTone(ground) + roles[role].getTone(models[3]!)) / 2;
