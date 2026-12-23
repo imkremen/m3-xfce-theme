@@ -1,7 +1,9 @@
 import { minimum, overlay } from '../../core/colour.ts';
 import { opaque, type Design, type IconLooks, type Layer, type Look, type Metrics, type Mode, type Paint, type Part, type PartName, type Shadow, type SurfaceName, type Surfaces } from '../../core/design.ts';
+import type { Option } from '../../core/options.ts';
 import type { Style } from '../style.ts';
 import { terminalColours } from '../terminal.ts';
+import { createCmfPalette } from './cmf.ts';
 import { contrastNames, createPalette, tints, variantNames, type Contrast, type Palette, type Role, type Tint, type Variant } from './palette.ts';
 import { checkContrast, type KindName, type Report, type State } from './states.ts';
 import { densities, sizes, tokens, type Density } from './tokens.ts';
@@ -21,7 +23,9 @@ export interface Choice {
 }
 
 /** The choice with its colours: what the functions below make the design from. */
-export interface Material extends Omit<Choice, 'tint'> {
+export interface Material extends Omit<Choice, 'variant' | 'tint'> {
+  /** The scheme of the palette, to say where the theme comes from. */
+  scheme: string;
   palette: Palette;
   states: Record<KindName, State>;
 }
@@ -186,14 +190,17 @@ function icons(c: Surfaces): IconLooks {
 
 /** Colours for a choice, and how readable they are. Throws when some text is not. */
 export function colouring(choice: Choice): { material: Material; report: Report } {
-  const { tint, ...rest } = choice;
-  const palette = createPalette(choice.seed, choice.mode, choice.variant, choice.contrast, tint);
-  const report = checkContrast(palette, choice.contrast === 'high' ? minimum.textHigh : minimum.text);
-  return { material: { ...rest, palette, states: report.states }, report };
+  const { tint, variant, ...rest } = choice;
+  return checked({ ...rest, scheme: variant, palette: createPalette(choice.seed, choice.mode, variant, choice.contrast, tint) });
+}
+
+function checked(coloured: Omit<Material, 'states'>): { material: Material; report: Report } {
+  const report = checkContrast(coloured.palette, coloured.contrast === 'high' ? minimum.textHigh : minimum.text);
+  return { material: { ...coloured, states: report.states }, report };
 }
 
 export function describe(theme: Material): Design {
-  const { seed, mode, variant, contrast } = theme;
+  const { seed, mode, scheme, contrast } = theme;
   const c = surfaces(theme);
   const t = sizes(theme.density);
   const highContrast = contrast === 'high';
@@ -208,7 +215,7 @@ export function describe(theme: Material): Design {
   };
   return {
     style: 'Material 3',
-    origin: `${seed}, ${mode}, ${variant}${contrast === 'standard' ? '' : `, ${contrast} contrast`}`,
+    origin: `${seed}, ${mode}, ${scheme}${contrast === 'standard' ? '' : `, ${contrast} contrast`}`,
     mode,
     highContrast,
     surfaces: c,
@@ -223,18 +230,34 @@ export function describe(theme: Material): Design {
 
 const titled = (values: readonly (string | number)[], titles: string[]): { value: string; title: string }[] => values.map((value, i) => ({ value: String(value), title: titles[i]! }));
 
+const seed: Option = { key: 'seed', type: 'colour', title: 'Colour', default: '#6750A4' };
+const sizeAndContrast: Option[] = [
+  { key: 'density', type: 'choice', title: 'Buttons and rows', values: titled(densities, ['Normal', 'Large, for touch']), default: 'compact', sizes: true },
+  { key: 'contrast', type: 'choice', title: 'Contrast', values: titled(contrastNames, ['Usual', 'Higher', 'Highest']), default: 'standard' },
+];
+
 export const material: Style = {
   id: 'material',
-  title: 'Material',
+  title: 'Material 2025',
   options: [
-    { key: 'seed', type: 'colour', title: 'Colour', default: '#6750A4' },
-    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant', 'Muted', 'Exact']), default: 'tonal' },
+    seed,
+    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant', 'Muted']), default: 'tonal' },
     { key: 'tint', type: 'choice', title: 'Background tint', values: titled(tints, ['None', 'Subtle', 'Medium', 'Strong']), default: '1' },
-    { key: 'density', type: 'choice', title: 'Buttons and rows', values: titled(densities, ['Normal', 'Large, for touch']), default: 'compact', sizes: true },
-    { key: 'contrast', type: 'choice', title: 'Contrast', values: titled(contrastNames, ['Usual', 'Higher', 'Highest']), default: 'standard' },
+    ...sizeAndContrast,
   ],
   design(values, mode) {
     const { tint, ...rest } = values as unknown as Omit<Choice, 'mode'>;
     return describe(colouring({ ...rest, mode, tint: Number(tint) as Tint }).material);
+  },
+};
+
+/** The same shapes with the colours of 2026: those rules define one scheme, which leaves neither the kind of colours nor the tint to choose. */
+export const material2026: Style = {
+  id: 'material-2026',
+  title: 'Material 2026',
+  options: [seed, ...sizeAndContrast],
+  design(values, mode) {
+    const choice = values as unknown as Pick<Choice, 'seed' | 'density' | 'contrast'>;
+    return describe(checked({ ...choice, mode, scheme: 'cmf', palette: createCmfPalette(choice.seed, mode, choice.contrast) }).material);
   },
 };

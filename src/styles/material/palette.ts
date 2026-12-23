@@ -2,16 +2,15 @@ import { DynamicScheme, Hct, MaterialDynamicColors, SchemeExpressive, SchemeNeut
 
 import type { Mode } from '../../core/design.ts';
 import { normalizeSeed } from '../../core/options.ts';
-import { cmf } from './cmf.ts';
 
 const schemes = { tonal: SchemeTonalSpot, vibrant: SchemeVibrant, neutral: SchemeNeutral };
-export type Variant = keyof typeof schemes | 'cmf';
-export const variantNames: Variant[] = ['tonal', 'vibrant', 'neutral', 'cmf'];
+export type Variant = keyof typeof schemes;
+export const variantNames = Object.keys(schemes) as Variant[];
 
 export const contrastNames = ['standard', 'medium', 'high'] as const;
 export type Contrast = (typeof contrastNames)[number];
 /** Medium is the 0.5 of the specification, but quiet text of the dark theme would hardly change there. */
-const levels: Record<Contrast, Record<Mode, number>> = { standard: { dark: 0, light: 0 }, medium: { dark: 0.75, light: 0.5 }, high: { dark: 1, light: 1 } };
+export const levels: Record<Contrast, Record<Mode, number>> = { standard: { dark: 0, light: 0 }, medium: { dark: 0.75, light: 0.5 }, high: { dark: 1, light: 1 } };
 
 /** Edition of the specification that says which tone and chroma a role has. 2026 is only for its one new scheme, CMF (`cmf.ts`). */
 const rules = '2025';
@@ -68,11 +67,15 @@ const statusTones: Record<Contrast, Record<Mode, [number, number, number, number
   medium: { dark: [85, 93, 30, 95], light: [33, 27, 90, 5] },
   high: { dark: [90, 96, 80, 0], light: [25, 20, 30, 100] },
 };
+export function statusColours(contrast: Contrast, mode: Mode): Record<(typeof statusNames)[number], number> {
+  const [ok, wr, wrc, owrc] = statusTones[contrast][mode];
+  return { ok: green.tone(ok), wr: amber.tone(wr), wrc: amber.tone(wrc), owrc: amber.tone(owrc) };
+}
 /** Quiet buttons and selected rows, where the library turns light into dark and the other way round. */
-const quietTones: Partial<Record<Contrast, Record<Mode, number>>> = { medium: { dark: 32, light: 78 }, high: { dark: 33, light: 66 } };
+export const quietTones: Partial<Record<Contrast, Record<Mode, number>>> = { medium: { dark: 32, light: 78 }, high: { dark: 33, light: 66 } };
 
 /** The most colour of quiet buttons and selected rows; Vibrant of 2025 has 56. */
-const quietest = 24;
+export const quietest = 24;
 
 /** At more contrast the 2025 rules leave the accent of the dark theme as it was: the lowest tone it may have. */
 const accentTones: Record<Contrast, number> = { standard: 0, medium: 87, high: 93 };
@@ -80,9 +83,8 @@ const accentTones: Record<Contrast, number> = { standard: 0, medium: 87, high: 9
 export function createPalette(seed: string, mode: Mode, variant: Variant = 'tonal', contrast: Contrast = 'standard', tint: Tint = 1): Palette {
   const source = Hct.fromInt(argbFromHex(normalizeSeed(seed)));
   const dark = mode === 'dark';
+  const accents = new schemes[variant](source, dark, levels[contrast][mode], rules, 'phone');
   const models = grounds.map((Scheme) => new Scheme(source, dark, levels[contrast][mode], rules, 'phone'));
-  const chosen = variant === 'cmf' ? cmf(source, dark, levels[contrast][mode], models) : undefined;
-  const accents = chosen?.scheme ?? new schemes[variant as keyof typeof schemes](source, dark, levels[contrast][mode], rules, 'phone');
   const model = models[tint]!;
   const { hue } = accents.primaryPalette;
   // By the rules 2 is the same as 1 for a light red seed and the same as 3 for a dark yellow one, so here it is halfway between them.
@@ -112,23 +114,19 @@ export function createPalette(seed: string, mode: Mode, variant: Variant = 'tona
     const tone = (roles[role].getTone(ground) + roles[role].getTone(models[3]!)) / 2;
     return [role, Hct.from(hue, ground.neutralPalette.chroma * (roles[role].chromaMultiplier?.(ground) ?? 1), tone).toInt()];
   })) : {};
-  const [ok, wr, wrc, owrc] = statusTones[contrast][mode];
-  const status = { ok: green.tone(ok), wr: amber.tone(wr), wrc: amber.tone(wrc), owrc: amber.tone(owrc) };
-  const tones = { p: roles.p.getTone(accents), ...chosen?.tones };
-  const exact = Object.fromEntries(Object.entries(chosen?.tones ?? {}).map(([role, tone]) =>
-    [role, (['t', 'tc', 'otc'].includes(role) ? accents.tertiaryPalette : accents.primaryPalette).tone(tone)]));
+  const status = statusColours(contrast, mode);
   const quietTone = roles.sc.getTone(accents);
   // At more contrast the library inverts secondaryContainer, and many programs put icons in the
   // plain text colour on it (buttons, selected rows). A middle tone keeps both readable.
   const quiet = quietTones[contrast]?.[mode];
-  const own: Partial<Record<string, number>> = { ...middle, ...exact, ...(quiet === undefined
+  const own: Partial<Record<string, number>> = { ...middle, ...(quiet === undefined
     // Marks in the accent lie on selected parts, so these stay dark enough for them.
     ? { sc: secondary.tone(dark ? Math.min(28, quietTone) : quietTone), osc: secondary.tone(roles.osc.getTone(accents)) }
     : {
         sc: secondary.tone(quiet),
         osc: roles.on.getArgb(ground),
         // The rules would give text on the accent a softer tone than at the usual contrast.
-        p: accents.primaryPalette.tone(dark ? Math.max(accentTones[contrast], tones.p) : tones.p),
+        p: accents.primaryPalette.tone(dark ? Math.max(accentTones[contrast], roles.p.getTone(accents)) : roles.p.getTone(accents)),
         op: accents.primaryPalette.tone(dark ? 0 : 100),
       }) };
   return Object.fromEntries([

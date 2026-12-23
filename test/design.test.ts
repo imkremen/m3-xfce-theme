@@ -46,7 +46,7 @@ test('every combination of the options of Material can be read', () => {
   const [material] = styles;
   const options = material!.options.filter((option) => option.type !== 'colour' && option.key !== 'density');
   const combinations = options.reduce<Record<string, string>[]>((all, option) => all.flatMap((one) => (option.type === 'colour' ? [] : valuesOf(option).map((value) => ({ ...one, [option.key]: value })))), [{}]);
-  assert.equal(combinations.length, 4 * 4 * 3);
+  assert.equal(combinations.length, 3 * 4 * 3);
   for (const seed of ['#6750A4', '#984717', '#36618E', '#FFFF00', '#808080']) for (const mode of ['dark', 'light'] as const) for (const values of combinations) {
     const design = material!.design(complete(material!.options, { seed, ...values }), mode);
     const label = `${seed} ${mode} ${JSON.stringify(values)}`;
@@ -61,9 +61,9 @@ test('every combination of the options of Material can be read', () => {
 test('Colours change only the accents, the tint only the backgrounds and their text', () => {
   const grounds = ['window', 'list', 'raised', 'dialog', 'base', 'track', 'text', 'dim', 'line', 'outline'] as const;
   for (const mode of ['dark', 'light'] as const) for (const { seed } of wheel) {
-    const surfaces = (variant: 'tonal' | 'vibrant' | 'neutral' | 'cmf', tint: 0 | 1 | 2 | 3) => themeOf({ seed, mode, variant, tint }).theme.surfaces;
+    const surfaces = (variant: 'tonal' | 'vibrant' | 'neutral', tint: 0 | 1 | 2 | 3) => themeOf({ seed, mode, variant, tint }).theme.surfaces;
     const usual = surfaces('tonal', 1);
-    for (const variant of ['vibrant', 'neutral', 'cmf'] as const) {
+    for (const variant of ['vibrant', 'neutral'] as const) {
       const other = surfaces(variant, 1);
       assert.deepEqual(grounds.map((name) => other[name]), grounds.map((name) => usual[name]), `${seed} ${mode} ${variant}`);
       assert.notEqual(other.accent, usual.accent, `${seed} ${mode} ${variant}`);
@@ -72,13 +72,23 @@ test('Colours change only the accents, the tint only the backgrounds and their t
   }
 });
 
-test('CMF keeps the chosen colour as the accent where it can be read', () => {
+test('Material 2026 keeps the chosen colour as the accent and is readable with any colour', () => {
+  const surfaces = (seed: string, mode: 'dark' | 'light') => themeOf({ style: 'material-2026', seed, mode }).theme.surfaces;
   // One light enough for the dark theme, one dark enough for the light one.
-  assert.equal(themeOf({ seed: '#8CC8FF', mode: 'dark', variant: 'cmf' }).theme.surfaces.accent, '#8CC8FF');
-  assert.equal(themeOf({ seed: '#A01050', mode: 'light', variant: 'cmf' }).theme.surfaces.accent, '#A01050');
-  for (const mode of ['dark', 'light'] as const) for (const { seed } of wheel) {
-    const { accent, error } = themeOf({ seed, mode, variant: 'cmf' }).theme.surfaces;
-    assert.notEqual(accent, error, `${seed} ${mode}`);
+  assert.equal(surfaces('#8CC8FF', 'dark').accent, '#8CC8FF');
+  assert.equal(surfaces('#A01050', 'light').accent, '#A01050');
+  const style = styles.find(({ id }) => id === 'material-2026')!;
+  assert.deepEqual(style.options.map(({ key }) => key), ['seed', 'density', 'contrast']);
+  for (const seed of [...wheel.map((one) => one.seed), '#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF', '#000000', '#FFFFFF', '#808080']) for (const mode of ['dark', 'light'] as const) {
+    for (const level of ['standard', 'medium', 'high']) {
+      const label = `${seed} ${mode} ${level}`;
+      const design = style.design(complete(style.options, { seed, contrast: level }), mode);
+      assert.deepEqual(unreadable(design), [], label);
+      const quiet = String(design.parts.button.rest.bg);
+      assert.ok(contrast(design.surfaces.text, quiet) >= design.readable, label);
+      assert.ok(contrast(design.surfaces.accent, quiet) >= 3, label);
+    }
+    assert.notEqual(surfaces(seed, mode).accent, surfaces(seed, mode).error, `${seed} ${mode}`);
   }
 });
 

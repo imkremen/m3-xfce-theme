@@ -4,7 +4,7 @@ Accepted 2026-12-22. Carried out 2026-12-23: steps 1 to 6 of the move and part o
 
 How what was built differs from the description below:
 - a state writes down only what differs from rest, the remainder follows one rule; the disabled state is common to all (`metrics.disabled`);
-- there are no gradients and no different corners of one element yet: none of the three styles needs them;
+- there are no gradients and no different corners of one element yet: none of the styles needs them;
 - the schedule, the icon set, its corners and logos lie in files of their own next to the choice, not in the theme file: the engine will take them over;
 - the generator describes the preview not as SVG but as steps of drawing (`src/targets/preview.ts`): so text stays Pango text with its language and shortening, and the window draws the wallpaper. The window asks a running `gjs`, and without it takes the same steps and colours from `wheel.json`;
 - a target returns its steps for the whole theme (`steps`, kinds in `src/targets/steps.ts`), and says on which desktops it is needed and where its folders go; `theme.json` holds both lists. `tools/steps.py` carries the steps out, `tools/journal.py` undoes them backwards. The kinds of steps are `xfconf`, `gsettings`, `file`, `folder`, `css` and `adapter`; there is no `ini`, because Kvantum needs more than a line and stays an adapter. The panel, picom, the tray and the copy for root stay in `apply.sh`;
