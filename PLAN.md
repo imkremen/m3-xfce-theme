@@ -61,7 +61,7 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - a medium contrast level, 0.5 (`--contrast medium`, "Higher" in the window);
    - the Material rules of 2025, since 2026-12-23 the only ones;
    - colour from the wallpaper: up to four found colours next to the button, and for grey pictures the new palette `neutral`;
-   - leave the two-colour CMF scheme (the rules of 2026) until it is in npm: 0.4.0 does not have it;
+   - done: the CMF scheme of the 2026 rules with one colour (`src/styles/material/cmf.ts`). Left: its second colour, and the library's own code once npm has it (0.4.0 does not);
    - done: the 16 terminal colours through HCT (`src/styles/terminal.ts`).
 9. Terminals and editors. Done, seen in Xfce Terminal 1.1.3 and Mousepad 0.6.1 under Xvfb, not checked in the VM: schemes for Xfce Terminal, kitty, Alacritty and GtkSourceView among the presets of the programs, and `--programs on` lets Xfce Terminal, kitty and Mousepad follow the theme. kitty and Alacritty were not run. The same choice is a tick in the window. Left: other programs through the files of item 5.
 10. Accessibility, cursors, paths:

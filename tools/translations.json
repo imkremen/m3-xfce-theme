@@ -95,6 +95,7 @@
   "Higher": "ከፍ ያለ",
   "Highest": "ከፍተኛ",
   "Muted": "የደበዘዙ",
+  "Exact": "ትክክለኛ",
   "Terminal and text editor in the colours of the theme": "ተርሚናል እና የጽሑፍ አርታዒ በገጽታው ቀለሞች",
   "Open Qt and GTK 4 programs change after a restart": "ክፍት የQt እና GTK 4 ፕሮግራሞች ዳግም ከተከፈቱ በኋላ ይለወጣሉ"
  },
@@ -194,6 +195,7 @@
   "Higher": "أعلى",
   "Highest": "الأعلى",
   "Muted": "خافتة",
+  "Exact": "مطابقة",
   "Terminal and text editor in the colours of the theme": "الطرفية ومحرر النصوص بألوان السمة",
   "Open Qt and GTK 4 programs change after a restart": "تتغير برامج Qt وGTK 4 المفتوحة بعد إعادة تشغيلها"
  },
@@ -293,6 +295,7 @@
   "Higher": "По-висок",
   "Highest": "Най-висок",
   "Muted": "Приглушени",
+  "Exact": "Точни",
   "Terminal and text editor in the colours of the theme": "Терминалът и текстовият редактор в цветовете на темата",
   "Open Qt and GTK 4 programs change after a restart": "Отворените програми с Qt и GTK 4 се променят след рестартирането им"
  },
@@ -392,6 +395,7 @@
   "Higher": "Més alt",
   "Highest": "Màxim",
   "Muted": "Apagats",
+  "Exact": "Exactes",
   "Terminal and text editor in the colours of the theme": "Terminal i editor de text amb els colors del tema",
   "Open Qt and GTK 4 programs change after a restart": "Els programes Qt i GTK 4 oberts canvien quan es reinicien"
  },
@@ -491,6 +495,7 @@
   "Higher": "Vyšší",
   "Highest": "Nejvyšší",
   "Muted": "Tlumené",
+  "Exact": "Přesné",
   "Terminal and text editor in the colours of the theme": "Terminál a textový editor v barvách motivu",
   "Open Qt and GTK 4 programs change after a restart": "Otevřené programy Qt a GTK 4 se změní po restartu"
  },
@@ -590,6 +595,7 @@
   "Higher": "Højere",
   "Highest": "Højest",
   "Muted": "Dæmpede",
+  "Exact": "Nøjagtige",
   "Terminal and text editor in the colours of the theme": "Terminal og teksteditor i temaets farver",
   "Open Qt and GTK 4 programs change after a restart": "Åbne Qt- og GTK 4-programmer skifter efter en genstart"
  },
@@ -689,6 +695,7 @@
   "Higher": "Höher",
   "Highest": "Am höchsten",
   "Muted": "Gedämpft",
+  "Exact": "Exakt",
   "Terminal and text editor in the colours of the theme": "Terminal und Texteditor in den Farben des Themas",
   "Open Qt and GTK 4 programs change after a restart": "Offene Qt- und GTK-4-Programme ändern sich nach einem Neustart"
  },
@@ -788,6 +795,7 @@
   "Higher": "Υψηλότερη",
   "Highest": "Υψηλότατη",
   "Muted": "Απαλά",
+  "Exact": "Ακριβή",
   "Terminal and text editor in the colours of the theme": "Τερματικό και επεξεργαστής κειμένου στα χρώματα του θέματος",
   "Open Qt and GTK 4 programs change after a restart": "Τα ανοιχτά προγράμματα Qt και GTK 4 αλλάζουν μετά από επανεκκίνησή τους"
  },
@@ -887,6 +895,7 @@
   "Higher": "Más alto",
   "Highest": "Máximo",
   "Muted": "Apagados",
+  "Exact": "Exactos",
   "Terminal and text editor in the colours of the theme": "Terminal y editor de texto con los colores del tema",
   "Open Qt and GTK 4 programs change after a restart": "Los programas Qt y GTK 4 abiertos cambian al reiniciarlos"
  },
@@ -986,6 +995,7 @@
   "Higher": "Suurem",
   "Highest": "Suurim",
   "Muted": "Tuhmid",
+  "Exact": "Täpsed",
   "Terminal and text editor in the colours of the theme": "Terminal ja tekstiredaktor teema värvides",
   "Open Qt and GTK 4 programs change after a restart": "Avatud Qt ja GTK 4 programmid muutuvad pärast taaskäivitamist"
  },
@@ -1085,6 +1095,7 @@
   "Higher": "Handiagoa",
   "Highest": "Handiena",
   "Muted": "Motelduak",
+  "Exact": "Zehatzak",
   "Terminal and text editor in the colours of the theme": "Terminala eta testu-editorea gaiaren koloreetan",
   "Open Qt and GTK 4 programs change after a restart": "Irekita dauden Qt eta GTK 4 programak berrabiarazi ondoren aldatzen dira"
  },
@@ -1184,6 +1195,7 @@
   "Higher": "بیشتر",
   "Highest": "بیشترین",
   "Muted": "ملایم",
+  "Exact": "دقیق",
   "Terminal and text editor in the colours of the theme": "پایانه و ویرایشگر متن با رنگ‌های پوسته",
   "Open Qt and GTK 4 programs change after a restart": "برنامه‌های باز Qt و GTK 4 پس از راه‌اندازی دوباره تغییر می‌کنند"
  },
@@ -1283,6 +1295,7 @@
   "Higher": "Suurempi",
   "Highest": "Suurin",
   "Muted": "Hillityt",
+  "Exact": "Tarkat",
   "Terminal and text editor in the colours of the theme": "Pääte ja tekstieditori teeman väreissä",
   "Open Qt and GTK 4 programs change after a restart": "Avoinna olevat Qt- ja GTK 4 -ohjelmat muuttuvat uudelleenkäynnistyksen jälkeen"
  },
@@ -1382,6 +1395,7 @@
   "Higher": "Mas mataas",
   "Highest": "Pinakamataas",
   "Muted": "Mapusyaw",
+  "Exact": "Eksakto",
   "Terminal and text editor in the colours of the theme": "Terminal at text editor sa mga kulay ng tema",
   "Open Qt and GTK 4 programs change after a restart": "Magbabago ang mga bukas na programang Qt at GTK 4 kapag binuksan muli"
  },
@@ -1481,6 +1495,7 @@
   "Higher": "Plus élevé",
   "Highest": "Maximal",
   "Muted": "Sourdes",
+  "Exact": "Exactes",
   "Terminal and text editor in the colours of the theme": "Terminal et éditeur de texte aux couleurs du thème",
   "Open Qt and GTK 4 programs change after a restart": "Les programmes Qt et GTK 4 ouverts changent après leur redémarrage"
  },
@@ -1580,6 +1595,7 @@
   "Higher": "Máis alto",
   "Highest": "Máximo",
   "Muted": "Apagadas",
+  "Exact": "Exactas",
   "Terminal and text editor in the colours of the theme": "Terminal e editor de texto coas cores do tema",
   "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos cambian ao reinicialos"
  },
@@ -1679,6 +1695,7 @@
   "Higher": "גבוהה יותר",
   "Highest": "הגבוהה ביותר",
   "Muted": "עמומים",
+  "Exact": "מדויקים",
   "Terminal and text editor in the colours of the theme": "מסוף ועורך טקסט בצבעי ערכת הנושא",
   "Open Qt and GTK 4 programs change after a restart": "תוכניות Qt ו-GTK 4 פתוחות ישתנו לאחר הפעלה מחדש"
  },
@@ -1778,6 +1795,7 @@
   "Higher": "अधिक",
   "Highest": "सबसे अधिक",
   "Muted": "हल्के",
+  "Exact": "सटीक",
   "Terminal and text editor in the colours of the theme": "टर्मिनल और टेक्स्ट एडिटर थीम के रंगों में",
   "Open Qt and GTK 4 programs change after a restart": "खुले Qt और GTK 4 प्रोग्राम दोबारा खोलने पर बदलते हैं"
  },
@@ -1877,6 +1895,7 @@
   "Higher": "Viši",
   "Highest": "Najviši",
   "Muted": "Prigušene",
+  "Exact": "Točne",
   "Terminal and text editor in the colours of the theme": "Terminal i uređivač teksta u bojama teme",
   "Open Qt and GTK 4 programs change after a restart": "Otvoreni programi Qt i GTK 4 mijenjaju se nakon ponovnog pokretanja"
  },
@@ -1976,6 +1995,7 @@
   "Higher": "Nagyobb",
   "Highest": "Legnagyobb",
   "Muted": "Tompa",
+  "Exact": "Pontos",
   "Terminal and text editor in the colours of the theme": "Terminál és szövegszerkesztő a téma színeiben",
   "Open Qt and GTK 4 programs change after a restart": "A megnyitott Qt- és GTK 4-programok újraindítás után változnak meg"
  },
@@ -2075,6 +2095,7 @@
   "Higher": "Lebih tinggi",
   "Highest": "Tertinggi",
   "Muted": "Redup",
+  "Exact": "Persis",
   "Terminal and text editor in the colours of the theme": "Terminal dan editor teks dengan warna tema",
   "Open Qt and GTK 4 programs change after a restart": "Program Qt dan GTK 4 yang terbuka berubah setelah dimulai ulang"
  },
@@ -2174,6 +2195,7 @@
   "Higher": "Meiri",
   "Highest": "Mest",
   "Muted": "Daufir",
+  "Exact": "Nákvæmir",
   "Terminal and text editor in the colours of the theme": "Skjáhermir og textaritill í litum þemans",
   "Open Qt and GTK 4 programs change after a restart": "Opin Qt- og GTK 4-forrit breytast eftir endurræsingu"
  },
@@ -2273,6 +2295,7 @@
   "Higher": "Più alto",
   "Highest": "Massimo",
   "Muted": "Smorzati",
+  "Exact": "Esatti",
   "Terminal and text editor in the colours of the theme": "Terminale ed editor di testo nei colori del tema",
   "Open Qt and GTK 4 programs change after a restart": "I programmi Qt e GTK 4 aperti cambiano dopo il riavvio"
  },
@@ -2372,6 +2395,7 @@
   "Higher": "高め",
   "Highest": "最高",
   "Muted": "控えめ",
+  "Exact": "正確",
   "Terminal and text editor in the colours of the theme": "端末とテキストエディターもテーマの配色にする",
   "Open Qt and GTK 4 programs change after a restart": "開いている Qt と GTK 4 のプログラムは再起動後に変わります"
  },
@@ -2471,6 +2495,7 @@
   "Higher": "უფრო მაღალი",
   "Highest": "უმაღლესი",
   "Muted": "მკრთალი",
+  "Exact": "ზუსტი",
   "Terminal and text editor in the colours of the theme": "ტერმინალი და ტექსტური რედაქტორი თემის ფერებში",
   "Open Qt and GTK 4 programs change after a restart": "გახსნილი Qt და GTK 4 პროგრამები გადატვირთვის შემდეგ შეიცვლება"
  },
@@ -2570,6 +2595,7 @@
   "Higher": "Жоғарырақ",
   "Highest": "Ең жоғары",
   "Muted": "Бәсең",
+  "Exact": "Дәл",
   "Terminal and text editor in the colours of the theme": "Терминал мен мәтін редакторы тақырып түстерінде",
   "Open Qt and GTK 4 programs change after a restart": "Ашық Qt және GTK 4 бағдарламалары қайта іске қосылғаннан кейін өзгереді"
  },
@@ -2669,6 +2695,7 @@
   "Higher": "높게",
   "Highest": "가장 높게",
   "Muted": "은은하게",
+  "Exact": "정확하게",
   "Terminal and text editor in the colours of the theme": "터미널과 텍스트 편집기도 테마 색상으로",
   "Open Qt and GTK 4 programs change after a restart": "열려 있는 Qt 및 GTK 4 프로그램은 다시 시작하면 바뀝니다"
  },
@@ -2768,6 +2795,7 @@
   "Higher": "Didesnis",
   "Highest": "Didžiausias",
   "Muted": "Prislopintos",
+  "Exact": "Tikslios",
   "Terminal and text editor in the colours of the theme": "Terminalas ir teksto rengyklė temos spalvomis",
   "Open Qt and GTK 4 programs change after a restart": "Atvertos Qt ir GTK 4 programos pasikeičia paleidus iš naujo"
  },
@@ -2867,6 +2895,7 @@
   "Higher": "Повисок",
   "Highest": "Највисок",
   "Muted": "Пригушени",
+  "Exact": "Точни",
   "Terminal and text editor in the colours of the theme": "Терминал и уредувач на текст во боите на темата",
   "Open Qt and GTK 4 programs change after a restart": "Отворените програми со Qt и GTK 4 се менуваат по рестартирање"
  },
@@ -2966,6 +2995,7 @@
   "Higher": "अधिक",
   "Highest": "सर्वाधिक",
   "Muted": "फिकट",
+  "Exact": "अचूक",
   "Terminal and text editor in the colours of the theme": "टर्मिनल आणि मजकूर संपादक थीमच्या रंगांत",
   "Open Qt and GTK 4 programs change after a restart": "उघडे Qt आणि GTK 4 प्रोग्राम पुन्हा सुरू केल्यावर बदलतात"
  },
@@ -3065,6 +3095,7 @@
   "Higher": "Høyere",
   "Highest": "Høyest",
   "Muted": "Dempede",
+  "Exact": "Nøyaktige",
   "Terminal and text editor in the colours of the theme": "Terminal og tekstredigerer i temaets farger",
   "Open Qt and GTK 4 programs change after a restart": "Åpne Qt- og GTK 4-programmer endres etter omstart"
  },
@@ -3164,6 +3195,7 @@
   "Higher": "Hoger",
   "Highest": "Hoogst",
   "Muted": "Gedempt",
+  "Exact": "Exact",
   "Terminal and text editor in the colours of the theme": "Terminal en teksteditor in de kleuren van het thema",
   "Open Qt and GTK 4 programs change after a restart": "Geopende Qt- en GTK 4-programma’s veranderen na een herstart"
  },
@@ -3263,6 +3295,7 @@
   "Higher": "Wyższy",
   "Highest": "Najwyższy",
   "Muted": "Stonowane",
+  "Exact": "Dokładne",
   "Terminal and text editor in the colours of the theme": "Terminal i edytor tekstu w kolorach motywu",
   "Open Qt and GTK 4 programs change after a restart": "Otwarte programy Qt i GTK 4 zmienią się po ponownym uruchomieniu"
  },
@@ -3362,6 +3395,7 @@
   "Higher": "Mais alto",
   "Highest": "Máximo",
   "Muted": "Suaves",
+  "Exact": "Exatas",
   "Terminal and text editor in the colours of the theme": "Terminal e editor de texto nas cores do tema",
   "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos mudam depois de reiniciados"
  },
@@ -3461,6 +3495,7 @@
   "Higher": "Mais alto",
   "Highest": "Máximo",
   "Muted": "Suaves",
+  "Exact": "Exatas",
   "Terminal and text editor in the colours of the theme": "Terminal e editor de texto nas cores do tema",
   "Open Qt and GTK 4 programs change after a restart": "Os programas Qt e GTK 4 abertos mudam depois de reiniciados"
  },
@@ -3560,6 +3595,7 @@
   "Higher": "Mai ridicat",
   "Highest": "Maxim",
   "Muted": "Estompate",
+  "Exact": "Exacte",
   "Terminal and text editor in the colours of the theme": "Terminal și editor de text în culorile temei",
   "Open Qt and GTK 4 programs change after a restart": "Programele Qt și GTK 4 deschise se schimbă după repornire"
  },
@@ -3659,6 +3695,7 @@
   "Higher": "Повышенный",
   "Highest": "Самый высокий",
   "Muted": "Приглушённые",
+  "Exact": "Точные",
   "Terminal and text editor in the colours of the theme": "Терминал и текстовый редактор в цветах темы",
   "Open Qt and GTK 4 programs change after a restart": "Открытые программы Qt и GTK 4 изменятся после перезапуска"
  },
@@ -3758,6 +3795,7 @@
   "Higher": "Vyšší",
   "Highest": "Najvyšší",
   "Muted": "Tlmené",
+  "Exact": "Presné",
   "Terminal and text editor in the colours of the theme": "Terminál a textový editor vo farbách témy",
   "Open Qt and GTK 4 programs change after a restart": "Otvorené programy Qt a GTK 4 sa zmenia po reštarte"
  },
@@ -3857,6 +3895,7 @@
   "Higher": "Višji",
   "Highest": "Najvišji",
   "Muted": "Zadržane",
+  "Exact": "Točne",
   "Terminal and text editor in the colours of the theme": "Terminal in urejevalnik besedil v barvah teme",
   "Open Qt and GTK 4 programs change after a restart": "Odprti programi Qt in GTK 4 se spremenijo po ponovnem zagonu"
  },
@@ -3956,6 +3995,7 @@
   "Higher": "Më i lartë",
   "Highest": "Më i larti",
   "Muted": "Të zbehta",
+  "Exact": "Të sakta",
   "Terminal and text editor in the colours of the theme": "Terminali dhe redaktori i tekstit me ngjyrat e temës",
   "Open Qt and GTK 4 programs change after a restart": "Programet e hapura Qt dhe GTK 4 ndryshojnë pas rinisjes"
  },
@@ -4055,6 +4095,7 @@
   "Higher": "Виши",
   "Highest": "Највиши",
   "Muted": "Пригушене",
+  "Exact": "Тачне",
   "Terminal and text editor in the colours of the theme": "Терминал и уређивач текста у бојама теме",
   "Open Qt and GTK 4 programs change after a restart": "Отворени програми Qt и GTK 4 мењају се после поновног покретања"
  },
@@ -4154,6 +4195,7 @@
   "Higher": "Högre",
   "Highest": "Högst",
   "Muted": "Dämpade",
+  "Exact": "Exakta",
   "Terminal and text editor in the colours of the theme": "Terminal och textredigerare i temats färger",
   "Open Qt and GTK 4 programs change after a restart": "Öppna Qt- och GTK 4-program ändras efter en omstart"
  },
@@ -4253,6 +4295,7 @@
   "Higher": "สูงขึ้น",
   "Highest": "สูงสุด",
   "Muted": "หม่น",
+  "Exact": "ตรงตามที่เลือก",
   "Terminal and text editor in the colours of the theme": "เทอร์มินัลและโปรแกรมแก้ไขข้อความใช้สีของธีม",
   "Open Qt and GTK 4 programs change after a restart": "โปรแกรม Qt และ GTK 4 ที่เปิดอยู่จะเปลี่ยนหลังเริ่มใหม่"
  },
@@ -4352,6 +4395,7 @@
   "Higher": "Daha yüksek",
   "Highest": "En yüksek",
   "Muted": "Soluk",
+  "Exact": "Tam",
   "Terminal and text editor in the colours of the theme": "Uçbirim ve metin düzenleyici temanın renklerinde",
   "Open Qt and GTK 4 programs change after a restart": "Açık Qt ve GTK 4 programları yeniden başlatılınca değişir"
  },
@@ -4451,6 +4495,7 @@
   "Higher": "Вищий",
   "Highest": "Найвищий",
   "Muted": "Приглушені",
+  "Exact": "Точні",
   "Terminal and text editor in the colours of the theme": "Термінал і текстовий редактор у кольорах теми",
   "Open Qt and GTK 4 programs change after a restart": "Відкриті програми Qt і GTK 4 зміняться після перезапуску"
  },
@@ -4550,6 +4595,7 @@
   "Higher": "Cao hơn",
   "Highest": "Cao nhất",
   "Muted": "Trầm",
+  "Exact": "Chính xác",
   "Terminal and text editor in the colours of the theme": "Thiết bị đầu cuối và trình soạn thảo theo màu của chủ đề",
   "Open Qt and GTK 4 programs change after a restart": "Các chương trình Qt và GTK 4 đang mở sẽ đổi sau khi khởi động lại"
  },
@@ -4649,6 +4695,7 @@
   "Higher": "较高",
   "Highest": "最高",
   "Muted": "低调",
+  "Exact": "精确",
   "Terminal and text editor in the colours of the theme": "终端和文本编辑器也使用主题颜色",
   "Open Qt and GTK 4 programs change after a restart": "已打开的 Qt 和 GTK 4 程序重启后才会改变"
  },
@@ -4748,6 +4795,7 @@
   "Higher": "較高",
   "Highest": "最高",
   "Muted": "低調",
+  "Exact": "精確",
   "Terminal and text editor in the colours of the theme": "終端機和文字編輯器也使用主題顏色",
   "Open Qt and GTK 4 programs change after a restart": "已開啟的 Qt 和 GTK 4 程式重新啟動後才會改變"
  }

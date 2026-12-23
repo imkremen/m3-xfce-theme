@@ -228,7 +228,7 @@ export const material: Style = {
   title: 'Material',
   options: [
     { key: 'seed', type: 'colour', title: 'Colour', default: '#6750A4' },
-    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant', 'Muted']), default: 'tonal' },
+    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant', 'Muted', 'Exact']), default: 'tonal' },
     { key: 'tint', type: 'choice', title: 'Background tint', values: titled(tints, ['None', 'Subtle', 'Medium', 'Strong']), default: '1' },
     { key: 'density', type: 'choice', title: 'Buttons and rows', values: titled(densities, ['Normal', 'Large, for touch']), default: 'compact', sizes: true },
     { key: 'contrast', type: 'choice', title: 'Contrast', values: titled(contrastNames, ['Usual', 'Higher', 'Highest']), default: 'standard' },
