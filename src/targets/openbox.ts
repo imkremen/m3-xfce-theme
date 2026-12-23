@@ -1,4 +1,4 @@
-import { disabledText, opaque, plainBorder, type Theme } from '../core/design.ts';
+import { disabledText, menuLine, opaque, type Theme } from '../core/design.ts';
 import type { Files } from './images.ts';
 
 /**
@@ -155,7 +155,7 @@ export function openboxFiles(theme: Theme): Files {
   const menu = opaque(part.menu.rest.bg!);
   const item = part.menuItem;
   const chosen = part.row.selected!.rest;
-  const line = (part.menu.border && plainBorder(part.menu.border, menu)) ?? c.line;
+  const line = menuLine(part.menu);
   files.themerc = `# ${theme.name}: generated from ${theme.origin}.
 border.width: 1
 # Also the space between buttons, which are about 18 px wide here.

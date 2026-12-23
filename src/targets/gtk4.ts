@@ -1,4 +1,4 @@
-import { disabledText, type PartName, type Surfaces, type Theme } from '../core/design.ts';
+import { disabledText, menuLine, type PartName, type Surfaces, type Theme } from '../core/design.ts';
 import { commonCss, defineColors, header, hoverText, namedColors } from './css.ts';
 import { box, cssColor, focus, look, paint, square, windowButtons } from './emit.ts';
 
@@ -80,7 +80,7 @@ ${look('combobox > box.linked > entry + button.combo', part.fieldButton)}
 
 /* Menu and tooltip */
 popover > contents { ${box(part.menu)} ${paint(part.menu.rest)} box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
-popover > arrow { border: 1px solid ${c.line}; background-color: ${cssColor(part.menu.rest.bg!)}; }
+popover > arrow { border: 1px solid ${menuLine(part.menu)}; background-color: ${cssColor(part.menu.rest.bg!)}; }
 popover.background { background-color: transparent; }
 popover listview, popover list { background-color: transparent; }
 ${look('modelbutton, popover.menu modelbutton', part.menuItem)}

@@ -136,3 +136,15 @@ test('one version everywhere', () => {
   assert.equal((JSON.parse(read('package.json')) as { version: string }).version, version);
   assert.ok(read('tools/apply.sh').includes(`\nversion=${version}\n`));
 });
+
+test('a menu of Material has no line in the light theme and a faint one in the dark, at more contrast the full one', () => {
+  const menu = (mode: 'dark' | 'light', level = 'standard') => {
+    const { surfaces, parts } = make({ style: 'material', options: { contrast: level }, overrides: {} }, mode).theme;
+    return { border: parts.menu.border as string, ground: surfaces.raised, line: surfaces.line };
+  };
+  assert.equal(menu('light').border, 'transparent');
+  const dark = menu('dark');
+  assert.ok(contrast(dark.border, dark.ground) > 1.05, 'seen');
+  assert.ok(contrast(dark.border, dark.ground) < contrast(dark.line, dark.ground), 'fainter than other lines');
+  for (const mode of ['dark', 'light'] as const) for (const level of ['medium', 'high']) assert.equal(menu(mode, level).border, menu(mode, level).line);
+});

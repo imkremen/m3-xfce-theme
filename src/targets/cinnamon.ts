@@ -1,4 +1,4 @@
-import { opaque, plainBorder, type Colour, type Look, type Paint, type Part, type Theme } from '../core/design.ts';
+import { menuLine, opaque, plainBorder, type Colour, type Look, type Paint, type Part, type Theme } from '../core/design.ts';
 import { header } from './css.ts';
 
 /**
@@ -65,7 +65,7 @@ ${look('.window-list-item-box, .grouped-window-list-item-box', part.barButton, c
 .window-list-item-box:focus, .grouped-window-list-item-box:focus { ${paint(part.barButton.selected!.rest, c.raised)} ${mark(c.accent)} }
 
 /* Menus of applets and context menus */
-.popup-menu-boxpointer { -arrow-border-radius: ${part.menu.radius}px; -arrow-background-color: ${menuGround}; -arrow-border-width: 1px; -arrow-border-color: ${c.line}; -arrow-base: 0; -arrow-rise: 0; }
+.popup-menu-boxpointer { -arrow-border-radius: ${part.menu.radius}px; -arrow-background-color: ${menuGround}; -arrow-border-width: 1px; -arrow-border-color: ${menuLine(part.menu)}; -arrow-base: 0; -arrow-rise: 0; }
 .popup-menu, .menu { color: ${c.text}; }
 .popup-menu-content { padding: ${t.menuPadding}px 0; }
 .popup-menu-item { ${box(part.menuItem)} spacing: 8px; }
