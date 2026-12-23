@@ -20,7 +20,7 @@ const isChoice = (option: Option): option is ChoiceOption | SwitchOption => opti
 
 /** Everything the window has to know about a style: its options, and how each choice looks. */
 function describe({ id, title, options, design }: Style) {
-  const choices = options.filter(isChoice).filter((option) => !option.live);
+  const choices = options.filter(isChoice);
   const sizes = choices.filter((option) => option.type === 'choice' && option.sizes);
   const colours = choices.filter((option) => !sizes.includes(option));
   const key = (values: Values): string => Object.values(values).join(' ');

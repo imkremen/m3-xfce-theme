@@ -26,7 +26,7 @@ The easiest way to choose is the Onecoat window (below). The choice is kept in a
 { "format": 1, "style": "pearl", "options": { "seed": "#36618E", "contrast": "high" }, "mode": "light" }
 ```
 
-`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has the `contrast` `medium`, `variant` (`tonal`, `vibrant`, `neutral`), `tint` (`0` to `3`) and `rules` (`2021`, `2025`: the edition of the Material specification). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
+`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has the `contrast` `medium`, `variant` (`tonal`, `vibrant`, `neutral`) and `tint` (`0` to `3`). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
 
 For Material there is also a short form, a name:
 
@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--rules`: `2021` (default) or `2025`, where the accent is calmer and dark backgrounds are darker. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `openbox`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `openbox`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
