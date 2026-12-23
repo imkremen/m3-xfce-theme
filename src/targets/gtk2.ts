@@ -88,19 +88,19 @@ ${engine(`roundness = ${part.field.radius}
     border_colors = {"${c.line}", "${c.line}"}`)}
 }
 
-/* Qt малює фокус напису й підкладку головної кнопки зразком вікна: форма має збігатися з кнопкою. */
+/* Qt draws the focus of a label and the ground of the default button with the sample of a window: the shape has to match the button. */
 style "window" {
 ${engine(`roundness = ${part.button.radius}`)}
 }
 
-/* Контур фокуса кнопки в Qt має йти довкола неї, а не другим контуром усередині. */
+/* The focus outline of a button in Qt has to go around it, not as a second outline inside. */
 style "qtbutton" {
   GtkWidget::interior-focus = 0
   GtkWidget::focus-line-width = 1
   GtkWidget::focus-padding = 0
 }
 
-/* Подвійна стрілка списку інакше заввишки 3 px. */
+/* The double arrow of a list is 3 px high otherwise. */
 style "combo" {
 ${engine('arrowstyle = 2')}
 }
@@ -142,13 +142,13 @@ ${engine(`colorize_scrollbar = TRUE
     border_colors = {"${c.window}", "${c.window}"}`)}
 }
 
-/* Вибраний рядок списку, як у GTK 3. */
+/* The selected row of a list, as in GTK 3. */
 style "list" {
 ${rcColors({ ...part.row, rest: { bg: c.list, fg: c.text }, pressed: part.row.inactive!.rest }, disabled, 'base')}
 }
 
-/* Фокус поля в Qt лише всередині: зовнішній вона малює нерівно й закриває ним курсор. */
-/* Зразки Qt: тло списків, текстів і полів там одне, а кольором виділення програми ще й пишуть. */
+/* The focus of a field in Qt is only inside: it draws an outer one unevenly and covers the cursor with it. */
+/* The samples of Qt: lists, texts and fields have one background there, and programs also write in the colour of the selection. */
 style "qt" {
   GtkWidget::interior-focus = 1
 ${rcColors({ ...part.row, rest: { bg: c.list, fg: c.text }, hover: {}, pressed: chosen, selected: selection }, { bg: c.window, fg: off }, 'base')}
@@ -182,7 +182,7 @@ ${rc({ ...part.menuItem, hover: part.menuItem.selected!.rest }, { bg: c.raised }
 ${engine(`roundness = ${part.menuItem.radius}`)}
 }
 
-/* Лінію роздільника murrine малює відтінком тла пункту. */
+/* murrine draws the line of a separator in a shade of the background of the item. */
 style "separator" {
   bg[NORMAL] = "${c.line}"
 }

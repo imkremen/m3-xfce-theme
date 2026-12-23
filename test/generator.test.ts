@@ -73,7 +73,7 @@ test('vibrant changes the palette and the default name', () => {
 
 test('the mockup palettes are read and compared', () => {
   assert.equal(Object.keys(readMockPalettes()).length, 3);
-  const blueDark = compare().find((x) => x.name === 'синій' && x.mode === 'dark')!;
+  const blueDark = compare().find((x) => x.name === 'blue' && x.mode === 'dark')!;
   assert.deepEqual(blueDark.differences.map((d) => d.role), ['bg']);
 });
 
@@ -240,7 +240,7 @@ test('high contrast reaches 7:1 in every state and outlines controls', () => {
   }
   const { theme, files } = generate({ seed: '#6750A4', mode: 'dark', contrast: 'high' });
   assert.match(theme.origin, /high contrast/);
-  for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /Високий контраст \*\//);
+  for (const version of ['gtk-3.0', 'gtk-4.0']) assert.match(files[`${version}/gtk.css`] as string, /High contrast \*\//);
 });
 
 test('selection turns grey in unfocused windows, headings and motion are set', () => {

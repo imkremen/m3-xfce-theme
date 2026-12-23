@@ -44,10 +44,10 @@ export function gtk4Css(theme: Theme): string {
   const mark = (selector: string, name: PartName): string => focus(4, selector, part[name], theme);
   const titled = (name: string): string => `headerbar windowcontrols > button.${name}`;
   return `${header(theme)}${namedColors(theme)}${adwaitaColors(c)}${commonCss(theme)}
-/* Заголовки: у відсотках, щоб зростали разом із системним шрифтом */
+/* Headings: in per cent, so that they grow with the system font */
 ${Object.entries(t.headings).map(([name, [size, weight]]) => `.${name} { font-size: ${Math.round((size / t.textSize) * 100)}%; font-weight: ${weight}; }`).join('\n')}
 
-/* Фокус */
+/* Focus */
 ${mark('button, link', 'button')}
 ${mark('checkbutton', 'checkRow')}
 ${mark('switch', 'switch')}
@@ -67,18 +67,18 @@ switch > image { min-width: 0; min-height: 0; -gtk-icon-size: 1px; color: transp
 entry > text > placeholder, spinbutton > text > placeholder { color: ${c.dim}; }
 spinbutton > text { min-width: 28px; background-color: transparent; }
 
-/* Кнопки зі вкладеними вузлами */
+/* Buttons with nested nodes */
 menubutton, dropdown, splitbutton { padding: 0; border: none; background: none; }
 ${look('dropdown > button, combobox > box > button.combo', part.dropdown)}
 dropdown > button, combobox > box > button.combo { ${box(part.dropdown)} }
 dropdown arrow, menubutton arrow, combobox arrow { min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
-/* Список із полем: поле й кнопка мають вигляд одного заповненого поля. */
+/* A list with a field: the field and the button look like one filled field. */
 combobox > box.linked > entry { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 combobox > box.linked > entry + button.combo { ${box(part.fieldButton)} border-top-left-radius: 0; border-bottom-left-radius: 0; }
 ${look('combobox > box.linked > entry + button.combo', part.fieldButton)}
 
-/* Меню й підказка */
+/* Menu and tooltip */
 popover > contents { ${box(part.menu)} ${paint(part.menu.rest)} box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
 popover > arrow { border: 1px solid ${c.line}; background-color: ${cssColor(part.menu.rest.bg!)}; }
 popover.background { background-color: transparent; }
@@ -98,7 +98,7 @@ menubar > item:hover, menubar > item:selected { ${paint(part.menubarItem.hover)}
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; ${paint(part.tooltip.rest)} }
 tooltip > contents, tooltip label { background-color: transparent; color: ${c.onTooltip}; }
 
-/* Вікно */
+/* Window */
 window.csd { border-radius: ${t.windowRadius}px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); outline: 1px solid ${c.line}; outline-offset: -1px; }
 window.csd.maximized, window.csd.fullscreen, window.csd.tiled { border-radius: 0; box-shadow: none; outline: none; }
 window.solid-csd { border-radius: 0; }
@@ -107,14 +107,14 @@ windowcontrols { border-spacing: 0; }
 windowcontrols > button { ${square(part.button, t.control)} padding: 0; }
 ${windowButtons(theme, 'headerbar windowcontrols > button', { close: titled('close'), minimize: titled('minimize'), maximize: titled('maximize') })}
 
-/* Підписи поділок відступають від кружка, який ширший за смугу. */
+/* The labels of the marks keep away from the handle, which is wider than the bar. */
 scale.horizontal marks.top { margin-bottom: ${(t.mark - t.track) / 2}px; }
 scale.horizontal marks.bottom { margin-top: ${(t.mark - t.track) / 2}px; }
 scale.vertical marks.top { margin-right: ${(t.mark - t.track) / 2}px; }
 scale.vertical marks.bottom { margin-left: ${(t.mark - t.track) / 2}px; }
 scale.horizontal value { margin: 0 ${t.halo}px; }
 
-/* Календар */
+/* Calendar */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
 calendar > header { border-bottom: none; }
 calendar > grid > label { border-radius: ${part.cell.radius}px; }
@@ -123,7 +123,7 @@ calendar > grid > label.other-month { color: ${disabledText(theme, c.list)}; }
 calendar > grid > label.today { box-shadow: inset 0 0 0 1px ${c.accent}; }
 calendar > grid > label.day-number:selected { box-shadow: none; ${paint(part.cell.selected!.rest)} }
 
-/* Таблиці */
+/* Tables */
 columnview { background-color: ${c.list}; color: ${c.text}; }
 columnview > header { background-color: ${c.window}; }
 columnview > header > button, treeview.view > header > button { ${box(part.columnHeader)} font-size: ${t.captionSize}px; }

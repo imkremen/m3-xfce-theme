@@ -628,14 +628,14 @@ ${rcColors(part,disabled,area)}`}var flood=color=>`background-color: #FFFFFF; ba
 `}function namedColors(theme){let c=theme.surfaces,chosen=theme.parts.row.selected.rest,names={theme_bg_color:c.window,theme_fg_color:c.text,theme_base_color:c.list,theme_text_color:c.text,theme_selected_bg_color:opaque(chosen.bg),theme_selected_fg_color:chosen.fg,theme_unfocused_bg_color:c.window,theme_unfocused_fg_color:c.text,theme_unfocused_base_color:c.list,theme_unfocused_text_color:c.text,theme_unfocused_selected_bg_color:unfocusedSelection(theme),theme_unfocused_selected_fg_color:c.text,insensitive_bg_color:c.window,insensitive_fg_color:disabledText(theme,c.window),insensitive_base_color:c.list,borders:c.line,unfocused_borders:c.line,link_color:c.accentText,warning_color:c.warning,error_color:c.error,success_color:c.success};return defineColors(names)}function defineColors(named){return`${Object.entries(named).map(([k,v])=>`@define-color ${k} ${v};`).join(`
 `)}
 `}function highContrastCss(c){return`
-/* Високий контраст */
+/* High contrast */
 button.text-button:not(.flat), entry, spinbutton { box-shadow: inset 0 0 0 1px ${c.outline}; }
 scale trough, progressbar trough, levelbar trough { box-shadow: 0 0 0 1px ${c.outline}; }
 row:selected, notebook > header tab:checked { box-shadow: inset 0 0 0 1px ${c.outline}; }
 `}function hoverText({parts:parts2},item){return parts2.menuItem.hover.fg?`${each(item," accelerator")}, ${each(item," label")} { color: inherit; }
 ${each(item," image")} { -gtk-icon-style: symbolic; color: inherit; }
 `:""}function commonCss(theme){let c=theme.surfaces,part=theme.parts,t=theme.metrics,border=`1px solid ${c.line}`,{side,offset}=theme.windowButtons,chosen=part.cell.selected.rest,lostMarks=contrast(c.outline,opaque(chosen.bg))<2&&part.check.selected.rest.bg===chosen.bg;return`
-/* Поверхні */
+/* Surfaces */
 .background { background-color: ${c.window}; color: ${c.text}; }
 .view, textview text, iconview { background-color: ${c.list}; color: ${c.text}; }
 .dim-label, .subtitle { color: ${c.dim}; }
@@ -648,11 +648,11 @@ ${each(item," image")} { -gtk-icon-style: symbolic; color: inherit; }
 selection { background-color: ${c.highlight}; color: ${c.onHighlight}; }
 separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; }
 frame > border, .frame { border: ${border}; border-radius: ${t.buttonRadius}px; }
-/* Рамка, яку програма просить без контуру: лише підпис і вміст. */
+/* A frame that a program wants without an outline: only the label and the content. */
 frame > border.flat, .frame.flat, frame.flat { border: none; border-radius: 0; }
 link, button.link { color: ${c.accentText}; }
 
-/* Кнопки */
+/* Buttons */
 button {
   ${box(part.button)}
   min-width: 0;
@@ -671,7 +671,7 @@ ${look(".linked > button, .outlined",part.outlinedButton)}
 ${look("button.flat:checked, toolbar button:checked, .toolbar button:checked, headerbar button:checked, .titlebar button:checked, .linked > button:checked",part.barButton.selected)}
 ${look("headerbar button.suggested-action, .titlebar button.suggested-action",part.primaryButton)}
 ${look("headerbar button.destructive-action, .titlebar button.destructive-action",part.dangerButton)}
-/* Звичайний значок має сталий колір тексту й зник би на такій кнопці; symbolic бере колір кнопки. */
+/* A normal icon has the fixed colour of text and would vanish on such a button; a symbolic one takes the colour of the button. */
 button:checked image, button.suggested-action image, button.destructive-action image { -gtk-icon-style: symbolic; }
 button.image-button { ${square(part.button,t.control)} padding: 0; }
 button.image-button.text-button { min-width: 0; ${height(t.control,3,edge(part.button))} padding: 3px ${t.buttonPadding}px 3px ${t.itemPadding}px; }
@@ -683,10 +683,10 @@ button.image-button.text-button { min-width: 0; ${height(t.control,3,edge(part.b
 button:disabled { opacity: ${t.disabled}; }
 button:disabled label, button:disabled image { opacity: 1; }
 
-/* Поля */
+/* Fields */
 entry, spinbutton { ${box(part.field)} background-image: none; caret-color: ${c.accentText}; box-shadow: none; }
 ${look("entry, spinbutton",part.field)}
-/* Лічильник має кнопки всередині, тож натискання на них не змінює все поле. */
+/* A spin button has buttons inside, so pressing them does not change the whole field. */
 spinbutton:active { ${paint(part.field.hover)} }
 entry.error, spinbutton.error { box-shadow: inset 0 0 0 ${t.focusWidth}px ${c.error}; }
 entry:disabled, spinbutton:disabled { opacity: ${t.disabled}; }
@@ -697,7 +697,7 @@ spinbutton entry, spinbutton entry:hover, spinbutton entry:active { padding: 0;$
 ${look("spinbutton button",part.barButton)}
 spinbutton button { ${square(part.button,t.control-2*edge(part.field))} padding: 0; border-radius: ${t.fieldRadius}px; }
 
-/* Прапорець і перемикач */
+/* Check box and radio button */
 checkbutton, radiobutton { ${height(part.checkRow.height)} padding: 0 ${part.checkRow.padding[1]}px; }
 check, radio { min-width: ${t.mark}px; ${height(t.mark)} margin: 4px; padding: 0; border: none; background-image: none; ${fade(t.motion.fast,"background-color")} }
 check { border-radius: ${part.check.radius}px; }
@@ -711,7 +711,7 @@ check:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash.png"), url(
 radio:indeterminate { -gtk-icon-source: -gtk-scaled(url("assets/dash-accent.png"), url("assets/dash-accent@2.png")); }
 checkbutton:disabled, radiobutton:disabled { opacity: ${t.disabled}; }
 
-/* Тумблер: два повзунки по 16 + 2 * 3 px дають ширину 44 px */
+/* Switch: two sliders of 16 + 2 * 3 px give a width of 44 px */
 switch { border: none; border-radius: ${part.switch.radius}px; background-image: none; ${fade(t.motion.normal,"background-color")} }
 switch, switch image { color: transparent; }
 switch slider { min-width: ${t.switch.handle}px; ${height(t.switch.handle)} margin: ${(t.switch.height-t.switch.handle)/2}px ${t.switch.margin}px; border: none; border-radius: ${part.switchHandle.radius}px; background-image: none; box-shadow: none; ${fade(t.motion.normal,"background-color")} }
@@ -721,7 +721,7 @@ ${look("switch:checked",part.switch.selected)}${look("switch slider",part.switch
 ${t.switch.grown?`switch:hover slider { min-width: ${t.switch.grown}px; min-height: ${t.switch.grown}px; margin: ${(t.switch.height-t.switch.grown)/2}px ${t.switch.margin-(t.switch.grown-t.switch.handle)/2}px; border-radius: ${t.switch.grown/2}px; }
 `:""}switch:disabled { opacity: ${t.disabled}; }
 
-/* Повзунок, прогрес, прокрутка */
+/* Slider, progress, scrolling */
 scale { ${height(t.control)} min-width: ${t.control}px; padding: 0; }
 scale trough { min-height: ${t.track}px; min-width: ${t.track}px; border: none; border-radius: ${t.track/2}px; background-image: none; background-color: ${c.track}; }
 scale.horizontal trough { margin: ${(t.control-t.track)/2}px ${t.mark/2}px; }
@@ -742,7 +742,7 @@ levelbar block { min-width: ${t.track}px; min-height: ${t.track}px; border: none
 levelbar block.empty { background-color: transparent; }
 levelbar block.low { background-color: ${c.error}; }
 scrollbar { background-color: transparent; border: none; }
-/* Видно ${t.scroll.bar} px, а прозора рамка повзунка розширює зону для миші до ${t.scroll.area} px. */
+/* ${t.scroll.bar} px are visible, and the transparent border of the slider widens the area for the mouse to ${t.scroll.area} px. */
 scrollbar trough { border-radius: ${t.scroll.area/2}px; background-color: transparent; }
 scrollbar:hover trough { background-color: ${c.raised}; }
 scrollbar slider { min-width: ${t.scroll.bar}px; min-height: ${t.scroll.bar}px; margin: 0; border: ${(t.scroll.area-t.scroll.bar)/2}px solid transparent; border-radius: ${t.scroll.area/2}px; background-clip: padding-box; }
@@ -752,7 +752,7 @@ scrollbar.vertical slider { min-height: ${t.scroll.length}px; }
 scrollbar.overlay-indicator:not(.hovering) trough { background-color: transparent; }
 scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider { border-width: 1px; }
 
-/* Заголовок вікна програми */
+/* Title bar of a program window */
 headerbar, .titlebar:not(headerbar) {
   min-height: ${t.bar}px;
   padding: 0 ${side==="right"?offset:12}px 0 ${side==="right"?12:offset}px;
@@ -764,18 +764,18 @@ headerbar, .titlebar:not(headerbar) {
 }
 headerbar:backdrop, .titlebar:not(headerbar):backdrop { background-color: ${c.base}; color: ${c.dim}; }
 
-/* Вкладки */
+/* Tabs */
 notebook { background-color: ${c.window}; }
 notebook > header { padding: 2px 8px; border: none; background-color: ${c.window}; }
 notebook > header tab { ${box(part.tab)} background-image: none; font-weight: ${t.weight}; ${fade(t.motion.fast,"background-color","color")} }
 notebook > header tab { ${paint(part.tab.rest)} }
 notebook > header tab:hover { ${paint(part.tab.hover)} }
 notebook > header tab:checked { ${paint(part.tab.selected.rest)}${marker(part.tab)} }
-/* Рамка з вкладками: тло малює сам notebook, інакше прямокутний вміст перекрив би заокруглені кути. */
+/* Frame with tabs: the notebook itself draws the background, otherwise the rectangular content would cover the rounded corners. */
 notebook.frame > header, notebook.frame > stack:not(:only-child) { background-color: transparent; }
 stackswitcher > button { margin: 0; }
 
-/* Списки */
+/* Lists */
 list, listview, .rich-list { background-color: ${c.list}; color: ${c.text}; }
 row { ${height(part.row.height)} border-radius: ${part.row.radius}px; }
 row.activatable:hover, listview > row:hover { ${paint(part.row.hover)} }
@@ -785,21 +785,21 @@ row.activatable:selected:hover { ${paint(part.row.selected.hover)} }
 .view:selected, iconview:selected, treeview.view:selected { ${paint(part.cell.selected.rest)} }
 treeview.view:hover { ${paint(part.cell.hover)} }
 treeview.view:selected:hover { ${paint(part.cell.selected.hover)} }
-/* Прапорець у клітинці має клас .view, тому тло виділеного рядка перекрило б його власне. */
+/* A check box in a cell has the class .view, so the background of the selected row would cover its own. */
 check.view:checked:selected, check.view:indeterminate:selected, .view check:checked:selected, .view check:indeterminate:selected,
 check.view:checked:selected:backdrop, check.view:indeterminate:selected:backdrop, .view check:checked:selected:backdrop, .view check:indeterminate:selected:backdrop { ${paint(part.check.selected.rest)} }
 check.view:selected:not(:checked):not(:indeterminate), radio.view:selected { background-color: transparent; }
 ${lostMarks?`check.view:selected, radio.view:selected { box-shadow: inset 0 0 0 ${t.markOutline}px ${chosen.fg}; }
-`:""}/* Вимкнене блідне один раз: написи всередині вже блідих частин мають повну непрозорість. */
+`:""}/* What is disabled fades once: labels inside parts that are already faded have full opacity. */
 label:disabled, image:disabled, progressbar:disabled, levelbar:disabled { opacity: ${t.disabled}; }
 ${["checkbutton","radiobutton","entry","spinbutton","scale","menuitem","modelbutton","switch","label","progressbar"].map(n=>`${n}:disabled label, ${n}:disabled image`).join(", ")} { opacity: 1; }
 .view:disabled, treeview.view:disabled, textview text:disabled { color: ${disabledText(theme,c.list)}; }
 rubberband, .rubberband { border: 1px solid ${c.accent}; background-color: alpha(${c.accent}, 0.2); }
-/* Прапорець у клітинці теж має клас .view, але зберігає власне тло. */
+/* A check box in a cell has the class .view too, but keeps its own background. */
 .sidebar, placessidebar { background-color: ${c.window}; border: none; }
 .sidebar list, .sidebar .view:not(check):not(radio), placessidebar list { background-color: ${c.window}; }
 .sidebar .view:not(check):not(radio):selected { ${paint(part.sidebarRow.selected.rest)} }
-/* У вікні без фокуса вибране сіре. Пара кольорів та сама, що в полі, тому її контраст перевірено. */
+/* In a window without focus the selection is grey. The pair of colours is the same as in a field, so its contrast is checked. */
 row:selected:backdrop, row.activatable:selected:backdrop, listview > row:selected:backdrop,
 .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, .sidebar .view:not(check):not(radio):selected:backdrop { ${paint(part.cell.inactive.rest)} }
 row.activatable:selected:backdrop:hover, treeview.view:selected:backdrop:hover { ${paint(part.cell.inactive.hover)} }
@@ -807,20 +807,20 @@ statusbar { font-size: ${t.captionSize}px; color: ${c.dim}; }
 paned > separator { min-width: 1px; min-height: 1px; background-color: ${c.line}; background-image: none; }
 toolbar { padding: 6px 8px; border: none; background-color: ${c.window}; }
 expander { min-width: 16px; min-height: 16px; }
-/* Зупинений індикатор очікування невидимий. */
+/* A stopped spinner is invisible. */
 @keyframes m3-spin { to { -gtk-icon-transform: rotate(1turn); } }
-/* Перше правило нічого не малює. Без жодного правила виду «.x :стан» GTK 3 не помічає, що spinner увімкнули пізніше, і той лишається невидимим. */
+/* The first rule draws nothing. Without any rule of the kind ".x :state" GTK 3 does not notice that a spinner was switched on later, and it stays invisible. */
 .m3-none :hover { opacity: 1; }
 spinner { opacity: 0; background: none; -gtk-icon-source: -gtk-icontheme("process-working-symbolic"); }
 spinner:checked { opacity: 1; animation: m3-spin 1s linear infinite; }
 spinner:checked:disabled { opacity: ${t.disabled}; }
 
-/* Повідомлення */
+/* Messages */
 infobar { ${paint(part.barButton.selected.rest)} }
 infobar.warning { background-color: ${c.warningBand}; color: ${c.onWarningBand}; }
 infobar.error { background-color: ${c.error}; color: ${c.onError}; }
 infobar > revealer > box { padding: 6px 12px; background-color: transparent; color: inherit; }
-/* Кнопки на смузі беруть колір її тексту: власний колір на ній міг би зникнути. */
+/* Buttons on the bar take the colour of its text: their own colour could vanish on it. */
 infobar button, infobar button.flat { ${part.button.border?"border-color: transparent; ":""}background-color: transparent; color: inherit; }
 infobar button.text-button { box-shadow: inset 0 0 0 1px currentColor; }
 infobar button:hover { background-color: alpha(currentColor, ${t.hover}); }
@@ -883,19 +883,19 @@ ${engine(`roundness = ${part.field.radius}
     border_colors = {"${c.line}", "${c.line}"}`)}
 }
 
-/* Qt малює фокус напису й підкладку головної кнопки зразком вікна: форма має збігатися з кнопкою. */
+/* Qt draws the focus of a label and the ground of the default button with the sample of a window: the shape has to match the button. */
 style "window" {
 ${engine(`roundness = ${part.button.radius}`)}
 }
 
-/* Контур фокуса кнопки в Qt має йти довкола неї, а не другим контуром усередині. */
+/* The focus outline of a button in Qt has to go around it, not as a second outline inside. */
 style "qtbutton" {
   GtkWidget::interior-focus = 0
   GtkWidget::focus-line-width = 1
   GtkWidget::focus-padding = 0
 }
 
-/* Подвійна стрілка списку інакше заввишки 3 px. */
+/* The double arrow of a list is 3 px high otherwise. */
 style "combo" {
 ${engine("arrowstyle = 2")}
 }
@@ -937,13 +937,13 @@ ${engine(`colorize_scrollbar = TRUE
     border_colors = {"${c.window}", "${c.window}"}`)}
 }
 
-/* Вибраний рядок списку, як у GTK 3. */
+/* The selected row of a list, as in GTK 3. */
 style "list" {
 ${rcColors({...part.row,rest:{bg:c.list,fg:c.text},pressed:part.row.inactive.rest},disabled,"base")}
 }
 
-/* Фокус поля в Qt лише всередині: зовнішній вона малює нерівно й закриває ним курсор. */
-/* Зразки Qt: тло списків, текстів і полів там одне, а кольором виділення програми ще й пишуть. */
+/* The focus of a field in Qt is only inside: it draws an outer one unevenly and covers the cursor with it. */
+/* The samples of Qt: lists, texts and fields have one background there, and programs also write in the colour of the selection. */
 style "qt" {
   GtkWidget::interior-focus = 1
 ${rcColors({...part.row,rest:{bg:c.list,fg:c.text},hover:{},pressed:chosen,selected:selection},{bg:c.window,fg:off},"base")}
@@ -977,7 +977,7 @@ ${rc({...part.menuItem,hover:part.menuItem.selected.rest},{bg:c.raised})}
 ${engine(`roundness = ${part.menuItem.radius}`)}
 }
 
-/* Лінію роздільника murrine малює відтінком тла пункту. */
+/* murrine draws the line of a separator in a shade of the background of the item. */
 style "separator" {
   bg[NORMAL] = "${c.line}"
 }
@@ -1013,26 +1013,26 @@ ${["GtkEntry","GtkSpinButton","GtkTreeView"].map(name=>`widget_class "GtkWindow.
 `)}
 widget "gtk-tooltip*" style "tooltip"
 `}function gtk3Programs({parts:part}){let chosen=part.cell.selected,beside=part.sidebarRow.selected,both=(state,one,other)=>{let[files,places]=[`.standard-view .view:selected${state}`,`.sidebar .view:not(check):not(radio):selected${state}`];return one.bg===other.bg?`${files}, ${places} { ${flood(one.bg)} }`:`${files} { ${flood(one.bg)} }
-${places} { ${flood(other.bg)} }`},grey2=part.cell.inactive;return`/* Thunar множить виділений значок на background-color (без фокуса на колір стану :active),
-   і темні кольори роблять його чорним. Тому колір білий, а видиме тло малює градієнт. */
+${places} { ${flood(other.bg)} }`},grey2=part.cell.inactive;return`/* Thunar multiplies a selected icon by background-color (without focus by the colour of the state :active),
+   and dark colours make it black. So the colour is white, and a gradient draws the visible background. */
 ${both("",chosen.rest,beside.rest)}
-/* Без фокуса клітинку малює сам Thunar кольором theme_unfocused_selected_bg_color, а стиль дає лише
-   прямокутник під підписом, тому він прозорий. Колір лишається білим, бо на нього множиться значок. */
+/* Without focus Thunar itself draws the cell in theme_unfocused_selected_bg_color, and the style gives only
+   the rectangle under the label, so it is transparent. The colour stays white, because the icon is multiplied by it. */
 .standard-view .view:active, .standard-view .view:selected:backdrop { background-color: rgba(255, 255, 255, 0); background-image: none; }
-/* Catfish робить тло всіх клітинок бічної панелі прозорим, тому позначений прапорець малює градієнт. */
+/* Catfish makes the background of all sidebar cells transparent, so a gradient draws a checked check box. */
 .sidebar check.view:checked, .sidebar check.view:indeterminate { background-image: linear-gradient(${part.check.selected.rest.bg}, ${part.check.selected.rest.bg}); }
 .sidebar .view:not(check):not(radio):active { ${flood(grey2.rest.bg)} }
 ${both(":hover",chosen.hover,beside.hover)}
 .sidebar .view:not(check):not(radio):selected:backdrop { ${flood(grey2.rest.bg)} }
 
-`}function gtk3Xfce(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,chosen=part.cell.selected,indicator=(color,length,vertical=!1)=>{let inset=t.indicator.inset,depth=inset+t.indicator.thickness;return`background-image: linear-gradient(to ${vertical?"right":"top"}, transparent ${inset}px, ${color} ${inset}px); background-repeat: no-repeat; background-position: ${vertical?"0 50%":"50% 100%"}; background-size: ${vertical?`${depth}px ${length}px`:`${length}px ${depth}px`};`};return`/* Панель XFCE. Зовнішні плагіни живуть у власних вікнах з тим самим класом,
-   тому рамка чи заокруглення панелі з'явилися б навколо кожного з них. */
+`}function gtk3Xfce(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,chosen=part.cell.selected,indicator=(color,length,vertical=!1)=>{let inset=t.indicator.inset,depth=inset+t.indicator.thickness;return`background-image: linear-gradient(to ${vertical?"right":"top"}, transparent ${inset}px, ${color} ${inset}px); background-repeat: no-repeat; background-position: ${vertical?"0 50%":"50% 100%"}; background-size: ${vertical?`${depth}px ${length}px`:`${length}px ${depth}px`};`};return`/* The XFCE panel. External plugins live in windows of their own with the same class,
+   so a border or rounding of the panel would appear around each of them. */
 .xfce4-panel.background { border: none; border-radius: 0; background-color: ${c.raised}; color: ${c.text}; }
 ${look(".xfce4-panel button, .xfce4-panel button.flat",part.barButton)}
 .xfce4-panel button { min-width: ${t.panel.control}px; ${height(t.panel.control)} padding: 0 4px; border: none; border-radius: ${t.panel.radius}px; }
 ${look(".xfce4-panel button:checked, .xfce4-panel .tasklist button:checked",part.barButton.selected)}
 .xfce4-panel .tasklist button { padding: 0 10px; }
-/* docklike дає своїм кнопкам ці класи; власні позначки плагіна робить прозорими apply.sh --panel. */
+/* docklike gives its buttons these classes; apply.sh --panel makes the marks of the plugin itself transparent. */
 .xfce4-panel .tasklist button, #docklike-plugin button.open_group { ${indicator(c.dim,t.indicator.running)} }
 .xfce4-panel .tasklist button:checked, #docklike-plugin button.active_group { ${indicator(c.accent,t.indicator.active)} }
 #docklike-plugin.vertical button.open_group { ${indicator(c.dim,t.indicator.running,!0)} }
@@ -1041,11 +1041,11 @@ ${look(".xfce4-panel button#whiskermenu-button, .xfce4-panel button#applicationm
 ${look(".xfce4-panel button#whiskermenu-button:checked, .xfce4-panel button#applicationmenu-button:checked",part.menuButton.selected)}
 .xfce4-panel button#whiskermenu-button { padding: 0 8px; }
 
-/* Перемикач робочих столів малює мініатюри цими кольорами */
+/* The workspace switcher draws its thumbnails in these colours */
 wnck-pager { background-color: ${c.track}; color: ${c.text}; }
 wnck-pager:selected { ${paint(chosen.rest)} }
 
-/* Whisker Menu. Його вікно непрозоре: заокруглення в CSS дало б чорні кути, тому кути робить picom. */
+/* Whisker Menu. Its window is opaque: rounding in CSS would give black corners, so picom makes the corners. */
 #whiskermenu-window { padding: 12px; border: none; border-radius: 0; background-color: ${c.raised}; }
 #whiskermenu-window entry { ${height(t.bar,2,edge(part.field))} border-radius: ${t.searchRadius}px; }
 #whiskermenu-window treeview.view, #whiskermenu-window iconview, #whiskermenu-window scrolledwindow { background-color: ${c.window}; }
@@ -1055,14 +1055,14 @@ wnck-pager:selected { ${paint(chosen.rest)} }
 ${look("#whiskermenu-window button",part.barButton)}
 ${look("#whiskermenu-window button:checked",part.barButton.selected)}
 
-/* Робочий стіл, сповіщення */
+/* Desktop, notifications */
 XfdesktopIconView.view { background-color: transparent; color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8); border-radius: ${t.fieldRadius}px; }
-/* Стільниця майже завжди без фокуса, тож сірий колір вікон без фокуса їй не підходить. */
+/* The desktop almost never has the focus, so the grey of windows without focus does not suit it. */
 XfdesktopIconView.view:selected, XfdesktopIconView.view:active, XfdesktopIconView.view:selected:backdrop { ${flood(chosen.rest.bg)} color: ${chosen.rest.fg}; text-shadow: none; }
 #XfceNotifyWindow { padding: 12px; border: 1px solid ${c.line}; border-radius: ${t.windowRadius}px; background-color: ${c.raised}; color: ${c.text}; }
 #XfceNotifyWindow label#summary { font-weight: 500; }
 `}function gtk3Css(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,mark=(selector,name)=>focus(3,selector,part[name],theme),titled2=name=>`headerbar button.titlebutton.${name}, .titlebar button.titlebutton.${name}`,accents=defineColors({accent_color:c.accentText,accent_bg_color:c.accent,accent_fg_color:c.onAccent});return`${header(theme)}${namedColors(theme)}${accents}
-/* GTK 3 малює контур лише під час керування з клавіатури. */
+/* GTK 3 draws the outline only when the keyboard is used. */
 * {
   outline-color: ${c.focus};
   outline-style: solid;
@@ -1072,24 +1072,24 @@ XfdesktopIconView.view:selected, XfdesktopIconView.view:active, XfdesktopIconVie
   -gtk-secondary-caret-color: ${c.accentText};
 }
 ${commonCss(theme)}
-/* Фокус */
+/* Focus */
 ${mark("button","button")}
-/* Рядок заголовка буває не вищий за кнопку й обрізає контур зовні. */
+/* The title bar can be no higher than a button and cuts an outline outside it. */
 ${focus(3,"headerbar button",{...part.barButton,focus:-t.focusWidth},theme)}
 ${mark("checkbutton, radiobutton","checkRow")}
-/* GTK малює фокус тумблера навколо кружка, а фокус повзунка навколо доріжки. */
+/* GTK draws the focus of a switch around the handle, and the focus of a slider around the track. */
 ${mark("switch slider","switchHandle")}
-/* Число поруч не торкається кружка: відступів самого числа GTK 3 не враховує. */
+/* The number next to it does not touch the handle: GTK 3 ignores the margins of the number itself. */
 scale.horizontal trough { margin: ${(t.control-t.track)/2}px ${t.mark/2+t.halo}px; }
 switch:checked slider { outline-color: ${c.onAccent}; }
 scale trough { outline-offset: 4px; -gtk-outline-radius: 8px; }
 ${mark("expander title","expander")}
 ${mark(".linked > button","outlinedButton")}
-/* Середні кнопки ряду мають прямі кути, окрема кнопка в .linked має фокус зовні. */
+/* The middle buttons of a row have square corners, a single button in .linked has its focus outside. */
 .linked:not(.vertical) > button:not(:first-child) { -gtk-outline-top-left-radius: 3px; -gtk-outline-bottom-left-radius: 3px; }
 .linked:not(.vertical) > button:not(:last-child) { -gtk-outline-top-right-radius: 3px; -gtk-outline-bottom-right-radius: 3px; }
 ${mark(".linked > button:only-child","button")}
-/* Стрілки прокрутки по краях адресного рядка (Thunar і вибір файлів): програма дає їм сталу вузьку ширину. */
+/* The scroll arrows at the ends of the address bar (Thunar and the file chooser): the program gives them a fixed narrow width. */
 .path-bar > button.location-button:first-child, .path-bar > button.location-button:last-child, .path-bar > button.slider-button { padding-left: 0; padding-right: 0; }
 ${mark("row, flowboxchild","row")}
 ${mark("notebook > header tab","tab")}
@@ -1099,19 +1099,19 @@ ${mark("treeview, iconview, .view","cell")}
 ${mark("entry, spinbutton","field")}
 spinbutton entry:focus { box-shadow: none; }
 
-/* Випадний список: контурна кнопка */
+/* Drop-down list: an outlined button */
 ${look("combobox button, filechooserbutton button",part.dropdown)}
 combobox button, filechooserbutton button { ${box(part.dropdown)} }
 combobox entry { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 combobox entry + button, combobox .linked > button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
-/* Список із полем: поле й кнопка мають вигляд одного заповненого поля. */
+/* A list with a field: the field and the button look like one filled field. */
 combobox .linked > entry + button { ${box(part.fieldButton)} border-top-left-radius: 0; border-bottom-left-radius: 0; }
 ${look("combobox .linked > entry + button",part.fieldButton)}
 combobox arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 spinbutton.vertical { padding: 0; }
 spinbutton.vertical entry { min-height: ${t.control}px; }
 
-/* Меню */
+/* Menu */
 menubar, .menubar { padding: 0 6px; background-color: ${c.window}; color: ${c.text}; }
 menubar > menuitem { ${box(part.menubarItem)} }
 menubar > menuitem:hover { ${paint(part.menubarItem.hover)} }
@@ -1129,7 +1129,7 @@ menu > arrow { min-height: 16px; background-color: ${cssColor(part.menu.rest.bg)
 menu > arrow.top { -gtk-icon-source: -gtk-icontheme("pan-up-symbolic"); }
 menu > arrow.bottom { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
-/* Підказка, спливне вікно, діалог */
+/* Tooltip, popover, dialog */
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; }
 tooltip.background { ${paint(part.tooltip.rest)} }
 tooltip.background.csd { background-color: transparent; }
@@ -1143,8 +1143,8 @@ modelbutton.flat { ${box(part.menuItem)} }
 placessidebar .sidebar-icon:dir(ltr) { padding-right: 8px; }
 placessidebar .sidebar-icon:dir(rtl) { padding-left: 8px; }
 
-/* Рамка вікон із власним заголовком */
-/* Тло вікна меню видно в кутах поза заокругленням, тому воно прозоре. */
+/* The frame of windows with their own title bar */
+/* The background of a menu window shows at the corners outside the rounding, so it is transparent. */
 .csd.popup, window.popup.csd { background-color: transparent; }
 decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); margin: 12px; }
 .solid-csd decoration, .maximized decoration, .fullscreen decoration, .tiled decoration { border-radius: 0; margin: 0; box-shadow: none; }
@@ -1156,7 +1156,7 @@ decoration { border-radius: ${t.windowRadius}px ${t.windowRadius}px 0 0; box-sha
 button.titlebutton { ${square(part.button,t.control)} padding: 0; }
 ${windowButtons(theme,"headerbar button.titlebutton, .titlebar button.titlebutton",{close:titled2("close"),minimize:titled2("minimize"),maximize:titled2("maximize")})}
 
-/* Таблиці й вкладки */
+/* Tables and tabs */
 treeview.view { border-color: ${c.line}; -GtkTreeView-vertical-separator: 6; }
 treeview.view header button { ${box(part.columnHeader)} font-size: ${t.captionSize}px; }
 ${look("treeview.view header button",part.columnHeader)}
@@ -1166,7 +1166,7 @@ treeview.view.progressbar { border-radius: 2px; background-color: ${c.accent}; c
 treeview.view.trough { border-radius: 2px; background-color: ${c.track}; }
 expander arrow { min-width: 16px; min-height: 16px; -gtk-icon-source: -gtk-icontheme("pan-end-symbolic"); }
 expander arrow:checked { -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
-/* Календар: вибраний день, назви днів, дні сусідніх місяців */
+/* Calendar: the selected day, the names of days, the days of neighbouring months */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
 calendar:selected { border-radius: ${part.cell.radius}px; ${paint(part.cell.selected.rest)} }
 calendar.header { border: none; border-radius: 0; background-color: transparent; }
@@ -1176,29 +1176,29 @@ calendar.highlight { background-color: transparent; color: ${c.dim}; }
 calendar:indeterminate { color: ${disabledText(theme,c.list)}; }
 notebook > stack:not(:only-child) { background-color: ${c.window}; }
 
-/* GTK сам додає рамку до viewport усередині смуг прокрутки, і контур подвоюється. */
+/* GTK itself adds a border to a viewport inside scroll bars, and the outline doubles. */
 viewport.frame { border: none; border-radius: 0; }
 frame > notebook { background-color: transparent; }
 notebook.frame > stack > .frame, notebook.frame > stack > frame > border { border: none; border-radius: 0; }
 
-/* Смуга прокрутки без кнопок на кінцях */
+/* A scroll bar without buttons at its ends */
 scrollbar {
   -GtkScrollbar-has-backward-stepper: false;
   -GtkScrollbar-has-forward-stepper: false;
 }
-/* Щоб нижній заокруглений кут вікна не зрізав повзунок */
+/* So that the rounded bottom corner of the window does not cut the slider */
 scrollbar.vertical { padding: 2px 0 8px; }
 statusbar frame > border, statusbar .frame, statusbar.frame { border: none; }
-/* GTK 3 малює на роздільнику крапки; вміст списків перекриває заокруглені кути рамки */
+/* GTK 3 draws dots on a separator; the content of lists covers the rounded corners of the frame */
 paned > separator { -gtk-icon-source: none; }
 scrolledwindow.frame { border-radius: 0; }
 
 ${gtk3Programs(theme)}${gtk3Xfce(theme)}`}function adwaitaColors(c){let pairs={window:[c.window,c.text],view:[c.list,c.text],headerbar:[c.raised,c.text],sidebar:[c.window,c.text],secondary_sidebar:[c.window,c.text],card:[c.raised,c.text],dialog:[c.dialog,c.text],popover:[c.raised,c.text],thumbnail:[c.raised,c.text],accent:[c.accent,c.onAccent],destructive:[c.error,c.onError],error:[c.error,c.onError],success:[c.success,c.onSuccess],warning:[c.warning,c.onWarning]},named={accent_color:c.accentText,destructive_color:c.error,error_color:c.error,success_color:c.success,warning_color:c.warning,headerbar_backdrop_color:c.base,headerbar_border_color:c.line,sidebar_backdrop_color:c.base};for(let[name,[bg,fg]]of Object.entries(pairs))named[`${name}_bg_color`]=bg,named[`${name}_fg_color`]=fg;return defineColors(named)}function gtk4Css(theme){let t=theme.metrics,c=theme.surfaces,part=theme.parts,mark=(selector,name)=>focus(4,selector,part[name],theme),titled2=name=>`headerbar windowcontrols > button.${name}`;return`${header(theme)}${namedColors(theme)}${adwaitaColors(c)}${commonCss(theme)}
-/* Заголовки: у відсотках, щоб зростали разом із системним шрифтом */
+/* Headings: in per cent, so that they grow with the system font */
 ${Object.entries(t.headings).map(([name,[size,weight]])=>`.${name} { font-size: ${Math.round(size/t.textSize*100)}%; font-weight: ${weight}; }`).join(`
 `)}
 
-/* Фокус */
+/* Focus */
 ${mark("button, link","button")}
 ${mark("checkbutton","checkRow")}
 ${mark("switch","switch")}
@@ -1218,18 +1218,18 @@ switch > image { min-width: 0; min-height: 0; -gtk-icon-size: 1px; color: transp
 entry > text > placeholder, spinbutton > text > placeholder { color: ${c.dim}; }
 spinbutton > text { min-width: 28px; background-color: transparent; }
 
-/* Кнопки зі вкладеними вузлами */
+/* Buttons with nested nodes */
 menubutton, dropdown, splitbutton { padding: 0; border: none; background: none; }
 ${look("dropdown > button, combobox > box > button.combo",part.dropdown)}
 dropdown > button, combobox > box > button.combo { ${box(part.dropdown)} }
 dropdown arrow, menubutton arrow, combobox arrow { min-width: 16px; min-height: 16px; -gtk-icon-size: 16px; -gtk-icon-source: -gtk-icontheme("pan-down-symbolic"); }
 
-/* Список із полем: поле й кнопка мають вигляд одного заповненого поля. */
+/* A list with a field: the field and the button look like one filled field. */
 combobox > box.linked > entry { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 combobox > box.linked > entry + button.combo { ${box(part.fieldButton)} border-top-left-radius: 0; border-bottom-left-radius: 0; }
 ${look("combobox > box.linked > entry + button.combo",part.fieldButton)}
 
-/* Меню й підказка */
+/* Menu and tooltip */
 popover > contents { ${box(part.menu)} ${paint(part.menu.rest)} box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
 popover > arrow { border: 1px solid ${c.line}; background-color: ${cssColor(part.menu.rest.bg)}; }
 popover.background { background-color: transparent; }
@@ -1249,7 +1249,7 @@ menubar > item:hover, menubar > item:selected { ${paint(part.menubarItem.hover)}
 tooltip { ${box(part.tooltip)} font-size: ${t.captionSize}px; ${paint(part.tooltip.rest)} }
 tooltip > contents, tooltip label { background-color: transparent; color: ${c.onTooltip}; }
 
-/* Вікно */
+/* Window */
 window.csd { border-radius: ${t.windowRadius}px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32); outline: 1px solid ${c.line}; outline-offset: -1px; }
 window.csd.maximized, window.csd.fullscreen, window.csd.tiled { border-radius: 0; box-shadow: none; outline: none; }
 window.solid-csd { border-radius: 0; }
@@ -1258,14 +1258,14 @@ windowcontrols { border-spacing: 0; }
 windowcontrols > button { ${square(part.button,t.control)} padding: 0; }
 ${windowButtons(theme,"headerbar windowcontrols > button",{close:titled2("close"),minimize:titled2("minimize"),maximize:titled2("maximize")})}
 
-/* Підписи поділок відступають від кружка, який ширший за смугу. */
+/* The labels of the marks keep away from the handle, which is wider than the bar. */
 scale.horizontal marks.top { margin-bottom: ${(t.mark-t.track)/2}px; }
 scale.horizontal marks.bottom { margin-top: ${(t.mark-t.track)/2}px; }
 scale.vertical marks.top { margin-right: ${(t.mark-t.track)/2}px; }
 scale.vertical marks.bottom { margin-left: ${(t.mark-t.track)/2}px; }
 scale.horizontal value { margin: 0 ${t.halo}px; }
 
-/* Календар */
+/* Calendar */
 calendar { padding: 4px; border: 1px solid ${c.line}; border-radius: ${part.cell.radius}px; background-color: ${c.list}; color: ${c.text}; }
 calendar > header { border-bottom: none; }
 calendar > grid > label { border-radius: ${part.cell.radius}px; }
@@ -1274,7 +1274,7 @@ calendar > grid > label.other-month { color: ${disabledText(theme,c.list)}; }
 calendar > grid > label.today { box-shadow: inset 0 0 0 1px ${c.accent}; }
 calendar > grid > label.day-number:selected { box-shadow: none; ${paint(part.cell.selected.rest)} }
 
-/* Таблиці */
+/* Tables */
 columnview { background-color: ${c.list}; color: ${c.text}; }
 columnview > header { background-color: ${c.window}; }
 columnview > header > button, treeview.view > header > button { ${box(part.columnHeader)} font-size: ${t.captionSize}px; }

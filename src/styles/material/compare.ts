@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createPalette, roleNames, type Palette } from './palette.ts';
 
-const seeds: Record<string, string> = { фіолетовий: '#6750A4', зелений: '#3A6A20', синій: '#36618E' };
+const seeds: Record<string, string> = { violet: '#6750A4', green: '#3A6A20', blue: '#36618E' };
 
 /** Read the hand-written palettes `P` from the mockup source. */
 export function readMockPalettes(): Record<string, { dark: Palette; light: Palette }> {
@@ -27,7 +27,7 @@ export function compare() {
 
 if (import.meta.main) {
   for (const { name, mode, differences } of compare()) {
-    console.log(`\n${name}, ${mode === 'dark' ? 'темна' : 'світла'}: ${differences.length} із ${roleNames.length}`);
-    for (const d of differences) console.log(`  ${d.role.padEnd(7)} макет ${d.mock}  бібліотека ${d.library}`);
+    console.log(`\n${name}, ${mode === 'dark' ? 'dark' : 'light'}: ${differences.length} of ${roleNames.length}`);
+    for (const d of differences) console.log(`  ${d.role.padEnd(7)} mock-up ${d.mock}  library ${d.library}`);
   }
 }

@@ -11,13 +11,13 @@ export function gtk3Programs({ parts: part }: Theme): string {
     return one.bg === other.bg ? `${files}, ${places} { ${flood(one.bg)} }` : `${files} { ${flood(one.bg)} }\n${places} { ${flood(other.bg)} }`;
   };
   const grey = part.cell.inactive!;
-  return `/* Thunar множить виділений значок на background-color (без фокуса на колір стану :active),
-   і темні кольори роблять його чорним. Тому колір білий, а видиме тло малює градієнт. */
+  return `/* Thunar multiplies a selected icon by background-color (without focus by the colour of the state :active),
+   and dark colours make it black. So the colour is white, and a gradient draws the visible background. */
 ${both('', chosen.rest, beside.rest)}
-/* Без фокуса клітинку малює сам Thunar кольором theme_unfocused_selected_bg_color, а стиль дає лише
-   прямокутник під підписом, тому він прозорий. Колір лишається білим, бо на нього множиться значок. */
+/* Without focus Thunar itself draws the cell in theme_unfocused_selected_bg_color, and the style gives only
+   the rectangle under the label, so it is transparent. The colour stays white, because the icon is multiplied by it. */
 .standard-view .view:active, .standard-view .view:selected:backdrop { background-color: rgba(255, 255, 255, 0); background-image: none; }
-/* Catfish робить тло всіх клітинок бічної панелі прозорим, тому позначений прапорець малює градієнт. */
+/* Catfish makes the background of all sidebar cells transparent, so a gradient draws a checked check box. */
 .sidebar check.view:checked, .sidebar check.view:indeterminate { background-image: linear-gradient(${part.check.selected!.rest.bg}, ${part.check.selected!.rest.bg}); }
 .sidebar .view:not(check):not(radio):active { ${flood(grey.rest.bg)} }
 ${both(':hover', chosen.hover, beside.hover)}
