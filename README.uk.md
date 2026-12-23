@@ -26,7 +26,7 @@ Facet і Pearl лише наслідують форми й кольори цих
 { "format": 1, "style": "pearl", "options": { "seed": "#36618E", "contrast": "high" }, "mode": "light" }
 ```
 
-`seed` це колір. Усі стилі мають `density` (`compact`, `comfortable`) і `contrast` (`standard`, `high`), а Material ще й `variant` (`tonal`, `vibrant`) і `tint` (від `0` до `3`). Невідоме налаштування замінюється типовим із попередженням. `"overrides": { "parts.button.radius": 6 }` змінює окремі місця вигляду; файл теми містить лише дані, тож відкривати чужий безпечно. Тема отримує назву на зразок `Blue-Light-46307d`, а в її теці цей файл лежить як `theme.json`.
+`seed` це колір. Усі стилі мають `density` (`compact`, `comfortable`) і `contrast` (`standard`, `high`), а Material ще й `contrast` зі значенням `medium`, `variant` (`tonal`, `vibrant`, `neutral`), `tint` (від `0` до `3`) і `rules` (`2021`, `2025`: видання специфікації Material). Невідоме налаштування замінюється типовим із попередженням. `"overrides": { "parts.button.radius": 6 }` змінює окремі місця вигляду; файл теми містить лише дані, тож відкривати чужий безпечно. Тема отримує назву на зразок `Blue-Light-46307d`, а в її теці цей файл лежить як `theme.json`.
 
 Для Material є ще короткий запис, назва:
 
@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово) або `vibrant`, насиченіша палітра. `--contrast`: `standard` (типово) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
+`--style`: `material` (типово), `facet` або `pearl`. `--mode`: `light` або `dark`. Далі йдуть налаштування стилю. `--variant`: `tonal` (типово), `vibrant`, насиченіша палітра, або `neutral`, майже сіра. `--contrast`: `standard` (типово), `medium` (лише Material) або `high`: текст щонайменше 7:1 і видимі межі кнопок та полів. `--rules`: `2021` (типово) або `2025`, де акцент спокійніший, а темні фони темніші. `--tint`: `0`, `1` (типово), `2` або `3`. `--density`: `compact` (типово) або `comfortable`. `--target`: що створити, через кому: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (типово все). `--name` необов'язковий. Результат: `dist/<назва>/`, `dist/<назва>-Icons/` і `dist/<назва>-Icons-Sharp/`, рамки вікон із суфіксами `-Picom`, `-xhdpi`, `-Picom-xhdpi`.
 
 | Команда | Що робить |
 |---|---|
@@ -125,7 +125,7 @@ sh tools/apply.sh --picom M3-Violet-Dark
 
 Тему з довільною назвою, зібрану через `npm run build`, ставить `sh tools/apply.sh НАЗВА dist`.
 
-Кнопка «Колір зі шпалер» обирає на колі колір, найближчий до головного кольору вашої картинки.
+Кнопка «Колір зі шпалер» обирає на колі колір, найближчий до головного кольору вашої картинки. Якщо в картинці їх кілька, поруч із кнопкою з'являться до чотирьох. Для сірої картинки Material бере приглушену палітру.
 
 ### Мови
 
@@ -176,7 +176,7 @@ sudo apt install qt-style-kvantum
 
 `apply.sh` кладе колірну схему Onecoat серед готових схем Xfce Terminal, kitty, Alacritty і редакторів на GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), якщо ці програми встановлено. Саме по собі це нічого не змінює: схему ви обираєте в програмі.
 
-`sh tools/apply.sh --programs on M3-Violet-Dark` одразу дає ці кольори Xfce Terminal, kitty (від 0.38) і Mousepad, і вони йдуть за кожною зміною теми, зокрема за розкладом дня й ночі; `--programs off` повертає їхні попередні кольори. Для Alacritty додайте `"~/.config/alacritty/themes/onecoat.toml"` до `import` у своєму `alacritty.toml`: змінений файл він перечитує сам.
+`sh tools/apply.sh --programs on M3-Violet-Dark` одразу дає ці кольори Xfce Terminal, kitty (від 0.38) і Mousepad, і вони йдуть за кожною зміною теми, зокрема за розкладом дня й ночі; `--programs off` повертає їхні попередні кольори. У вікні Onecoat це позначка «Термінал і текстовий редактор у кольорах теми». Для Alacritty додайте `"~/.config/alacritty/themes/onecoat.toml"` до `import` у своєму `alacritty.toml`: змінений файл він перечитує сам.
 
 Усі кольори, крім «чорного», мають щонайменше такий контраст, як текст на фоні, і у світлій темі теж.
 

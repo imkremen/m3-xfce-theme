@@ -2,7 +2,7 @@ import { minimum, overlay } from '../../core/colour.ts';
 import { opaque, type Design, type IconLooks, type Layer, type Look, type Metrics, type Mode, type Paint, type Part, type PartName, type Shadow, type SurfaceName, type Surfaces } from '../../core/design.ts';
 import type { Style } from '../style.ts';
 import { terminalColours } from '../terminal.ts';
-import { createPalette, tints, variantNames, type Contrast, type Palette, type Role, type Tint, type Variant } from './palette.ts';
+import { contrastNames, createPalette, rulesNames, tints, variantNames, type Contrast, type Palette, type Role, type Rules, type Tint, type Variant } from './palette.ts';
 import { checkContrast, type KindName, type Report, type State } from './states.ts';
 import { densities, sizes, tokens, type Density } from './tokens.ts';
 
@@ -18,6 +18,8 @@ export interface Choice {
   contrast: Contrast;
   tint: Tint;
   density: Density;
+  /** Edition of the specification; the usual one without it. */
+  rules?: Rules;
 }
 
 /** The choice with its colours: what the functions below make the design from. */
@@ -184,13 +186,13 @@ function icons(c: Surfaces): IconLooks {
 /** Colours for a choice, and how readable they are. Throws when some text is not. */
 export function colouring(choice: Choice): { material: Material; report: Report } {
   const { tint, ...rest } = choice;
-  const palette = createPalette(choice.seed, choice.mode, choice.variant, choice.contrast, tint);
+  const palette = createPalette(choice.seed, choice.mode, choice.variant, choice.contrast, tint, choice.rules);
   const report = checkContrast(palette, choice.contrast === 'high' ? minimum.textHigh : minimum.text);
   return { material: { ...rest, palette, states: report.states }, report };
 }
 
 export function describe(theme: Material): Design {
-  const { seed, mode, variant, contrast } = theme;
+  const { seed, mode, variant, contrast, rules = '2021' } = theme;
   const c = surfaces(theme);
   const t = sizes(theme.density);
   const highContrast = contrast === 'high';
@@ -205,7 +207,7 @@ export function describe(theme: Material): Design {
   };
   return {
     style: 'Material 3',
-    origin: `${seed}, ${mode}, ${variant}${highContrast ? ', high contrast' : ''}`,
+    origin: `${seed}, ${mode}, ${variant}${contrast === 'standard' ? '' : `, ${contrast} contrast`}${rules === '2021' ? '' : `, rules of ${rules}`}`,
     mode,
     highContrast,
     surfaces: c,
@@ -225,10 +227,11 @@ export const material: Style = {
   title: 'Material',
   options: [
     { key: 'seed', type: 'colour', title: 'Colour', default: '#6750A4' },
-    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant']), default: 'tonal' },
+    { key: 'variant', type: 'choice', title: 'Colours', values: titled(variantNames, ['Calm', 'Vibrant', 'Muted']), default: 'tonal' },
     { key: 'tint', type: 'choice', title: 'Background tint', values: titled(tints, ['None', 'Subtle', 'Medium', 'Strong']), default: '1' },
     { key: 'density', type: 'choice', title: 'Buttons and rows', values: titled(densities, ['Normal', 'Large, for touch']), default: 'compact', sizes: true },
-    { key: 'contrast', type: 'switch', title: 'High contrast', off: 'standard', on: 'high', default: 'standard' },
+    { key: 'contrast', type: 'choice', title: 'Contrast', values: titled(contrastNames, ['Usual', 'Higher', 'Highest']), default: 'standard' },
+    { key: 'rules', type: 'choice', title: 'Material rules', values: titled(rulesNames, ['2021', '2025']), default: '2021', live: true },
   ],
   design(values, mode) {
     const { tint, ...rest } = values as unknown as Omit<Choice, 'mode'>;

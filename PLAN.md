@@ -33,7 +33,6 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
 
    To check in the VM: applying, `--picom`, the schedule and `restore.sh` after an update from 0.3.0 (taking over `before`); the window on GNOME or Cinnamon. Left:
    - adapters for the panel, picom and the tray, root rights as a separate step;
-   - what to tell the person after applying ("restart the open programs"), see item 10;
    - done: the names of the Material roles, as matugen has them, in `colours.json`, and `base16.yaml` next to it. Not tried with matugen itself.
 
    Small fixes to make before Cinnamon:
@@ -58,20 +57,20 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - COSMIC, small: one `.ron` file to import in the settings;
    - GNOME, small, the very last: only the nearest of nine accents and `gtk.css`, no shell theme;
    - Hyprland, niri, sway, Waybar: only the file of colours, no whole theme. Skip Pantheon and Enlightenment.
-8. Colours and Material:
-   - a medium contrast level, 0.5 (the library can do it, we offer only 0 and 1);
-   - the Material rules of 2025 as a separate choice, not a replacement: old themes would change their look;
-   - colour from the wallpaper: show up to four found colours, and offer a neutral scheme for grey pictures;
+8. Colours and Material. Done, the window not checked in the VM:
+   - a medium contrast level, 0.5 (`--contrast medium`, "Higher" in the window);
+   - the Material rules of 2025 as a separate choice (`--rules 2025`), the usual themes stay the same to the byte;
+   - colour from the wallpaper: up to four found colours next to the button, and for grey pictures the new palette `neutral`;
    - leave the two-colour CMF scheme (the rules of 2026) until it is in npm: 0.4.0 does not have it;
    - done: the 16 terminal colours through HCT (`src/styles/terminal.ts`).
-9. Terminals and editors. Done, seen in Xfce Terminal 1.1.3 and Mousepad 0.6.1 under Xvfb, not checked in the VM: schemes for Xfce Terminal, kitty, Alacritty and GtkSourceView among the presets of the programs, and `--programs on` lets Xfce Terminal, kitty and Mousepad follow the theme. kitty and Alacritty were not run. Left: the same choice in the window; other programs through the files of item 5.
+9. Terminals and editors. Done, seen in Xfce Terminal 1.1.3 and Mousepad 0.6.1 under Xvfb, not checked in the VM: schemes for Xfce Terminal, kitty, Alacritty and GtkSourceView among the presets of the programs, and `--programs on` lets Xfce Terminal, kitty and Mousepad follow the theme. kitty and Alacritty were not run. The same choice is a tick in the window. Left: other programs through the files of item 5.
 10. Accessibility, cursors, paths:
    - GTK 4.20 and newer: `transition` only without `prefers-reduced-motion`, high contrast also by `prefers-contrast`. Do not call our theme `HighContrast`: that is the name of the system one;
    - WCAG 2.2 stays, do not move to APCA;
    - try the xfwm4 frame as a single SVG instead of the raster copies `-xhdpi`;
    - a coloured cursor: a separate target of low priority, XCursor and `cursors_scalable` (SVG) for Plasma;
    - move the themes to `~/.local/share/themes` and leave a link in `~/.themes` for GTK 2: GTK 4 calls `~/.themes` deprecated;
-   - the window says which open programs to restart (Kvantum, GTK 4).
+   - done: after applying the window says that open Qt and GTK 4 programs change after a restart.
 
 To check in the VM first (everything from the research was read only in code and documentation):
 1. The colours of `gtk.css` in libadwaita 1.9 and newer.

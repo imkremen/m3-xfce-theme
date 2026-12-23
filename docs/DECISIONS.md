@@ -72,7 +72,7 @@
 
 ## Terminals and editors
 - The 16 colours of a terminal are part of the design (`terminal`), made by `src/styles/terminal.ts` for every style: fixed hues in HCT, moved up to 8° towards the accent, and the first tone that can be read on the background of a list. Colour 0 is close to the background in both modes and colour 7 is the text colour, also in the light theme: programs write "white" text without asking which background there is.
-- The schemes are always placed among the presets of a program that is installed (`needs`), under the constant name `onecoat`, so a program that uses one follows the theme. That the program switches to it needs `--programs on` (`choice` of a step): people choose the colours of a terminal with care. The window does not have this choice yet.
+- The schemes are always placed among the presets of a program that is installed (`needs`), under the constant name `onecoat`, so a program that uses one follows the theme. That the program switches to it needs `--programs on` (`choice` of a step): people choose the colours of a terminal with care. In the window it is a tick, off by default.
 - Xfce Terminal 1.1 keeps its colours in the xfconf channel `xfce4-terminal` and changes open windows at once; it looks for presets both in `~/.local/share` and in `~/.config`.
 - kitty takes `dark-theme.auto.conf` or `light-theme.auto.conf` by the mode of the desktop and `no-preference-theme.auto.conf` without one. For a light theme `color-scheme` is `default`, so the last one is written too.
 
@@ -103,9 +103,11 @@ Output (`npm run build` writes it to `dist/<name>/`): `index.theme`, `gtk-3.0/gt
 - GTK does not read again a theme with the same name: `steps.py` first switches to another one (`reread` of a step).
 - In GTK `min-height` does not include the padding and the border.
 - xfwm4 buttons are pictures (XPM/PNG), not CSS.
-- The colours come from the library (`SchemeTonalSpot`, with `--variant vibrant` `SchemeVibrant`). The palettes of the mock-up were typed in by hand and differ: `npm run compare`.
+- The colours come from the library (`SchemeTonalSpot`, with `--variant vibrant` `SchemeVibrant`, with `neutral` `SchemeNeutral`). The palettes of the mock-up were typed in by hand and differ: `npm run compare`.
 - A text contrast below 4.5:1 stops the build. Hover and pressed states that would break it are weakened, and the build says so. Hover is never stronger than 2/3 of pressed.
-- `--contrast high`: at least 7:1. `sc` and `osc` there are not from the library: its tone is inverted, and many programs draw icons on buttons in the colour of plain text.
+- `--rules 2025` takes the tones and chromas of the 2025 specification of the library, as a separate choice: the usual themes must not change their look. Two corrections, both so that everything stays readable: the light backgrounds of tint 3 do not get darker there, and selected parts of the dark theme are at most tone 28, because marks in the accent lie on them (3:1).
+- `--contrast medium` is level 0.5 of the library, and the check still asks for 4.5:1. An option with `live` (now `rules`) is not in the tables of `wheel.json`, because every option multiplies them; without a running `gjs` the preview shows the usual rules.
+- `--contrast high`: at least 7:1. `sc` and `osc` there, and at `medium`, are not from the library: its tone is inverted, and many programs draw icons on buttons in the colour of plain text.
 - `ok`, `wr`, `wrc`, `owrc` have a fixed hue (green 145, amber 80) for any seed.
 - `notebook.frame` draws the background itself, and its `header` and `stack` are transparent: otherwise the rectangular content covers the rounded corners of the frame.
 - Programs ask for a frame without an outline with the class `.flat` on the node `border` (Mugshot): otherwise a second outline appears around a field.

@@ -97,7 +97,8 @@ class Styles:
 
     def look(self, style, index, mode, values):
         """Colours of the preview by their names."""
-        key = [values[option['key']] for option in self.options(style) if not option.get('sizes')]
+        # The tables do not know every option (`live`): without the generator the preview shows the usual look.
+        key = [values[option['key']] for option in self.options(style) if not option.get('sizes') and not option.get('live')]
         row = self.all[style]['looks'][' '.join([mode, *key])][index]
         return {part: rgb(row[i * 7:i * 7 + 7]) for i, part in enumerate(self.parts)}
 
@@ -203,8 +204,9 @@ def oklab(colour):
     return math.degrees(math.atan2(b, a)) % 360, math.hypot(a, b)
 
 
-def main_colour(pixels, wheel):
-    """Which colour of the wheel is closest to the main colour of a picture. None when the picture is almost grey."""
+def main_colours(pixels, wheel, most=4):
+    """Which colours of the wheel are closest to the main colours of a picture, the strongest first; at most four that are
+    not neighbours. None at all when the picture is almost grey."""
     hues = [oklab(rgb(colour['seed']))[0] for colour in wheel]
     weight = [0] * len(wheel)
     for pixel in pixels:
@@ -213,9 +215,15 @@ def main_colour(pixels, wheel):
             # Bright small things count as much as large pale ones.
             weight[min(range(len(hues)), key=lambda i: abs((hues[i] - hue + 180) % 360 - 180))] += strength
     if sum(weight) < 0.003 * len(pixels):
-        return None
+        return []
     # Neighbours support each other: one colour of the picture often lies between two parts of the wheel.
-    return max(range(len(weight)), key=lambda i: weight[i] + (weight[i - 1] + weight[(i + 1) % len(weight)]) / 2)
+    strength = [weight[i] + (weight[i - 1] + weight[(i + 1) % len(weight)]) / 2 for i in range(len(weight))]
+    found = []
+    for i in sorted(range(len(weight)), key=lambda i: -strength[i]):
+        # 45 degrees apart, and not a few pixels only.
+        if len(found) < most and strength[i] > 0.05 * sum(weight) and all(min((i - j) % len(weight), (j - i) % len(weight)) >= len(weight) // 8 for j in found):
+            found.append(i)
+    return found
 
 
 def pixels(picture):
@@ -535,7 +543,7 @@ class Window(Gtk.ApplicationWindow):
         chosen = seeds.index(self.own) if self.own in seeds else None
 
         looks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         columns.add(looks)
         columns.add(page)
         self.wheel = Wheel(self.styles.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
@@ -546,7 +554,12 @@ class Window(Gtk.ApplicationWindow):
         looks.add(self.wheel)
         find = Gtk.Button(label=tr('Colour of the wallpaper'), halign=Gtk.Align.CENTER)
         find.connect('clicked', self.find_colour)
-        looks.add(find)
+        # The colours that were found appear next to the button, so its row is always as high as they are.
+        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        row.add(find)
+        self.found = Gtk.Box(spacing=4, no_show_all=True)
+        row.add(self.found)
+        looks.add(row)
         looks.add(self.preview)
 
         # The first rows are for every style, the rest is what the chosen one declares.
@@ -573,7 +586,7 @@ class Window(Gtk.ApplicationWindow):
         # A stack is as high as its highest page, so the window keeps its size.
         self.pages, self.forms = Gtk.Stack(), {}
         for name in self.styles.all:
-            form = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12, margin_top=8)
+            form = Gtk.Grid(row_spacing=5, column_spacing=24, margin_start=12, margin_top=8)
             self.pages.add_named(form, name)
             self.forms[name] = {option['key']: self.option(form, row, option, given.get(option['key'])) for row, option in enumerate(self.styles.options(name))}
         page.add(self.pages)
@@ -606,12 +619,16 @@ class Window(Gtk.ApplicationWindow):
             self.picom.set_label(tr('Smooth corners: install the picom package first'))
         self.system = self.tick(grid, 1, tr('Also for administrator programs (asks for the password)'), False)
 
+        # Only where one of them can take the colours; apply.sh looks again.
+        self.programs = self.tick(grid, 2, tr('Terminal and text editor in the colours of the theme'), os.path.exists(f'{CHOICES}/programs'))
+        self.programs.set_sensitive(any(map(shutil.which, ('xfce4-terminal', 'kitty', 'mousepad'))))
+
         # Single places of the design, hidden at first: they stay in the theme file as overrides.
         self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
         self.quiet = False
         more = Gtk.Expander(label=tr('Individual parts'))
         page.add(more)
-        grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12, margin_top=8)
+        grid = Gtk.Grid(row_spacing=5, column_spacing=24, margin_start=12, margin_top=8)
         more.add(grid)
         grid.attach(Gtk.Label(label=f'<b>{tr("Corners")}</b>', use_markup=True, xalign=0), 0, 0, 4, 1)
         self.spins = {}
@@ -649,7 +666,7 @@ class Window(Gtk.ApplicationWindow):
 
     def section(self, page, title):
         page.add(Gtk.Label(label=f'<b>{title}</b>', use_markup=True, xalign=0))
-        grid = Gtk.Grid(row_spacing=8, column_spacing=24, margin_start=12)
+        grid = Gtk.Grid(row_spacing=5, column_spacing=24, margin_start=12)
         page.add(grid)
         return grid
 
@@ -693,11 +710,37 @@ class Window(Gtk.ApplicationWindow):
 
     def find_colour(self, _):
         picture = self.preview.wallpaper
-        found = picture and main_colour(pixels(picture), self.styles.wheel)
-        if found is None:
-            self.status.set_text(tr('The wallpaper has almost no colour'))
-        else:
-            self.wheel.choose(found)
+        found = main_colours(pixels(picture), self.styles.wheel) if picture else []
+        for button in self.found.get_children():
+            button.destroy()
+        for index in found if len(found) > 1 else []:
+            self.found.add(self.swatch(index))
+        self.found.set_visible(len(found) > 1)
+        if found:
+            self.wheel.choose(found[0])
+            return
+        # Grey pictures go well with a palette that is almost grey, where the style has one.
+        variant = self.forms[self.style.get()].get('variant')
+        if picture and variant:
+            variant.set('neutral')
+        self.status.set_text(tr('The wallpaper has almost no colour'))
+
+    def swatch(self, index):
+        """A small round button in a colour of the wheel."""
+        button = Gtk.Button(relief=Gtk.ReliefStyle.NONE, valign=Gtk.Align.CENTER, tooltip_text=self.wheel.name(index))
+        button.get_accessible().set_name(self.wheel.name(index))
+        area = Gtk.DrawingArea()
+        area.set_size_request(16, 16)
+
+        def draw(_, context):
+            context.arc(8, 8, 8, 0, 2 * math.pi)
+            context.set_source_rgb(*rgb(self.styles.wheel[index]['seed']))
+            context.fill()
+        area.connect('draw', draw)
+        button.add(area)
+        button.connect('clicked', lambda _: self.wheel.choose(index))
+        button.show_all()
+        return button
 
     def wish(self):
         """The schedule as apply.sh takes it."""
@@ -793,7 +836,7 @@ class Window(Gtk.ApplicationWindow):
             'sh', f'{HERE}/apply.sh', '--icons', self.corners.get(), '--icon-set', self.set.get_active_id(), '--logos', self.logos.get(),
             '--menu-icons' if self.menus.get_active() else '--no-menu-icons',
             '--login-icons' if self.login.get_active() else '--no-login-icons',
-            '--schedule', self.wish(),
+            '--schedule', self.wish(), '--programs', 'on' if self.programs.get_active() else 'off',
             *(['--picom'] if picom else []), *(['--system'] if self.system.get_active() else []),
             self.theme(),
         ])
@@ -822,7 +865,7 @@ class Window(Gtk.ApplicationWindow):
 
     def finish(self, good, text):
         self.busy(False)
-        self.status.set_text(tr('Done') if good else tr('Not everything worked'))
+        self.status.set_text(f"{tr('Done')}. {tr('Open Qt and GTK 4 programs change after a restart')}." if good else tr('Not everything worked'))
         if not good:
             box = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING, buttons=Gtk.ButtonsType.CLOSE, text=tr('Not everything worked'), secondary_text=text.strip()[-600:])
             box.run()

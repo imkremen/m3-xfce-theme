@@ -26,7 +26,7 @@ The easiest way to choose is the Onecoat window (below). The choice is kept in a
 { "format": 1, "style": "pearl", "options": { "seed": "#36618E", "contrast": "high" }, "mode": "light" }
 ```
 
-`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has `variant` (`tonal`, `vibrant`) and `tint` (`0` to `3`). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
+`seed` is the colour. All styles have `density` (`compact`, `comfortable`) and `contrast` (`standard`, `high`); Material also has the `contrast` `medium`, `variant` (`tonal`, `vibrant`, `neutral`), `tint` (`0` to `3`) and `rules` (`2021`, `2025`: the edition of the Material specification). An unknown option gets its default and a warning. `"overrides": { "parts.button.radius": 6 }` changes single places of the look; a theme file is only data, so it is safe to open one from someone else. The theme gets a name such as `Blue-Light-46307d`, and its folder has the file as `theme.json`.
 
 For Material there is also a short form, a name:
 
@@ -78,7 +78,7 @@ npm install
 npm run build -- --style material --seed "#6750A4" --mode dark --name Violet-Dark
 ```
 
-`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default) or `vibrant`, a stronger palette. `--contrast`: `standard` (default) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
+`--style`: `material` (default), `facet` or `pearl`. `--mode`: `light` or `dark`. The next options are those of the style. `--variant`: `tonal` (default), `vibrant`, a stronger palette, or `neutral`, an almost grey one. `--contrast`: `standard` (default), `medium` (only Material) or `high`: text of at least 7:1 and visible borders on buttons and fields. `--rules`: `2021` (default) or `2025`, where the accent is calmer and dark backgrounds are darker. `--tint`: `0`, `1` (default), `2` or `3`. `--density`: `compact` (default) or `comfortable`. `--target`: what to make, separated by commas: `gtk`, `xfwm4`, `kvantum`, `icons`, `cinnamon`, `terminal`, `editor`, `colours` (default: all of them). `--name` is optional. The result is `dist/<name>/`, `dist/<name>-Icons/` and `dist/<name>-Icons-Sharp/`, and window frames with the suffixes `-Picom`, `-xhdpi` and `-Picom-xhdpi`.
 
 | Command | What it does |
 |---|---|
@@ -131,7 +131,7 @@ It works from a copy of the generator and the scripts in `~/.local/share/onecoat
 
 To install a theme with any name, built with `npm run build`, run `sh tools/apply.sh NAME dist`.
 
-The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture.
+The Colour of the wallpaper button chooses the colour on the wheel that is closest to the main colour of your picture. If the picture has several, up to four appear next to the button. For a grey picture Material takes its muted palette.
 
 ### Languages
 
@@ -184,7 +184,7 @@ Then log out and in. It does not matter whether you install it before the theme 
 
 `apply.sh` puts a colour scheme called Onecoat among the presets of Xfce Terminal, kitty, Alacritty and of editors with GtkSourceView (Mousepad, Xed, gedit, GNOME Text Editor), where these programs are installed. By itself this changes nothing: you choose the scheme in the program.
 
-`sh tools/apply.sh --programs on M3-Violet-Dark` lets Xfce Terminal, kitty (0.38 and newer) and Mousepad take the colours at once and follow every change of the theme, day and night included; `--programs off` gives them their earlier colours back. For Alacritty add `"~/.config/alacritty/themes/onecoat.toml"` to `import` in your `alacritty.toml`; it reads a changed file again by itself.
+`sh tools/apply.sh --programs on M3-Violet-Dark` lets Xfce Terminal, kitty (0.38 and newer) and Mousepad take the colours at once and follow every change of the theme, day and night included; `--programs off` gives them their earlier colours back. In the Onecoat window this is the tick Terminal and text editor in the colours of the theme. For Alacritty add `"~/.config/alacritty/themes/onecoat.toml"` to `import` in your `alacritty.toml`; it reads a changed file again by itself.
 
 All colours but "black" have at least the contrast of text on the background, in the light theme too.
 

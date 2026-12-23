@@ -33,10 +33,18 @@ class Settings(unittest.TestCase):
 
     def test_a_picture_of_one_colour_gives_that_colour(self):
         for index, colour in enumerate(self.wheel):
-            self.assertEqual(settings.main_colour([settings.rgb(colour['seed'])] * 50, self.wheel), index, colour['name'])
+            self.assertEqual(settings.main_colours([settings.rgb(colour['seed'])] * 50, self.wheel), [index], colour['name'])
 
     def test_a_grey_picture_gives_none(self):
-        self.assertIsNone(settings.main_colour([(0.5, 0.5, 0.5)] * 50, self.wheel))
+        self.assertEqual(settings.main_colours([(0.5, 0.5, 0.5)] * 50, self.wheel), [])
+
+    def test_a_picture_of_many_colours_gives_the_strongest_four_that_differ(self):
+        seen = [(0, 60), (1, 50), (6, 40), (12, 30), (18, 25), (21, 20), (9, 1)]
+        found = settings.main_colours([pixel for index, count in seen for pixel in [settings.rgb(self.wheel[index]['seed'])] * count], self.wheel)
+        self.assertEqual(len(found), 4)
+        self.assertIn(found[0], (0, 1))
+        self.assertNotIn(9, found)
+        self.assertTrue(all(min((a - b) % 24, (b - a) % 24) >= 3 for a in found for b in found if a != b), found)
 
     def test_the_preview_paints_every_step(self):
         styles = settings.Styles()
