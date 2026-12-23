@@ -97,8 +97,7 @@ class Styles:
 
     def look(self, style, index, mode, values):
         """Colours of the preview by their names."""
-        # The tables do not know every option (`live`): without the generator the preview shows the usual look.
-        key = [values[option['key']] for option in self.options(style) if not option.get('sizes') and not option.get('live')]
+        key = [values[option['key']] for option in self.options(style) if not option.get('sizes')]
         row = self.all[style]['looks'][' '.join([mode, *key])][index]
         return {part: rgb(row[i * 7:i * 7 + 7]) for i, part in enumerate(self.parts)}
 

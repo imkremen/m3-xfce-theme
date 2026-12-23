@@ -308,7 +308,8 @@ export function kvantumFiles(theme: Theme): Files {
 
   const button = { ...control('button', part.button), focusFrame: true, 'indicator.element': 'button-arrow', 'indicator.size': 12 };
   section('PanelButtonCommand', button);
-  section('PanelButtonTool', { ...button, ...margins(1, 4) });
+  // The same look as in a toolbar, wherever a program puts them: a ground only under the pointer and when switched on.
+  section('PanelButtonTool', { ...control('bar', part.barButton), ...margins(1, 4), focusFrame: true, 'indicator.element': 'arrow', 'indicator.size': 12 });
   section('ToolbarButton', { ...text(part.barButton), ...inside('bar'), 'frame.element': 'bar', 'indicator.element': 'arrow' });
   section('DropDownButton', { inherits: 'PanelButtonCommand', 'indicator.element': 'button-arrow-down' });
   section('IndicatorArrow', { 'indicator.element': 'arrow', 'indicator.size': 12 });

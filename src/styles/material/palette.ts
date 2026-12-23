@@ -9,13 +9,14 @@ export const variantNames = Object.keys(schemes) as Variant[];
 
 export const contrastNames = ['standard', 'medium', 'high'] as const;
 export type Contrast = (typeof contrastNames)[number];
-const levels: Record<Contrast, number> = { standard: 0, medium: 0.5, high: 1 };
+/** Medium is the 0.5 of the specification, but quiet text of the dark theme would hardly change there. */
+const levels: Record<Contrast, Record<Mode, number>> = { standard: { dark: 0, light: 0 }, medium: { dark: 0.75, light: 0.5 }, high: { dark: 1, light: 1 } };
 
-/** Editions of the specification that say which tone and chroma a role has. The library also has 2026, but only for a scheme that is not in npm yet. */
-export const rulesNames = ['2021', '2025'] as const;
-export type Rules = (typeof rulesNames)[number];
+/** Edition of the specification that says which tone and chroma a role has. 2026 is only for its one new scheme, CMF. */
+const rules = '2025';
 
 /** How strongly backgrounds take the hue of the seed: 0 is grey, 1 the usual Material 3, 2 and 3 its Expressive and Vibrant. */
+const grounds = [SchemeTonalSpot, SchemeTonalSpot, SchemeExpressive, SchemeVibrant] as const;
 export const tints = [0, 1, 2, 3] as const;
 export type Tint = (typeof tints)[number];
 
@@ -24,7 +25,9 @@ export const roleNames = [
   'p', 'op', 'pc', 'opc', 'sc', 'osc', 't', 'tc', 'otc', 'bg',
   'low', 'con', 'high', 'hst', 'on', 'ov', 'out', 'olv', 'err', 'lowest',
 ] as const;
+/** Backgrounds with their text and lines. They depend on the tint, all other roles on the variant. */
 const surfaceNames = ['bg', 'low', 'con', 'high', 'hst', 'lowest'] as const;
+const groundNames: readonly string[] = [...surfaceNames, 'on', 'ov', 'out', 'olv'];
 /** Success and warning have fixed hues, so that no seed colour makes them look like an error. */
 export const statusNames = ['ok', 'wr', 'wrc', 'owrc'] as const;
 type SchemeRole = (typeof roleNames)[number];
@@ -67,42 +70,64 @@ const statusTones: Record<Contrast, Record<Mode, [number, number, number, number
 /** Quiet buttons and selected rows, where the library turns light into dark and the other way round. */
 const quietTones: Partial<Record<Contrast, Record<Mode, number>>> = { medium: { dark: 32, light: 78 }, high: { dark: 33, light: 66 } };
 
-export function createPalette(seed: string, mode: Mode, variant: Variant = 'tonal', contrast: Contrast = 'standard', tint: Tint = 1, rules: Rules = '2021'): Palette {
+/** The most colour of quiet buttons and selected rows; Vibrant of 2025 has 56. */
+const quietest = 24;
+
+/** At more contrast the 2025 rules leave the accent of the dark theme as it was: the lowest tone it may have. */
+const accentTones: Record<Contrast, number> = { standard: 0, medium: 87, high: 93 };
+
+export function createPalette(seed: string, mode: Mode, variant: Variant = 'tonal', contrast: Contrast = 'standard', tint: Tint = 1): Palette {
   const source = Hct.fromInt(argbFromHex(normalizeSeed(seed)));
-  const standard = new schemes[variant](source, mode === 'dark', levels[contrast], rules, 'phone');
-  // Stronger tints are those of the 2025 specification: the backgrounds of its Expressive and Vibrant schemes.
-  const model = tint > 1 ? new (tint === 2 ? SchemeExpressive : SchemeVibrant)(source, mode === 'dark', 0, '2025', 'phone') : undefined;
-  const scheme = tint === 1 ? standard : new DynamicScheme({
+  const dark = mode === 'dark';
+  const accents = new schemes[variant](source, dark, levels[contrast][mode], rules, 'phone');
+  const models = grounds.map((Scheme) => new Scheme(source, dark, levels[contrast][mode], rules, 'phone'));
+  const model = models[tint]!;
+  const { hue } = accents.primaryPalette;
+  // By the rules 2 is the same as 1 for a light red seed and the same as 3 for a dark yellow one, so here it is halfway between them.
+  // What a screen can show is less than the rules ask for, so the real colours are compared.
+  const chroma = (scheme: DynamicScheme): number => roles.con.getHct(scheme).chroma;
+  const halfway = (chroma(models[1]!) + chroma(models[3]!)) / 2 / (roles.con.chromaMultiplier?.(model) ?? 1);
+  const strength = tint === 0 ? 0 : tint === 2 ? halfway / model.neutralPalette.chroma : 1;
+  const ground = new DynamicScheme({
     sourceColorHct: source,
-    variant: standard.variant,
-    contrastLevel: standard.contrastLevel,
-    isDark: standard.isDark,
+    variant: model.variant,
+    contrastLevel: model.contrastLevel,
+    isDark: dark,
     specVersion: rules,
     platform: 'phone',
-    primaryPalette: standard.primaryPalette,
-    // On a coloured background quiet buttons would look grey, that is disabled.
-    secondaryPalette: model ? TonalPalette.fromHueAndChroma(standard.secondaryPalette.hue, Math.max(standard.secondaryPalette.chroma, model.neutralPalette.chroma * 1.4)) : standard.secondaryPalette,
-    tertiaryPalette: standard.tertiaryPalette,
-    neutralPalette: TonalPalette.fromHueAndChroma(standard.neutralPalette.hue, model?.neutralPalette.chroma ?? 0),
-    neutralVariantPalette: TonalPalette.fromHueAndChroma(standard.neutralVariantPalette.hue, model?.neutralVariantPalette.chroma ?? 0),
+    primaryPalette: accents.primaryPalette,
+    secondaryPalette: accents.secondaryPalette,
+    tertiaryPalette: accents.tertiaryPalette,
+    neutralPalette: TonalPalette.fromHueAndChroma(hue, model.neutralPalette.chroma * strength),
+    neutralVariantPalette: TonalPalette.fromHueAndChroma(hue, model.neutralVariantPalette.chroma * strength),
   });
-  // There the colour grows with the level of the surface, and light surfaces may be a tone darker.
-  // Dark ones keep our tones, and so do both when contrast comes first, or when the rules of 2025 make quiet text lighter.
-  const surfaces = Object.fromEntries(!model ? [] : surfaceNames.map((role) => {
-    const tone = roles[role].getTone(mode === 'light' && contrast === 'standard' && rules === '2021' ? model : scheme);
-    return [role, Hct.from(scheme.neutralPalette.hue, scheme.neutralPalette.chroma * (roles[role].chromaMultiplier?.(model) ?? 1), tone).toInt()];
-  }));
+  // Quiet buttons and selected rows are everywhere, so vibrant colours do not make them as strong as the accent.
+  // On a coloured background they would look grey, that is disabled.
+  const quietChroma = Math.max(Math.min(accents.secondaryPalette.chroma, quietest), tint > 1 ? ground.neutralPalette.chroma * 1.4 : 0);
+  const secondary = TonalPalette.fromHueAndChroma(accents.secondaryPalette.hue, quietChroma);
+  // A light red or yellow has no room for that much colour, so light backgrounds of 2 are also halfway in tone.
+  const middle = tint === 2 && !dark ? Object.fromEntries(surfaceNames.map((role) => {
+    const tone = (roles[role].getTone(ground) + roles[role].getTone(models[3]!)) / 2;
+    return [role, Hct.from(hue, ground.neutralPalette.chroma * (roles[role].chromaMultiplier?.(ground) ?? 1), tone).toInt()];
+  })) : {};
   const [ok, wr, wrc, owrc] = statusTones[contrast][mode];
   const status = { ok: green.tone(ok), wr: amber.tone(wr), wrc: amber.tone(wrc), owrc: amber.tone(owrc) };
+  const quietTone = roles.sc.getTone(accents);
   // At more contrast the library inverts secondaryContainer, and many programs put icons in the
   // plain text colour on it (buttons, selected rows). A middle tone keeps both readable.
   const quiet = quietTones[contrast]?.[mode];
-  const strong = quiet === undefined ? {} : { sc: scheme.secondaryPalette.tone(quiet), osc: roles.on.getArgb(scheme) };
-  // The accent of the dark theme of 2025 is darker, and marks in it lie on selected parts.
-  const deep = rules === '2025' && mode === 'dark' && contrast === 'standard' ? { sc: scheme.secondaryPalette.tone(Math.min(28, roles.sc.getTone(scheme))) } : {};
-  return Object.fromEntries(
-    [...roleNames.map((role) => [role, roles[role].getArgb(scheme)] as const), ...statusNames.map((role) => [role, status[role]] as const)].map(
-      ([role, color]) => [role, hexFromArgb(({ ...strong, ...deep, ...surfaces } as Partial<Record<string, number>>)[role] ?? color).toUpperCase()],
-    ),
-  ) as Palette;
+  const own: Partial<Record<string, number>> = { ...middle, ...(quiet === undefined
+    // Marks in the accent lie on selected parts, so these stay dark enough for them.
+    ? { sc: secondary.tone(dark ? Math.min(28, quietTone) : quietTone), osc: secondary.tone(roles.osc.getTone(accents)) }
+    : {
+        sc: secondary.tone(quiet),
+        osc: roles.on.getArgb(ground),
+        // The rules would give text on the accent a softer tone than at the usual contrast.
+        p: accents.primaryPalette.tone(dark ? Math.max(accentTones[contrast], roles.p.getTone(accents)) : roles.p.getTone(accents)),
+        op: accents.primaryPalette.tone(dark ? 0 : 100),
+      }) };
+  return Object.fromEntries([
+    ...roleNames.map((role) => [role, own[role] ?? roles[role].getArgb(groundNames.includes(role) ? ground : accents)] as const),
+    ...statusNames.map((role) => [role, status[role]] as const),
+  ].map(([role, color]) => [role, hexFromArgb(color).toUpperCase()])) as Palette;
 }

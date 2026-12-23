@@ -59,7 +59,7 @@ Next (decided 2026-12-22). The goal: a generator of one theme for different dist
    - Hyprland, niri, sway, Waybar: only the file of colours, no whole theme. Skip Pantheon and Enlightenment.
 8. Colours and Material. Done, the window not checked in the VM:
    - a medium contrast level, 0.5 (`--contrast medium`, "Higher" in the window);
-   - the Material rules of 2025 as a separate choice (`--rules 2025`), the usual themes stay the same to the byte;
+   - the Material rules of 2025, since 2026-12-23 the only ones;
    - colour from the wallpaper: up to four found colours next to the button, and for grey pictures the new palette `neutral`;
    - leave the two-colour CMF scheme (the rules of 2026) until it is in npm: 0.4.0 does not have it;
    - done: the 16 terminal colours through HCT (`src/styles/terminal.ts`).

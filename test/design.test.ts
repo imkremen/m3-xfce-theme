@@ -8,6 +8,7 @@ import { complete, valuesOf } from '../src/core/options.ts';
 import { readThemeFile } from '../src/core/theme-file.ts';
 import { folders, make, themeOf } from '../src/generate.ts';
 import { styles } from '../src/styles/index.ts';
+import { wheel } from '../src/styles/wheel.ts';
 import { version } from '../src/version.ts';
 import '../src/hosts/node.ts';
 
@@ -45,7 +46,7 @@ test('every combination of the options of Material can be read', () => {
   const [material] = styles;
   const options = material!.options.filter((option) => option.type !== 'colour' && option.key !== 'density');
   const combinations = options.reduce<Record<string, string>[]>((all, option) => all.flatMap((one) => (option.type === 'colour' ? [] : valuesOf(option).map((value) => ({ ...one, [option.key]: value })))), [{}]);
-  assert.equal(combinations.length, 3 * 4 * 3 * 2);
+  assert.equal(combinations.length, 3 * 4 * 3);
   for (const seed of ['#6750A4', '#984717', '#36618E', '#FFFF00', '#808080']) for (const mode of ['dark', 'light'] as const) for (const values of combinations) {
     const design = material!.design(complete(material!.options, { seed, ...values }), mode);
     const label = `${seed} ${mode} ${JSON.stringify(values)}`;
@@ -54,6 +55,20 @@ test('every combination of the options of Material can be read', () => {
     const quiet = String(design.parts.button.rest.bg);
     assert.ok(contrast(design.surfaces.text, quiet) >= design.readable, label);
     assert.ok(contrast(design.surfaces.accent, quiet) >= 3, label);
+  }
+});
+
+test('Colours change only the accents, the tint only the backgrounds and their text', () => {
+  const grounds = ['window', 'list', 'raised', 'dialog', 'base', 'track', 'text', 'dim', 'line', 'outline'] as const;
+  for (const mode of ['dark', 'light'] as const) for (const { seed } of wheel) {
+    const surfaces = (variant: 'tonal' | 'vibrant' | 'neutral', tint: 0 | 1 | 2 | 3) => themeOf({ seed, mode, variant, tint }).theme.surfaces;
+    const usual = surfaces('tonal', 1);
+    for (const variant of ['vibrant', 'neutral'] as const) {
+      const other = surfaces(variant, 1);
+      assert.deepEqual(grounds.map((name) => other[name]), grounds.map((name) => usual[name]), `${seed} ${mode} ${variant}`);
+      assert.notEqual(other.accent, usual.accent, `${seed} ${mode} ${variant}`);
+    }
+    for (const tint of [0, 2, 3] as const) assert.equal(surfaces('tonal', tint).accent, usual.accent, `${seed} ${mode} tint ${tint}`);
   }
 });
 
@@ -82,7 +97,7 @@ test('a design is plain data, with its colours in full', () => {
 test('options: missing and wrong values become the default, with a warning', () => {
   const said: string[] = [];
   const values = complete(styles[0]!.options, { seed: '36618e', tint: 2, density: 'huge', colour: 'red' }, (text) => said.push(text));
-  assert.deepEqual(values, { seed: '#36618E', variant: 'tonal', tint: '2', density: 'compact', contrast: 'standard', rules: '2021' });
+  assert.deepEqual(values, { seed: '#36618E', variant: 'tonal', tint: '2', density: 'compact', contrast: 'standard' });
   assert.deepEqual(said, ['unknown option "colour"', 'density cannot be "huge", used compact']);
 });
 

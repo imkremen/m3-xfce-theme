@@ -3,8 +3,6 @@ interface Common {
   key: string;
   /** In English; tools/translations.json has it in other languages. */
   title: string;
-  /** Left out of the tables that the window uses where the generator does not run: each option multiplies them. */
-  live?: true;
 }
 export interface ColourOption extends Common {
   type: 'colour';
