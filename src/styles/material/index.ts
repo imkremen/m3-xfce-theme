@@ -86,6 +86,9 @@ export function parts(theme: Material): Record<PartName, Part> {
     return { rest: flat(rest), hover: flat(hover), pressed: flat(pressed) };
   };
   const tonal = filled('tonal');
+  // Material parts a menu from what is below by its shadow alone. In the dark a shadow is hard to see, so a faint line helps;
+  // whoever wants more contrast keeps the full one.
+  const menuBorder = theme.contrast !== 'standard' ? look.line : theme.mode === 'light' ? 'transparent' : overlay(look.raised, look.line, 0.5);
   const field = filled('field');
   const button = { height: t.control, padding: [3, t.buttonPadding, t.buttonPadding] as Part['padding'], radius: t.buttonRadius, focus: t.focusOffset };
   const inList = { height: t.control, radius: t.buttonRadius, focus: -t.focusWidth };
@@ -164,7 +167,7 @@ export function parts(theme: Material): Record<PartName, Part> {
     menubarItem: { ...inList, padding: [3, t.itemPadding, t.itemPadding], ...layered('item', look.window) },
     expander: { height: t.control, padding: [0, 0, 0], radius: t.menuItemRadius, ...layered('item', look.window), focus: t.focusOffset },
     tooltip: { height: 0, padding: [3, t.itemPadding, t.itemPadding], radius: t.tooltipRadius, rest: { bg: look.tooltip, fg: look.onTooltip }, hover: {}, pressed: {}, focus: 0 },
-    menu: { height: 0, padding: [t.menuPadding, t.menuPadding, t.menuPadding], radius: t.menuRadius, border: look.line, rest: { bg: look.raised, fg: look.text }, hover: {}, pressed: {}, focus: 0 },
+    menu: { height: 0, padding: [t.menuPadding, t.menuPadding, t.menuPadding], radius: t.menuRadius, border: menuBorder, rest: { bg: look.raised, fg: look.text }, hover: {}, pressed: {}, focus: 0 },
   };
 }
 

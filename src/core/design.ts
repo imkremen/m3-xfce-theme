@@ -239,6 +239,12 @@ export const sides = (border: Border): [string, string, string, string] => (type
 export const plainBorder = (border: Border, ground: string): string | undefined =>
   sides(border).filter((side) => side !== 'transparent').sort((a, b) => contrast(b, ground) - contrast(a, ground))[0];
 
+/** The line around a menu for toolkits that always draw one: without a border it has the colour of the menu. */
+export const menuLine = ({ border, rest }: Part): string => {
+  const ground = opaque(rest.bg!);
+  return (border && plainBorder(border, ground)) ?? ground;
+};
+
 /** Line inside the edge of a mark, and the halo around it. */
 export const ringOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => one.inset);
 export const haloOf = ({ shadows }: Paint): Shadow | undefined => shadows?.find((one) => !one.inset && !one.blur);
