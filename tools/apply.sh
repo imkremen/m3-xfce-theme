@@ -140,11 +140,15 @@ python3 "$here/journal.py" migrate
 install_theme() { # NAME FOLDER
   new=${1:?} source=${2:?}
   [ -f "$source/$new/index.theme" ] || { echo "no theme $new in $source" >&2; return 1; }
+  [ -d "$source/$new$suffix" ] || { echo "no icons $new$suffix in $source" >&2; return 1; }
   # Every folder that the generator made goes where its theme.json says: the targets know, this script does not.
   places=$(python3 "$here/theme_file.py" --folders "$source/$new" "$frame" "$suffix")
   while read -r place part; do
     if [ "$place" = icons ]; then to=$icons; else to=$HOME/.themes; fi
     [ -d "$source/$new$part" ] || continue
+    # A folder of npm run build has every shape of icons and frames. Only the chosen one goes in: the next time the
+    # installed icons say which corners were chosen.
+    case $part in "$suffix"|"$frame") ;; -Icons*|-Picom*|-xhdpi) continue ;; esac
     rm -rf "${to:?}/${new:?}$part"
     cp -r "$source/$new$part" "$to/"
     chmod -R u+rwX "$to/$new$part"

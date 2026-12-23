@@ -6,7 +6,8 @@ journal.py set CHANNEL PROPERTY TYPE VALUE    sets an xfconf property; CHANNEL g
 journal.py undo [PROPERTY...]                 puts back what was there before, all or these properties
 journal.py migrate                            takes over the notes of versions before 0.4 ("before", "buttons")
 
-Before the first change of a setting the journal writes down what it was, and after each change what we wrote. A
+Before the first change of a setting the journal writes down what it was, and with each change what we write. The note
+comes before the change itself, so a change that stops halfway loses nothing. A
 setting that someone changed after us is theirs: the next change writes down their value as the one to go back to,
 and undo leaves it as it is. So nothing has to be written down by hand, and undo needs no list of its own.
 """
@@ -66,18 +67,28 @@ def key(channel, prop):
     return f'{channel}\t{prop}'
 
 
+def is_ours(entry, value):
+    """Whether a value is what we wrote, or what was there when our last change stopped halfway."""
+    return value == entry.get('ours') or 'changing' in entry and value == entry['changing']
+
+
 def note(journal, channel, prop, kind, before, ours):
     """Writes down a change; the value from before stays, unless the setting was not ours any more."""
     entry = journal.get(key(channel, prop))
-    if entry is None or entry.get('ours') != before:
+    if entry is None or not is_ours(entry, before):
         entry = {'before': before}
     journal[key(channel, prop)] = {**entry, 'type': kind, 'ours': ours}
 
 
 def set_value(channel, prop, kind, value):
     journal = read()
-    note(journal, channel, prop, kind, current(channel, prop), value)
+    before = current(channel, prop)
+    note(journal, channel, prop, kind, before, value)
+    # Until the change is made, the value that it replaces counts as ours too.
+    journal[key(channel, prop)]['changing'] = before
+    write(journal)
     put(channel, prop, kind, value)
+    del journal[key(channel, prop)]['changing']
     write(journal)
 
 
@@ -87,7 +98,7 @@ def undo(only=()):
         channel, prop = name.split('\t', 1)
         if only and prop not in only:
             continue
-        if current(channel, prop) == entry.get('ours'):
+        if is_ours(entry, current(channel, prop)):
             put(channel, prop, entry.get('type', 'string'), entry.get('before'))
         del journal[name]
     if journal:

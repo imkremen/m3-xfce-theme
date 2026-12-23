@@ -287,6 +287,17 @@ class Scripts(unittest.TestCase):
         self.run_script('restore.sh')
         self.assertEqual(os.listdir(f'{self.home}/.themes'), [])
 
+    def test_a_folder_with_every_shape_gives_only_the_chosen_one(self):
+        self.run_script('apply.sh', self.dark, f'{self.built}/material-dark')
+        self.assertEqual(os.listdir(f'{self.home}/.themes'), [self.dark])
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.local/share/icons')), sorted([f'{self.dark}-Icons', 'hicolor']))
+        # The next theme keeps the corners.
+        self.run_script('apply.sh', LIGHT)
+        self.assertEqual(self.get('xsettings/Net/IconThemeName'), f'{self.light}-Icons')
+        self.run_script('apply.sh', '--picom', '--icons', 'sharp', self.dark, f'{self.built}/material-dark')
+        self.assertEqual(sorted(os.listdir(f'{self.home}/.themes')), sorted([self.dark, f'{self.dark}-Picom']))
+        self.assertEqual(self.get('xsettings/Net/IconThemeName'), f'{self.dark}-Icons-Sharp')
+
     def test_programs_find_the_colours_of_the_theme_in_use(self):
         self.run_script('apply.sh', DARK)
         colours = json.loads(read(f'{self.helper}/colours.json'))
