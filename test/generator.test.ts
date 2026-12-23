@@ -572,7 +572,7 @@ test('a desktop gets only the targets of use there', () => {
 });
 
 test('colours.json has every surface of the theme by its name', () => {
-  for (const style of ['material', 'facet', 'pearl']) {
+  for (const style of ['material', 'material-2026', 'facet', 'pearl']) {
     const made = themeOf({ style, mode: 'dark' });
     const file = JSON.parse(String(foldersOf(made, ['colours'])[made.theme.name]!['colours.json'])) as { format: number; name: string; mode: string; colours: Record<string, string> };
     assert.equal(file.format, 1);

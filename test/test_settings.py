@@ -20,7 +20,7 @@ class Settings(unittest.TestCase):
 
     def test_every_choice_has_a_look_and_a_shape(self):
         styles = settings.Styles()
-        self.assertEqual(list(styles.all), ['material', 'facet', 'pearl'])
+        self.assertEqual(list(styles.all), ['material', 'material-2026', 'facet', 'pearl'])
         for name in styles.all:
             options = styles.options(name)
             every = [option['values'] and [one['value'] for one in option['values']] if option['type'] == 'choice' else [option['off'], option['on']] for option in options]
