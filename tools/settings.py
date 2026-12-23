@@ -574,7 +574,7 @@ class Window(Gtk.ApplicationWindow):
             {'sharp': self.corners.get() == 'sharp', 'coloured': self.logos.get() == 'color', 'menuIcons': self.menus.get_active(), 'smooth': self.picom.get_active()}),
             self.styles.signs)
         looks.add(self.wheel)
-        find = Gtk.Button(label=tr('Colour of the wallpaper'), halign=Gtk.Align.CENTER)
+        find = Gtk.Button(label=tr('Colours of the wallpaper'), halign=Gtk.Align.CENTER)
         find.connect('clicked', self.find_colour)
         # The colours that were found appear next to the button, so its row is always as high as they are.
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
