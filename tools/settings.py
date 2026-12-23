@@ -517,6 +517,13 @@ class Tick:
         self.button.set_active(value == self.on)
 
 
+def room_for_options():
+    """How high the options may be on this screen: the rest is the title bar, the margins and the buttons."""
+    screen = Gdk.Display.get_default()
+    monitor = screen and (screen.get_primary_monitor() or screen.get_monitor(0))
+    return max(300, monitor.get_workarea().height - 140) if monitor else 600
+
+
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
         # An icon theme of others does not have the icon, and the hicolor one only after apply.sh or the package.
@@ -545,7 +552,11 @@ class Window(Gtk.ApplicationWindow):
         looks = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
         columns.add(looks)
-        columns.add(page)
+        # On a low screen the options scroll, so that the buttons under them always stay in sight.
+        self.scrolled = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, propagate_natural_height=True, propagate_natural_width=True)
+        self.scrolled.set_max_content_height(room_for_options())
+        self.scrolled.add(page)
+        columns.add(self.scrolled)
         self.wheel = Wheel(self.styles.wheel, chosen, self.look, self.show_choice, lambda: self.preview.queue_draw())
         self.preview = Preview(lambda: (
             [self.pictured(mode) for mode in self.shown()],
@@ -628,6 +639,7 @@ class Window(Gtk.ApplicationWindow):
         self.quiet = False
         more = Gtk.Expander(label=tr('Individual parts'))
         page.add(more)
+        more.connect('notify::expanded', lambda *_: self.reveal(more))
         grid = Gtk.Grid(row_spacing=5, column_spacing=24, margin_start=12, margin_top=8)
         more.add(grid)
         grid.attach(Gtk.Label(label=f'<b>{tr("Corners")}</b>', use_markup=True, xalign=0), 0, 0, 4, 1)
@@ -693,6 +705,12 @@ class Window(Gtk.ApplicationWindow):
         # Places of one style mean something else in another.
         self.overrides = dict(self.before.get('overrides') or {}) if style == self.before.get('style') else {}
         self.show_choice()
+
+    def reveal(self, more):
+        """Scrolls down to what an expander has just opened, once it has its place."""
+        if more.get_expanded():
+            place = self.scrolled.get_vadjustment()
+            GLib.timeout_add(100, lambda: place.set_value(place.get_upper()))
 
     def tick(self, grid, row, text, active):
         button = Gtk.CheckButton(label=text, active=active)

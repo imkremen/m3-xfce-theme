@@ -161,6 +161,12 @@ class FillIcons(unittest.TestCase):
         self.assertNotIn('icons: 0 added', self.fill())
         self.assertIn('icons: 0 added', self.fill())
 
+    def test_names_come_in_the_same_order_every_time(self):
+        # A set would give another file and other links to it on each run, and apply.sh would switch the theme again.
+        for name in ('hp_logo', 'hplip', 'hp-logo', 'assistant-qt6', 'qtassistant'):
+            self.papirus(f'48x48/apps/{name}')
+        self.assertEqual(self.script.names(f'{self.icons}/Papirus/48x48/apps'), ['assistant-qt6', 'hp-logo', 'hp_logo', 'hplip', 'qtassistant'])
+
     def test_without_papirus(self):
         shutil.rmtree(self.icons)
         self.program('odd-thing')
