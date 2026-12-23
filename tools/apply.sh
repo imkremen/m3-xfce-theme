@@ -29,7 +29,7 @@
 # theirs back; without it the choice stays. The colour schemes are among the presets of these programs either way.
 # --panel also sets the panel icon size and the menu button icon.
 set -e
-version=0.3.0
+version=0.4.0
 panel=
 frame=
 system=

@@ -1,3 +1,27 @@
+onecoat (0.4.0) unstable; urgency=medium
+
+  * Styles: Material by the rules of 2025 or of 2026, Facet (after Fluent) and
+    Pearl (after macOS), with check boxes, fields, tabs and other controls of
+    their own. The window shows only the settings that a style has.
+  * The preview in the window shows exactly the choice, and the corners of
+    buttons, fields, menus and windows can be set one by one.
+  * Up to four colours of the wallpaper to choose from, a palette for grey
+    pictures, and a higher contrast between the usual and the highest one.
+  * An icon set of the system, such as Papirus, instead of the own icons.
+  * Xfce Terminal, kitty and Mousepad can take the colours of the theme.
+  * Dark themes reach programs of libhandy, such as Seahorse and the printer
+    settings. Flatpak programs get the theme without a permission for the
+    home folder. A gtk.css of one's own for GTK 4 stays and gets one line.
+  * restore puts back each setting unless it was changed since, and themes
+    are switched only when they are complete.
+  * colours.json and base16.yaml have the colours of the theme for other
+    programs. There are first themes for Openbox, labwc and Cinnamon; they
+    are not switched on by themselves yet.
+  * The folder menu of the panel follows a change of the theme. The label of
+    the individual parts in the window is not cut off in Arabic and Hebrew.
+
+ -- Volodymyr Hrebnov <noreply@localhost>  Wed, 23 Dec 2026 17:00:00 +0200
+
 onecoat (0.3.0) unstable; urgency=medium
 
   * The project is called Onecoat now; it was m3-xfce-theme. The package
